@@ -4,7 +4,6 @@ import {XMLParser} from 'fast-xml-parser';
 
 const day=86400000;
 const fields=[
-  ['ai','AI','오픈AI OR 앤트로픽 OR 제미나이 OR 챗GPT OR AI모델 OR 엔비디아 OR AI에이전트',/인공지능|AI|앤트로픽|클로드|오픈에이아이|GPT|제미나이|엔비디아|딥시크|LLM/i],
   ['space','우주·천문','천문학 OR 은하 OR 소행성 OR 우주망원경 OR 우주탐사 OR 달탐사 OR 우주선',/천문|은하|소행성|우주|나사|NASA|블랙홀|외계|발사체|누리호|위성|달 탐사/i],
   ['life','생명·의학','유전자 OR 줄기세포 OR 단백질 OR 면역세포 OR 뇌과학 OR 임상시험',/유전|세포|단백질|면역|뇌과학|신약|임상|게놈|치료제|DNA|바이러스/i],
   ['physics','물리·양자','(양자컴퓨터 OR 양자컴퓨팅 OR 큐비트 OR 초전도체 OR 양자기술 OR 양자센서 OR 입자가속기) (기술 OR 실험 OR 연구진 OR 개발)',/양자컴|양자역학|양자광|양자센|양자과학|양자물리|양자기술|초전도|원자시계|가속기|입자물리|중력파|중성미자|물리학|물리법칙|양자얽힘|큐비트|반물질|중성자|암흑물질|양자 컴/],
@@ -91,13 +90,14 @@ async function run(){
   const old=JSON.parse(await readFile(file,'utf8').catch(()=> '[]'));
   const desk=JSON.parse(await readFile(new URL('../../public/data/desk.json',import.meta.url),'utf8'));
   const used=desk.topics.map(t=>({title:t.title}));
-  const result=[];
+  const ai=old.find(f=>f.id==='ai');
+  if(!ai?.items.every(n=>n.summary && n.background)) throw Error('Missing translated feed');
+  const result=[ai];
+  used.push(...ai.items);
   for(const field of fields){
     const [id,name,query]=field;
-    const n=id==='ai'?10:3;
-    const extra=id==='ai'?await request('https://www.aitimes.com/rss/allArticle.xml','AI타임스'):[];
+    const n=3;
     const targeted={
-      ai:'인공지능 OR AI 신기술 OR 생성형AI OR AI반도체',
       space:'우주 OR 은하 OR 우주망원경 OR 블랙홀',
       physics:'큐비트 OR 양자컴퓨터 OR 입자물리 OR 초전도체 OR 양자물리 OR 원자시계 OR 양자기술',
       energy:'핵융합 OR 이차전지 OR 전고체 OR 태양전지 OR 수소',
@@ -108,9 +108,9 @@ async function run(){
       life:'세포 OR 유전자 OR 단백질 OR 신약'
     };
     const inDepth=await request(rss('('+targeted[id]+') (site:dongascience.com OR site:yna.co.kr OR site:hellodd.com OR site:sciencetimes.co.kr OR site:zdnet.co.kr OR site:etnews.com)'));
-    const science=id==="ai"?[]:await request(rss("("+targeted[id]+") (연구팀 OR 과학자 OR 세계최초 OR 연구진 OR 연구소)"));
-    const list=[...extra,...science,...inDepth];
-    if(['ai','physics','earth','materials','energy'].includes(id)||pick(list,field,used,n).length<n) list.push(...await request(rss(query)));
+    const science=await request(rss("("+targeted[id]+") (연구팀 OR 과학자 OR 세계최초 OR 연구진 OR 연구소)"));
+    const list=[...science,...inDepth];
+    if(['physics','earth','materials','energy'].includes(id)||pick(list,field,used,n).length<n) list.push(...await request(rss(query)));
     const prior=old.find(f=>f.id===id);
     let items=pick(list,field,used,n);
     if(items.length<n) items=pick([...list,...(prior?.items||[])],field,used,n);
@@ -124,7 +124,7 @@ async function run(){
     }
     console.log(id,list.length,items.length);
   }
-  if(result.length===fields.length) await writeFile(file,JSON.stringify(result)+'\n');
-  if(result.length!==fields.length) throw Error('Missing news sections');
+  if(result.length===fields.length+1) await writeFile(file,JSON.stringify(result)+'\n');
+  if(result.length!==fields.length+1) throw Error('Missing news sections');
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) await run();

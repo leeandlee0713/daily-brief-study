@@ -23,15 +23,14 @@ export function Sparkline({ series, tone, width = 76, height = 24 }: SparklinePr
   });
 
   const last = points[points.length - 1].split(',');
-  const stroke =
-    tone === 'up' ? 'var(--up)' : tone === 'down' ? 'var(--down)' : 'var(--flat)';
+  const stroke = 'currentColor';
 
   return (
     <svg
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className="shrink-0 overflow-visible"
+      className={'shrink-0 overflow-visible price-line '+tone}
       aria-hidden="true"
     >
       <polyline

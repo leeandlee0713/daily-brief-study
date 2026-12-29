@@ -52,3 +52,27 @@ test('global and sector rankings have 50 unique companies sorted by each metric'
   assert.equal(groups.find(g=>g.id==='bank')?.comparison,'assets');
   assert.throws(()=>top50('Rank,Name,Symbol,marketcap,country\n1,Test,A,33,Test','cap'));
 });
+
+test('AI briefs are Korean summaries of foreign press with a separate explanation',()=>{
+  for(const item of data('daily-news')[0].items){
+    const host=new URL(item.url).hostname.replace(/^www\./,'');
+    assert.ok(['techcrunch.com','theguardian.com','theverge.com','spectrum.ieee.org','wired.com','arstechnica.com'].includes(host));
+    for(const key of ['title','summary','background']) assert.match(item[key],/[가-힣]/);
+    assert.notEqual(item.summary,item.background);
+  }
+});
+test('company directory distinguishes ownership evidence and financial periods',()=>{
+  const directory=data('profiles'),facts=data('fundamentals');
+  assert.ok(Object.keys(directory).length>=759);
+  assert.match(directory['VOLCAR-B.ST'].control.label,/중국/);
+  assert.match(directory.ASML.tags.join(' '),/EUV/);
+  assert.ok(directory['005930.KS'].tags.includes('메모리'));
+  for(const [symbol,p] of Object.entries<any>(directory)){
+    assert.ok(p.ko && p.en && p.focus && p.tags.length,symbol);
+    if(p.control)assert.ok(p.control.note&&/^https?:/.test(p.control.source),symbol);
+    assert.ok(facts[symbol].annual.some((v:any)=>Number.isFinite(v.revenue)),symbol);
+    for(const points of [facts[symbol].annual,facts[symbol].quarterly]){
+      points.forEach((pt:any,i:number)=>assert.ok(pt.currency && (!i||points[i-1].date<pt.date),symbol));
+    }
+  }
+});

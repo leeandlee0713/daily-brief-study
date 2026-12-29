@@ -27,7 +27,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -60,14 +60,30 @@ jobs:
           path: |
             public/data/daily-news.json
             public/data/industries.json
-          key: trends-v1-${{ github.run_id }}
-          restore-keys: trends-v1-
+            public/data/fundamentals.json
+          key: trends-v3-${{ github.run_id }}
+          restore-keys: trends-v3-
+
+      - name: 해외 AI 기사 한국어 번역
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          HF_HUB_DISABLE_XET: "1"
+          HF_HUB_DOWNLOAD_TIMEOUT: "120"
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.2.6 transformers==4.48.3 sentencepiece sacremoses
+          cp public/data/daily-news.json "$RUNNER_TEMP/ai-backup.json"
+          python scripts/pipeline/foreign-ai.py
+          node --import tsx --test tests/trends.test.ts || cp "$RUNNER_TEMP/ai-backup.json" public/data/daily-news.json
 
       - name: AI 뉴스·과학동향·경영동향 갱신
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           node scripts/pipeline/daily-news.mjs
           node scripts/pipeline/industries.mjs
+          node scripts/pipeline/fundamentals.mjs
 
       - name: 브리핑 시세-헤드라인 정합성 검증 및 원자적 번들 생성
         run: npm run build:briefing

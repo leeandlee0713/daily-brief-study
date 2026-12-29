@@ -55,7 +55,7 @@ function Trend({quote}: {quote: NormalizedQuote}) {
   const d = 'M' + path.map(([x,y]) => x.toFixed(2) + ',' + y.toFixed(2)).join(' L');
   return (
     <figure className="trend-chart">
-      <svg viewBox="0 0 320 100" role="img" aria-label={quote.label + ' 추이, ' + values[0] + '에서 ' + values[values.length - 1]}>
+      <svg className={'price-line '+formatSignedPct(quote.changePct).tone} viewBox="0 0 320 100" role="img" aria-label={quote.label + ' 추이, ' + values[0] + '에서 ' + values[values.length - 1]}>
         <defs>
           <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
             <stop stopColor="currentColor" stopOpacity=".20"/><stop offset="1" stopColor="currentColor" stopOpacity=".01"/>

@@ -81,7 +81,7 @@ export function formatSignedPct(pct: number | null | undefined): {
   if (typeof pct !== 'number' || !Number.isFinite(pct)) {
     return { text: '—', arrow: '', sr: '데이터 없음', tone: 'flat' };
   }
-  if (pct > 0.05) {
+  if (pct > 0) {
     return {
       text: `+${pct.toFixed(2)}%`,
       arrow: '▲',
@@ -89,7 +89,7 @@ export function formatSignedPct(pct: number | null | undefined): {
       tone: 'up',
     };
   }
-  if (pct < -0.05) {
+  if (pct < 0) {
     return {
       text: `−${Math.abs(pct).toFixed(2)}%`,
       arrow: '▼',

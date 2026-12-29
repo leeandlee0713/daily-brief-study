@@ -1,9 +1,10 @@
 import {useEffect, useState, type ReactNode} from 'react';
 import {ArrowUpRight, Atom, BatteryCharging, Bot, Building2, Car, ChevronDown, Code2, Cpu, Dna, Factory, Globe2, Landmark, Leaf, Orbit, Pill, Plane, RadioTower, Search, ShoppingBag, Sprout, Telescope, Wifi, Zap} from 'lucide-react';
+import {CompanySheet, useDirectory, type Profile} from './CompanySheet';
 import {resolveAssetUrl, formatKst} from '../lib/dataLoader';
 import '../styles/trends.css';
 
-type Story = {title:string; url:string; source:string; at:string};
+type Story = {title:string; url:string; source:string; at:string;summary?:string;background?:string;machine?:boolean};
 type Field = {id:string; name:string; asOf:string; items:Story[]};
 type Company = {name:string; ticker:string; country:string; value:number};
 type Metric = 'cap'|'sales';
@@ -39,13 +40,25 @@ function Data<T>({file,children}:{file:string;children:(items:T[])=>ReactNode}){
 function Headlines({field,numbered=false}:{field:Field;numbered?:boolean}) {
   return <ol className="headlines">
     {field.items.map((item,i)=><li key={item.url}>
+      {numbered ? <details name="ai-articles">
+        <summary>
+          <b className="news-rank">{rank(i)}</b>
+          <div><strong>{item.title}</strong><small>{item.source} · <time dateTime={item.at}>{day(item.at)}</time></small></div>
+          <ChevronDown size={17}/>
+        </summary>
+        <div className="news-copy">
+          <h3>요약{item.machine?' · 자동 번역':''}</h3><p>{item.summary}</p>
+          <h3>배경</h3><p>{item.background}</p>
+          <a href={item.url} target="_blank" rel="noreferrer noopener">{item.source} 원문 읽기 <ArrowUpRight size={16}/></a>
+        </div>
+      </details> :
       <a href={item.url} target="_blank" rel="noreferrer noopener">
-        {numbered && <b className="news-rank">{rank(i)}</b>}
+
         <div><strong>{item.title}</strong>
           <small>{item.source} · <time dateTime={item.at}>{day(item.at)}</time></small>
         </div>
         <ArrowUpRight size={16}/>
-      </a>
+      </a>}
     </li>)}
   </ol>;
 }
@@ -57,7 +70,7 @@ export function AINews(){
       return ai ? <>
         <div className="block-heading"><h1>AI 뉴스 TOP 10</h1><span>{formatKst(ai.asOf)}</span></div>
         <details className="method"><summary>선정 기준 <ChevronDown size={14}/></summary>
-          <p className="detail-copy">수집 시점 기준 최근 7일간 AI타임스와 Google 뉴스에 실린 기사를 대상으로, 최신성과 기술 발표·연구 성과를 우선합니다. 제목과 링크가 유사한 보도를 거르고 매체와 기업이 한곳에 쏠리지 않도록 조정합니다.</p>
+          <p className="detail-copy">해외 매체의 AI 보도에서 같은 사안을 걸러내고, 제목과 핵심 내용을 한국어로 옮겼습니다. 날짜는 한국 시간 기준입니다.</p>
         </details>
         <Headlines field={ai} numbered/>
       </> : <p>AI 뉴스를 확인할 수 없어요.</p>;
@@ -125,6 +138,9 @@ function Skyline({rows,id}:{rows:Company[];id:string}){
 }
 
 function Rankings({industries}:{industries:Industry[]}) {
+  const {directory,financials,error}=useDirectory();
+  const [detail,open]=useState<Company|null>(null);
+  const [part,refine]=useState('');
   const [selected,select]=useState('world');
   const [metric,change]=useState<Metric>('cap');
   const [query,search]=useState('');
@@ -137,10 +153,14 @@ function Rankings({industries}:{industries:Industry[]}) {
   const top=rows.slice(0,5).reduce((a,r)=>a+r.value,0);
   const Icon=sector.id==='energy'?Factory:symbols[sector.id]||Globe2;
   const filter=query.toLowerCase().trim();
+  const profile=(r:Company):Profile=>directory[r.ticker]??{ko:r.name,en:r.name,tags:[],focus:'',sector:sector.id};
+  const tags=(r:Company)=>sector.id==='world' ? [industries.find(i=>i.id===profile(r).sector&&i.id!=='world')?.name||profile(r).tags[0]||'기타'] : profile(r).tags;
+  const sectors=Array.from(new Set(rows.flatMap(tags)));
   const display=rows.map((r,i)=>({...r,rank:i+1})).filter(r=>
-    [r.name,r.ticker,r.country,country(r)].join(' ').toLowerCase().includes(filter));
-  const choose=(id:string)=>{select(id);search('');};
-  const swap=(key:Metric)=>{change(key);search('');};
+    (!part||tags(r).includes(part))&&
+    [profile(r).ko,profile(r).en,profile(r).control?.label,profile(r).control?.note,profile(r).focus,r.ticker,r.country,country(r)].join(' ').toLowerCase().replace(/\s/g,'').includes(filter.replace(/\s/g,'')));
+  const choose=(id:string)=>{select(id);search('');refine('');};
+  const swap=(key:Metric)=>{change(key);search('');refine('');};
   return <div className="industry-page panel-enter">
     <div className="block-heading">
       <h1>경영동향</h1><span>수집 {formatKst(sector.asOf)}</span>
@@ -165,7 +185,7 @@ function Rankings({industries}:{industries:Industry[]}) {
         </div>
         <div className="leader" aria-live="polite">
           <span>{label} 1위</span>
-          <strong>{rows[0].name}</strong>
+          <button type="button" className="leader-name" onClick={()=>open(rows[0])}><strong>{profile(rows[0]).ko}</strong><small lang="en">{profile(rows[0]).en}</small></button>
           <b>{amount(rows[0].value)} 달러</b>
         </div>
       </div>
@@ -181,27 +201,38 @@ function Rankings({industries}:{industries:Industry[]}) {
         <div className="detail-copy">
           <p>세계 상장사 중 자료 제공처가 분류한 {sector.id==='world'?'전체':sector.name} 기업을 {label} 순으로 집계했습니다. 기업 하나가 여러 업종에 속할 수 있습니다.</p>
           <p>{metric==='cap'?'주가에 발행 주식 수를 곱한 값입니다. 거래소별 마감 시각과 시세 지연에 따라 달라집니다.':sector.comparison==='assets'?'은행은 최근 공시한 총자산으로 비교합니다.':'최근 12개월 매출 기준입니다.'} 기업별 결산일과 환산 시점이 다를 수 있습니다.</p>
+          <p>기반 국가는 기업 정보 기준입니다. 소유·지배는 모회사와 정부의 지분, 의결권 등 공개 자료를 따로 확인했습니다. 주요 주주의 국적만으로 지배국을 정하지 않습니다. ‘모회사’는 GLEIF에 신고된 최상위 연결 모회사의 본사 국가입니다.</p>
           <p>금액은 미 달러 기준으로 반올림합니다. 건물과 막대는 1위 대비 규모를, 비중은 50개사 합계 중 상위 5개사의 몫을 보여 줍니다.</p>
         </div>
       </details>
     </div>
     <section className="surface-card companies">
       <div className="block-heading">
-        <h2>{label} 순위</h2><span>미 달러{filter?' · '+display.length+'개사':''}</span>
+        <h2>{label} 순위</h2><span>미 달러{filter||part?' · '+display.length+'개사':''}</span>
       </div>
-      <label className="company-search"><Search size={17}/><input type="search" aria-label="기업 검색" value={query} placeholder="기업명, 종목 코드, 국가" onChange={e=>search(e.target.value)}/></label>
+      {error&&<p role="status">일부 자료를 불러오지 못했습니다. <button onClick={()=>location.reload()}>다시 시도</button></p>}
+      <div className="sub-industries no-scrollbar" role="group" aria-label="세부 분야">
+        {['',...sectors].map(s=><button key={s} aria-pressed={s===part} onClick={e=>{refine(s);e.currentTarget.scrollIntoView({inline:'nearest',block:'nearest'});}}>{s||'전체'}</button>)}
+      </div>
+      <label className="company-search"><Search size={17}/><input type="search" aria-label="기업 검색" value={query} placeholder="기업명, 사업, 종목 코드, 국가" onChange={e=>search(e.target.value)}/></label>
       <ol aria-label={sector.name+' '+label+' 순위'}>
         {display.map(r=><li key={r.ticker} value={r.rank}>
+          <button className="firm-open" type="button" onClick={()=>open(r)}>
           <span className="company-rank">{rank(r.rank-1)}</span>
           <div className="firm">
-            <strong>{r.name}</strong><small>{country(r)} · {r.ticker}</small>
+            <strong>{profile(r).ko}</strong><span lang="en">{profile(r).en}</span>
+            <small>{country(r)} 기반 · {r.ticker} · {profile(r).control?.label || '소유국 미확인'}</small>
           </div>
           <span className="size-bar" aria-hidden="true"><i style={{width:100*r.value/rows[0].value+'%'}}/></span>
           <b title={'$'+r.value.toLocaleString('en-US')}>{amount(r.value)}</b>
+          </button>
         </li>)}
       </ol>
-      {!display.length&&<div className="empty-result"><p>검색 결과가 없어요.</p><button onClick={()=>search('')}>전체 보기</button></div>}
+      {!display.length&&<div className="empty-result"><p>검색 결과가 없어요.</p><button onClick={()=>{search('');refine('')}}>전체 보기</button></div>}
     </section>
+    {detail&&<CompanySheet row={detail} profile={profile(detail)} nation={country(detail)}
+      icon={symbols[profile(detail).sector]||Icon} records={financials?.[detail.ticker]}
+      loaded={!!financials||error} close={()=>open(null)} />}
   </div>;
 }
 export function IndustryView(){

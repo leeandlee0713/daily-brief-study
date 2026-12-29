@@ -82,10 +82,24 @@ async function main() {
           assert.deepEqual(await page.getByRole('tab').allTextContents(),
             ['오늘 브리핑','시장·시세','경영동향','정치·사회','AI 트렌드','과학동향']);
           if(rt.id==='overview') assert.doesNotMatch(await page.locator('main').innerText(), /함께 공부할 개념|오늘의 질문/);
-          if(rt.id==='ai') assert.equal(await page.locator('main section:first-child .headlines a').count(),10);
+          if(rt.id==='ai'){
+            const article=page.locator('.ai-top .headlines details').first();
+            assert.equal(await page.locator('.ai-top .headlines a').count(),10);
+            assert.ok(!await article.locator('a').isVisible());
+            await article.locator('summary').click();
+            assert.ok(await article.locator('a').isVisible());
+            assert.deepEqual(await article.locator('h3').allTextContents(),['요약','배경']);
+          }
           if(rt.id==='business'){
             assert.equal(await page.locator('.companies li').count(),50);
-            if(vp.width<500) await page.locator('.industry-compact select').selectOption('bank');
+            if(vp.width<=780) await page.locator('.industry-compact select').selectOption('chip');
+            else await page.locator('.industry-nav').getByRole('button',{name:'반도체',exact:true}).click();
+            await page.locator('.sub-industries').getByRole('button',{name:'EUV',exact:true}).click();
+            await page.locator('.firm-open').filter({hasText:'ASML'}).first().click();
+            await page.locator('dialog .plots').waitFor();
+            assert.equal(await page.locator('dialog .profit-plot').count(),2);
+            await page.keyboard.press('Escape');
+            if(vp.width<=780) await page.locator('.industry-compact select').selectOption('bank');
             else await page.locator('.industry-nav').getByRole('button',{name:'은행',exact:true}).click();
             await page.getByRole('button',{name:'총자산',exact:true}).click();
             assert.equal(await page.locator('.companies li').count(),50);

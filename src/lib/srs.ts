@@ -102,7 +102,6 @@ export function defaultState(): DbsState {
     lastStudyDay: null,
     todayReviewedCount: 0,
     todayReviewDay: null,
-    lastSubject: 'business',
   };
 }
 
@@ -286,6 +285,10 @@ export function importBackupJson(rawJson: string, storage: Storage = window.loca
     Boolean(value) && typeof value === 'object' && !Array.isArray(value);
   if (!parsed || parsed.schema !== 'daily-brief-study:v2' ||
       !record(parsed.state) || !record(parsed.srs) || !record(parsed.stats) || !Array.isArray(parsed.log) ||
+      (parsed.state.vocabulary !== undefined && (!Array.isArray(parsed.state.vocabulary) ||
+        !parsed.state.vocabulary.every((w:unknown) => record(w) && typeof w.term === 'string' && typeof w.meaning === 'string'))) ||
+      (parsed.state.readings !== undefined && (!Array.isArray(parsed.state.readings) ||
+        !parsed.state.readings.every((r:unknown) => record(r) && typeof r.url === 'string' && typeof r.label === 'string' && typeof r.date === 'string'))) ||
       !Array.isArray(parsed.state.completed) || !Array.isArray(parsed.state.bookmarks) ||
       ![...parsed.state.completed, ...parsed.state.bookmarks].every(k => typeof k === 'string') ||
       !Object.values(parsed.srs).every(item => record(item) && typeof item.id === 'string' && typeof item.subject === 'string' && typeof item.dueDay === 'number') ||

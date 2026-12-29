@@ -143,3 +143,17 @@ test('incomplete backup cannot replace current study history', () => {
     assert.deepEqual(readStore(storage), before);
   }
 });
+
+test('personal study records survive backup and malformed lists do not replace them', () => {
+  const storage = new MemoryStorage();
+  const data = JSON.parse(exportBackupJson(storage));
+  data.state.vocabulary = [{term:'hello', meaning:'안녕'}];
+  data.state.readings = [{url:'https://example.org', label:'글', date:'2026-01-01'}];
+  const before = importBackupJson(JSON.stringify(data), storage);
+  for (const key of ['vocabulary','readings']) {
+    const invalid = JSON.parse(exportBackupJson(storage));
+    invalid.state[key] = [null];
+    assert.throws(() => importBackupJson(JSON.stringify(invalid), storage));
+    assert.deepEqual(readStore(storage).state, before.state);
+  }
+});

@@ -13,7 +13,7 @@ import {
   writeStore,
   type StoreSnapshot,
 } from './srs';
-import type { GroupStat, SrsItem, SrsRating, StudyKey, SubjectId } from '../types/app';
+import type { DbsState, GroupStat, SrsItem, SrsRating, StudyKey, SubjectId } from '../types/app';
 
 interface StoreContextValue {
   snap: StoreSnapshot;
@@ -38,7 +38,7 @@ interface StoreContextValue {
   }) => void;
   toggleBookmark: (key: StudyKey) => void;
   toggleCompleted: (key: StudyKey) => void;
-  updateSettings: (patch: { dailyGoal?: number; dailyReviewCap?: number; lastSubject?: SubjectId }) => void;
+  updateSettings: (patch: { dailyGoal?: number; dailyReviewCap?: number; lastSubject?: SubjectId; vocabulary?: DbsState['vocabulary']; readings?: DbsState['readings'] }) => void;
   exportBackup: () => string;
   importBackup: (raw: string) => void;
 }
@@ -228,7 +228,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateSettings = useCallback(
-    (patch: { dailyGoal?: number; dailyReviewCap?: number; lastSubject?: SubjectId }) => {
+    (patch: { dailyGoal?: number; dailyReviewCap?: number; lastSubject?: SubjectId; vocabulary?: DbsState['vocabulary']; readings?: DbsState['readings'] }) => {
       const latest = readStore();
       setSnap(writeStore({ state: { ...latest.state, ...patch } }));
     },

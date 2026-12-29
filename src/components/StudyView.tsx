@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Flame,
   Plus,
-  Search,
 } from 'lucide-react';
 import type {
   BriefingBundle,
@@ -23,18 +22,21 @@ import {
   fetchSubjectQuestions,
   fetchSubjectTopics,
   resolveAssetUrl,
+  wordPractice,
 } from '../lib/dataLoader';
 import { epochDayKst04, makeStudyKey } from '../lib/srs';
 import { useAppStore } from '../lib/storeContext';
 import { SubjectArt, StudyBooks } from './SubjectArt';
 import { SrsSession } from './SrsSession';
+import { SubjectDesk } from './SubjectDesk';
+import { PersonalStudy } from './PersonalStudy';
 import { QuizSession } from './QuizSession';
 
 interface StudyViewProps {
   briefing: BriefingBundle | null;
   activeSubject: SubjectId | null;
   initialCardId: string | null;
-  mode: 'hub' | 'review' | 'subject';
+  mode: 'hub' | 'mine' | 'review' | 'subject';
   onNavigate: (hash: string) => void;
   onSessionActive: (active: boolean) => void;
 }
@@ -47,7 +49,6 @@ const LEVEL_LABELS: Record<number, string> = {
   4: '응용',
 };
 
-const PAGE_SIZE = 12;
 
 export function StudyView({
   briefing,
@@ -66,14 +67,7 @@ export function StudyView({
   const [questions, setQuestions] = useState<StudyQuestion[]>([]);
   const [subjectLoading, setSubjectLoading] = useState(mode === 'subject');
   const [attempt, setAttempt] = useState(0);
-  const [savedOnly, setSavedOnly] = useState(false);
   const [quizError, setQuizError] = useState('');
-
-  // Textbook viewer filters
-  const [section, setSection] = useState<string>('');
-  const [levelFilter, setLevelFilter] = useState<number>(0);
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
   const [selectedCard, setSelectedCard] = useState<StudyTopic | null>(null);
 
   // Active quiz state (subject quiz or weakness clinic)
@@ -128,7 +122,7 @@ export function StudyView({
   useEffect(() => {
     const card = topics.find(t => t.id === initialCardId);
     setSelectedCard(card ?? null);
-    if (card) setSection(card.section);
+
   }, [initialCardId, topics]);
 
   useEffect(() => {
@@ -159,32 +153,11 @@ export function StudyView({
     return list.slice(0, 6);
   }, [briefing]);
 
-  const availableSections = useMemo(() => {
-    const names = new Set(topics.map(t => t.section));
-    const ordered = manifest?.subjects.find(s => s.id === activeSubject)?.sections ?? [];
-    return [...new Set([...ordered.filter(s => names.has(s)), ...names])];
-  }, [topics, activeSubject, manifest]);
-  const activeSec = availableSections.includes(section) ? section : availableSections[0] ?? '';
-
-  const filteredTopics = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return topics.filter((t) => {
-      if (savedOnly) {
-        if (!snap.state.bookmarks.includes(makeStudyKey('card', t.subject, t.id))) return false;
-      } else if (activeSec && t.section !== activeSec) return false;
-      if (levelFilter > 0 && t.level !== levelFilter) return false;
-      if (q) {
-        const hay = `${t.title} ${t.subtitle ?? ''} ${t.group} ${t.summary}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [topics, activeSec, levelFilter, query, savedOnly, snap.state.bookmarks]);
-
   const startClinicQuiz = async (subject: SubjectId, sec: string, group?: string) => {
     setQuizError('');
     try {
-      const qs = await fetchSubjectQuestions(subject);
+      const qs = sec==='어휘' || sec==='영단어'
+        ? wordPractice(await fetchSubjectTopics(subject)) : await fetchSubjectQuestions(subject);
       const actual = qs.some(q => q.section === sec) ? sec : qs[0]?.section;
       const inSection = qs.filter(q => q.section === actual);
       const specific = group ? inSection.filter(q => q.group === group) : inSection;
@@ -239,9 +212,13 @@ export function StudyView({
 
   // Active SRS Review Session
   if (mode === 'review') {
-    return <SrsSession items={dueQueue} onClose={() => onNavigate('#/study')} />;
+    return <SrsSession items={dueQueue} onClose={() => onNavigate('#/study/mine')} />;
   }
 
+
+  if (mode === 'mine') {
+    return <PersonalStudy manifest={manifest} navigate={onNavigate} />;
+  }
   // ── STUDY DASHBOARD HUB (#/study) ──────────────────────────
   if (mode === 'hub' || !activeSubject) {
     const todayDay = epochDayKst04();
@@ -316,56 +293,9 @@ export function StudyView({
 
   // ── SUBJECT TEXTBOOK VIEWER (#/study/:subject) ─────────────
   const currentSub = manifest.subjects.find((s) => s.id === activeSubject) ?? manifest.subjects[0];
-
-  const totalPages = Math.max(1, Math.ceil(filteredTopics.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const pageItems = filteredTopics.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-
-  const sectionQuestions = questions.filter((q) => !activeSec || q.section === activeSec);
-
   const sectionPath = '#/study/' + currentSub.id;
-  const selectSection = (sec: string, saved = false) => {
-    setSection(sec);
-    setSavedOnly(saved);
-    setPage(1);
-    setQuery('');
-    setLevelFilter(0);
-    if (initialCardId) onNavigate(sectionPath);
-  };
-
-  return (
-    <div className="panel-enter page-stack">
-      {!selectedCard && (
-        <section className="surface-card subject-title">
-          <div className="subject-head">
-            <SubjectArt subject={currentSub.id} />
-            <div className="min-w-0">
-              <h1>{currentSub.name}</h1>
-              <p className="subtitle">카드 {currentSub.topicCount.toLocaleString()} · 문제 {currentSub.questionCount.toLocaleString()}</p>
-            </div>
-            {!subjectLoading && !savedOnly && sectionQuestions.length > 0 && (
-              <button type="button" className="primary-action" onClick={() => setQuizState({
-                subject: currentSub.id, section: activeSec, title: currentSub.name + ' · ' + activeSec,
-                questions: [...sectionQuestions].sort(() => Math.random() - 0.5).slice(0, 10),
-              })}>퀴즈 {Math.min(10, sectionQuestions.length)}문항</button>
-            )}
-          </div>
-          {!subjectLoading && (
-            <div className="course-filters" role="group" aria-label="단원 선택">
-              {availableSections.map(sec => (
-                <button key={sec} type="button" aria-pressed={!savedOnly && activeSec === sec} onClick={() => selectSection(sec)}>{sec}</button>
-              ))}
-              <button type="button" aria-pressed={savedOnly} onClick={() => selectSection(activeSec, true)}><Bookmark size={15}/> 북마크</button>
-            </div>
-          )}
-        </section>
-      )}
-      {subjectLoading ? (
-        <div className="surface-card p-8 text-center text-sm" style={{ color: 'var(--ink-muted)' }}>
-          {currentSub.name} 학습 카드를 불러오는 중입니다…
-        </div>
-      ) : selectedCard ? (
-        /* ── EXPERT CARD DETAIL READER ──────────────────────── */
+  if (subjectLoading) return <p role="status" className="p-6">불러오는 중…</p>;
+  const detail = selectedCard ? (
         <article className="surface-card p-5 sm:p-7 space-y-5 max-w-3xl mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
@@ -513,76 +443,10 @@ export function StudyView({
             </div>
           )}
         </article>
-      ) : (
-        <section className="surface-card reading-list">
-          <div className="list-tools">
-            <label>
-              <Search size={18} aria-hidden/>
-              <input type="search" value={query} aria-label={currentSub.name + ' 카드 검색'}
-                placeholder={(savedOnly ? '북마크' : activeSec) + ' 검색'}
-                onChange={e => { setQuery(e.target.value); setPage(1); }} />
-            </label>
-            <select aria-label="학습 단계" value={levelFilter} onChange={e => { setLevelFilter(Number(e.target.value)); setPage(1); }}>
-              {Object.entries(LEVEL_LABELS).map(([level,name]) => <option key={level} value={level}>{name}</option>)}
-            </select>
-          </div>
-          <div className="block-heading list-heading" aria-live="polite">
-            <h2>{savedOnly ? '북마크' : activeSec} <span>{filteredTopics.length.toLocaleString()}</span></h2>
-            {totalPages > 1 && <span>{safePage} / {totalPages} 페이지</span>}
-          </div>
-          {!pageItems.length && (
-            <div className="empty-result">
-              <p>{savedOnly && !query && !levelFilter ? '북마크한 카드가 없어요.' : '검색 결과가 없어요.'}</p>
-              <button type="button" onClick={() => selectSection(activeSec)}>전체 보기</button>
-            </div>
-          )}
-          <div className="reading-grid">
-            {pageItems.map(t => {
-              const key = makeStudyKey('card', t.subject, t.id);
-              const isDone = snap.state.completed.includes(key);
-              const marked = snap.state.bookmarks.includes(key);
-              return (
-                <article key={t.id} className="read-tile">
-                  <button type="button" className="tile-open" onClick={() => onNavigate(sectionPath + '?card=' + encodeURIComponent(t.id))}>
-                    <h3><span className="truncate">{t.title}</span>{isDone && <CheckCircle2 aria-label="완료" size={16} color="var(--ok)"/>}</h3>
-                    <p className="truncate">{t.year ? t.year + ' · ' : ''}{t.summary}</p>
-                  </button>
-                  <button type="button" className="tile-save" aria-label={t.title + ' 북마크'} aria-pressed={marked}
-                    onClick={() => toggleBookmark(key)}>
-                    <Bookmark size={19} fill={marked ? 'currentColor' : 'none'} />
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-2">
-              <button
-                type="button"
-                disabled={safePage <= 1}
-                onClick={() => { window.scrollTo({top:0}); setPage((p) => Math.max(1, p - 1)); }}
-                className="rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-40"
-                style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-strong)' }}
-              >
-                이전
-              </button>
-              <span className="text-xs font-semibold tnum px-2">
-                {safePage} / {totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={safePage >= totalPages}
-                onClick={() => { window.scrollTo({top:0}); setPage((p) => Math.min(totalPages, p + 1)); }}
-                className="rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-40"
-                style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-strong)' }}
-              >
-                다음
-              </button>
-            </div>
-          )}
-        </section>
-      )}
-    </div>
+  ) : null;
+  return (
+    <SubjectDesk subject={currentSub} topics={topics} questions={questions}
+      selected={selectedCard} detail={detail} navigate={onNavigate}
+      start={(section, list) => setQuizState({ subject:currentSub.id, section, title:currentSub.name + ' · ' + section, questions:list })} />
   );
 }

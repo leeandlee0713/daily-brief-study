@@ -15,7 +15,8 @@ export const briefingTabs = [
 ];
 
 export const studyTabs = [
-  { id: 'hub', name: '내 공부', href: '#/study' },
+  { id: 'hub', name: '홈', href: '#/study' },
+  { id: 'mine', name: '내 공부', href: '#/study/mine' },
   ...Object.entries(subjectNames).map(([id, name]) => ({ id, name, href: '#/study/' + id })),
 ];
 

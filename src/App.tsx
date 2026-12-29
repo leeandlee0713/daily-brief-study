@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw, Settings as SettingsIcon } from 'lucide-react';
 import { CategoryTabs, briefingTabs, studyTabs, subjectNames } from './components/CategoryTabs';
 import type { BriefingBundle, SubjectId } from './types/app';
@@ -11,7 +11,7 @@ import { SettingsModal } from './components/SettingsModal';
 interface ParsedRoute {
   tab: 'briefing' | 'study';
   briefingSub: BriefingSubTab;
-  studyMode: 'hub' | 'review' | 'subject';
+  studyMode: 'hub' | 'mine' | 'review' | 'subject';
   subject: SubjectId | null;
   cardId: string | null;
 }
@@ -25,6 +25,9 @@ function parseHash(rawHash: string): ParsedRoute {
   const segs = pathPart.split('/').filter(Boolean);
 
   if (segs[0] === 'study') {
+    if (segs[1] === 'mine') {
+      return { tab: 'study', briefingSub: 'overview', studyMode: 'mine', subject: null, cardId: null };
+    }
     if (segs[1] === 'review') {
       return { tab: 'study', briefingSub: 'overview', studyMode: 'review', subject: null, cardId: null };
     }
@@ -75,8 +78,12 @@ function AppShell() {
   }, []);
 
   const isBriefing = route.tab === 'briefing';
+  useLayoutEffect(() => {
+    document.documentElement.dataset.mode = route.tab;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isBriefing ? '#000000' : '#ffffff');
+  }, [route.tab, isBriefing]);
   const tabs = isBriefing ? briefingTabs : studyTabs;
-  const active = isBriefing ? route.briefingSub : route.subject ?? 'hub';
+  const active = isBriefing ? route.briefingSub : route.subject ?? (route.studyMode === 'mine' ? 'mine' : 'hub');
   const inReview = !isBriefing && route.studyMode === 'review';
   const activeIndex = tabs.findIndex(t => t.id === active);
 
@@ -144,11 +151,11 @@ function AppShell() {
       <button type="button" className="skip-btn" onClick={() => mainRef.current?.focus()}>본문으로 바로가기</button>
       <header className="masthead">
         <div className="shell top-line">
-          <button type="button" className="brand" aria-label="Daily Brief × Study 홈" onClick={() => navigate('#/briefing')}>
+          <button type="button" className="brand" aria-label="Daily Brief × Study 홈" onClick={() => navigate(isBriefing ? '#/briefing' : '#/study')}>
             <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <rect x="1" y="1" width="30" height="30" rx="10" fill="#3182F6"/>
-              <path d="M8 10c3.9-.6 6.1.2 8 1.9V24c-1.8-1.6-4.8-2.1-8-1.7Z" fill="#A6D3FF"/>
-              <path d="M16 11.9c1.8-2.6 4.5-4.3 8-4.9v12.5c-3.6.5-6 2-8 4.5Z" fill="white"/>
+              <rect x="1" y="1" width="30" height="30" rx="10" fill="var(--ink-primary)"/>
+              <path d="M8 10c3.9-.6 6.1.2 8 1.9V24c-1.8-1.6-4.8-2.1-8-1.7Z" fill="var(--ink-muted)"/>
+              <path d="M16 11.9c1.8-2.6 4.5-4.3 8-4.9v12.5c-3.6.5-6 2-8 4.5Z" fill="var(--bg-canvas)"/>
             </svg>
             <span>Daily<span className="brand-long"> Brief × Study</span></span>
           </button>

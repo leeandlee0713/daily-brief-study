@@ -57,12 +57,12 @@ function Trend({quote}: {quote: NormalizedQuote}) {
       <svg viewBox="0 0 320 100" role="img" aria-label={quote.label + ' 추이, ' + values[0] + '에서 ' + values[values.length - 1]}>
         <defs>
           <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="#3182f6" stopOpacity=".20"/><stop offset="1" stopColor="#3182f6" stopOpacity=".01"/>
+            <stop stopColor="currentColor" stopOpacity=".20"/><stop offset="1" stopColor="currentColor" stopOpacity=".01"/>
           </linearGradient>
         </defs>
         <path d={d+' L314,100 H6Z'} fill="url(#area)"/>
-        <path d={d} fill="none" stroke="#3182f6" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
-        <circle cx="314" cy={path[path.length-1][1]} r="5" fill="#3182f6" stroke="#fff" strokeWidth="2"/>
+        <path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
+        <circle cx="314" cy={path[path.length-1][1]} r="5" fill="currentColor" stroke="var(--bg-surface)" strokeWidth="2"/>
       </svg>
       <figcaption><span>{quote.label}</span>{date(points[0][0])} – {date(points[points.length-1][0])}</figcaption>
     </figure>

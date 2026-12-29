@@ -190,6 +190,7 @@ export interface StudyTopic {
   level: 1 | 2 | 3 | 4;
   kind?: string;
   year?: string;
+  sortYear?: number;
   era?: string;
   summary: string;
   explanation: string[];
@@ -220,6 +221,7 @@ export interface StudyQuestion {
   topicId?: string;
   image?: StudyMedia;
   transcript?: string;
+  passages?: { id: string; title: string; text: string }[];
   optionExplanations?: string[];
   tag?: string;
 }
@@ -297,5 +299,7 @@ export interface DbsState {
   lastStudyDay: number | null;
   todayReviewedCount: number;
   todayReviewDay: number | null;
-  lastSubject: SubjectId;
+  lastSubject?: SubjectId;
+  vocabulary?: {term:string; meaning:string}[];
+  readings?: {label:string; url:string; date:string}[];
 }

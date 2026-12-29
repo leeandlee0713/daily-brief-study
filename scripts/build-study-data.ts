@@ -2,6 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { topics, questions } from '../study-src/data/index.ts';
+import { toeicRCBank } from '../study-src/data/english/toeicRC.ts';
+import { articlesKo } from '../study-src/data/articlesKo.ts';
+import { articlesEn } from '../study-src/data/articlesEn.ts';
 import { SUBJECTS } from '../study-src/tokens.ts';
 import type { SubjectId, Topic, Question } from '../study-src/types.ts';
 
@@ -44,7 +47,9 @@ async function main() {
     topicsBySubject.get(t.subject)?.push(t);
   }
 
-  for (const q of questions) {
+  const readingQuestions = toeicRCBank.flatMap(set => set.questions.map(q => ({ ...q, passages:set.passages })));
+  const allQuestions = [...questions, ...readingQuestions];
+  for (const q of allQuestions) {
     const composite = `${q.subject}:${q.id}`;
     if (seenQuestionKeys.has(composite)) {
       throw new Error(`Duplicate question ID detected: ${composite}`);
@@ -60,6 +65,10 @@ async function main() {
     const subTopics = topicsBySubject.get(s.id) ?? [];
     const subQuestions = questionsBySubject.get(s.id) ?? [];
 
+    if (s.id === 'korean' || s.id === 'english') {
+      const articles = s.id === 'korean' ? articlesKo : articlesEn;
+      await fs.writeFile(path.join(SUBJECTS_DIR, s.id + '.reading.json'), JSON.stringify(articles));
+    }
     const topicsJson = JSON.stringify(subTopics);
     const questionsJson = JSON.stringify(subQuestions);
     const topicsHash = crypto.createHash('sha256').update(topicsJson).digest('hex').slice(0, 8);
@@ -117,7 +126,7 @@ async function main() {
     version: 2,
     generatedAt: new Date().toISOString(),
     totalTopics: topics.length,
-    totalQuestions: questions.length,
+    totalQuestions: allQuestions.length,
     subjects: subjectManifests,
   };
 
@@ -125,7 +134,7 @@ async function main() {
   await fs.writeFile(BRIDGE_PATH, JSON.stringify(bridgeCandidates), 'utf8');
 
   console.log(
-    `[build-study-data] Built ${SUBJECTS.length} subjects: ${topics.length} topics, ${questions.length} questions, ${bridgeCandidates.length} bridge candidates.`
+    `[build-study-data] Built ${SUBJECTS.length} subjects: ${topics.length} topics, ${allQuestions.length} questions, ${bridgeCandidates.length} bridge candidates.`
   );
 }
 

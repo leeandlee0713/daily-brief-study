@@ -38,6 +38,11 @@ export function QuestionMedia({ question }: { question: StudyQuestion }) {
     window.speechSynthesis.speak(utterance);
   }
 
+  if (question.passages?.length) return <div lang="en" className="space-y-4 text-sm">
+    {question.passages.map(p => <div key={p.id} className="surface-sunk p-4 whitespace-pre-line">
+      <strong>{p.title}</strong><p>{p.text}</p>
+    </div>)}
+  </div>;
   if (!image?.url && !transcript) return null;
   const canRead = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   return (

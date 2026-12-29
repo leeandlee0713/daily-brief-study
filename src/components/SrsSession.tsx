@@ -1,3 +1,4 @@
+import { wordPractice } from '../lib/dataLoader';
 import { QuestionMedia } from './QuestionMedia';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Eye, RotateCcw } from 'lucide-react';
@@ -40,7 +41,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
         subjects.map(async (sub) => {
           const [ts, qs] = await Promise.all([fetchSubjectTopics(sub), fetchSubjectQuestions(sub)]);
           topicMap.set(sub, new Map(ts.map((t) => [t.id, t])));
-          qMap.set(sub, new Map(qs.map((q) => [q.id, q])));
+          qMap.set(sub, new Map([...qs,...wordPractice(ts)].map((q) => [q.id, q])));
         })
       );
 
@@ -131,7 +132,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
           className="mt-5 rounded-lg px-5 py-2.5 text-sm font-semibold border-0 cursor-pointer"
           style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
         >
-          내 공부
+          홈
         </button>
       </div>
     );

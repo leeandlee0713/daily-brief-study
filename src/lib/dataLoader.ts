@@ -104,3 +104,19 @@ export function formatSignedPct(pct: number | null | undefined): {
     tone: 'flat',
   };
 }
+
+// Keep vocabulary question IDs stable when the same word returns for review.
+export function wordPractice(topics: StudyTopic[]): StudyQuestion[] {
+  const words = topics.filter(t => t.kind === 'word');
+  return words.map((word,index) => {
+    const options = [word.title];
+    for (let j=1; options.length<4 && j<words.length; j++) {
+      const other = words[(index+17*j)%words.length];
+      if (other.summary !== word.summary && !options.includes(other.title)) options.push(other.title);
+    }
+    const answer = (index * 7 + Math.floor(index / 4)) % options.length;
+    [options[0],options[answer]] = [options[answer],options[0]];
+    return { id:'word-'+word.id, subject:word.subject, section:word.section, group:word.group, level:word.level,
+      topicId:word.id, prompt:word.summary, options, answer, explanation:word.explanation[0] ?? word.title };
+  });
+}

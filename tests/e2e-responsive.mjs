@@ -32,6 +32,7 @@ async function main() {
     const routes = [
       ...['overview','market','policy','ai'].map(id => ({id, hash: '#/briefing' + (id === 'overview' ? '' : '/' + id)})),
       {id:'hub',hash:'#/study'},
+      {id:'mine',hash:'#/study/mine'},
       ...subjects.map(id => ({id,hash:'#/study/' + id})),
     ];
 
@@ -54,10 +55,11 @@ async function main() {
         await page.goto(BASE_URL + rt.hash, { waitUntil: 'domcontentloaded' });
         const current = page.locator('#tab-' + rt.id + '[aria-selected=true]');
         await current.waitFor({ timeout: 6000 });
-        await page.locator(isBriefing ? 'main h1' : rt.id === 'hub' ? '.library-grid' : '.reading-grid .tile-open').first().waitFor();
+        await page.locator(isBriefing ? 'main h1' : rt.id === 'hub' ? '.library-grid' : rt.id === 'mine' ? '.mine-page' : '.desk-panel').first().waitFor();
         await page.waitForTimeout(120);
 
         const metrics = await page.evaluate(() => ({
+          canvas: getComputedStyle(document.documentElement).backgroundColor,
           theme: getComputedStyle(document.documentElement).colorScheme,
           tabs: document.querySelectorAll('[role=tab]').length,
           current: document.querySelectorAll('[role=tab][aria-selected=true]').length,
@@ -68,13 +70,30 @@ async function main() {
 
         page.off('request', reqListener);
 
-        assert.equal(metrics.theme, 'light');
-        assert.equal(metrics.tabs, isBriefing ? 4 : 11);
+        assert.equal(metrics.theme, isBriefing ? 'dark' : 'light');
+        assert.equal(metrics.canvas, isBriefing ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
+        assert.equal(metrics.tabs, isBriefing ? 4 : 12);
         assert.equal(metrics.current, 1);
         assert.ok(await current.evaluate(tab => {
           const item = tab.getBoundingClientRect(), bar = tab.parentElement.getBoundingClientRect();
           return item.left >= bar.left-1 && item.right <= bar.right+1;
         }), 'selected tab not visible: ' + rt.hash);
+        if (rt.id === 'history') {
+          const dates = () => page.locator('.timeline li').evaluateAll(rows=>rows.map(el=>Number(el.dataset.year)));
+          const first = await dates();
+          assert.equal(first.length, 10);
+          assert.equal(await page.locator('.desk-entry').count(), 0);
+          await page.locator('.desk-pages button').last().click();
+          const next = await dates();
+          assert.equal(next.length,10);
+          assert.deepEqual([...first,...next], [...first,...next].sort((a,b)=>a-b));
+          assert.notDeepEqual(first,next);
+          await page.locator('.desk-pages select').selectOption({index:7});
+          assert.equal((await dates()).length,1);
+          assert.ok(await page.locator('.desk-pages button').last().isDisabled());
+          await page.locator('.desk-pages button').first().click();
+          assert.equal((await dates()).length,10);
+        }
         if (rt.id === 'policy') {
           await page.getByRole('button', { name: /^국제/ }).click();
           assert.ok(await page.locator('.fold-list .fold').count() > 0);
@@ -91,6 +110,8 @@ async function main() {
       }
       await page.getByRole('tab',{name:'건축'}).press('Home');
       await page.locator('#tab-hub[aria-selected=true]').waitFor();
+      await page.getByRole('tab',{name:'홈',exact:true}).press('ArrowRight');
+      await page.locator('#tab-mine[aria-selected=true]').waitFor();
       await page.getByRole('tab',{name:'내 공부'}).press('ArrowRight');
       await page.locator('#tab-korean[aria-selected=true]').waitFor();
       if (vp.width < 500) {
@@ -110,7 +131,7 @@ async function main() {
       throw new Error(`Console/page errors detected:\n${errors.join('\n')}`);
     }
 
-    console.log('[e2e-responsive] PASS: 5 viewports x 15 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
+    console.log('[e2e-responsive] PASS: 5 viewports x 16 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
   } finally {
     await server.close();
   }

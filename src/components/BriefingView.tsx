@@ -3,9 +3,10 @@ import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { BriefingBundle, NormalizedQuote, RelatedCardLink, SubjectId } from '../types/app';
 import { subjectNames } from './CategoryTabs';
 import { formatKst, formatSignedPct } from '../lib/dataLoader';
+import { IndustryView, ScienceView, AINews } from './Trends';
 import { Sparkline } from './Sparkline';
 
-export type BriefingSubTab = 'overview' | 'market' | 'policy' | 'ai';
+export type BriefingSubTab = 'overview' | 'market' | 'business' | 'policy' | 'ai' | 'science';
 
 interface BriefingViewProps {
   bundle: BriefingBundle | null;
@@ -89,7 +90,6 @@ export function BriefingView({
   const [expandedTopic, setExpandedTopic] = useState<string | null>(null);
   const [marketGroup, setMarketGroup] = useState<string>('all');
   const [issueScope, setIssueScope] = useState<'domestic' | 'global'>('domestic');
-  const [questionDomain, setQuestionDomain] = useState<string>('경제');
 
   const coreQuotes = useMemo(() => {
     if (!bundle) return [];
@@ -137,8 +137,6 @@ export function BriefingView({
   }
 
   const { today, desk, issues, fearGreed, aiTrends } = bundle;
-  const questionDomains = Object.keys(today.questions ?? {});
-  const activeQDomain = questionDomains.includes(questionDomain) ? questionDomain : questionDomains[0] ?? '';
 
 
   const lead = bundle.market.quotes.find(q => q.symbol === today.instrumentId);
@@ -151,7 +149,6 @@ export function BriefingView({
       score: row.value,
     })),
   })) ?? aiTrends?.categories?.map(c => ({ ...c, unit:'', models:c.models ?? [] }));
-  const articles = aiTrends?.live?.headlines ?? aiTrends?.hn;
 
   if (subTab === 'market') {
     return (
@@ -226,11 +223,14 @@ export function BriefingView({
     );
   }
 
+  if (subTab === 'business') return <IndustryView/>;
+  if (subTab === 'science') return <ScienceView/>;
+
   if (subTab === 'policy') {
     return (
       <div className="page-stack panel-enter">
         <section className="surface-card">
-          <div className="block-heading"><h1>정책·쟁점</h1><span>{issues?.reviewed_at}</span></div>
+          <div className="block-heading"><h1>정치·사회</h1><span>{issues?.reviewed_at}</span></div>
           <div className="course-filters" role="group" aria-label="쟁점 범위">
             <button aria-pressed={issueScope==='domestic'} onClick={() => setIssueScope('domestic')}>국내 {issues?.domestic?.length ?? '—'}</button>
             <button aria-pressed={issueScope==='global'} onClick={() => setIssueScope('global')}>국제 {international?.length ?? '—'}</button>
@@ -258,12 +258,10 @@ export function BriefingView({
   if (subTab === 'ai') {
     return (
       <div className="page-stack panel-enter">
-        <section className="surface-card">
-          <div className="block-heading"><h1>AI 트렌드</h1><span>순위 {formatKst(aiTrends?.rankings_updated_at)}</span></div>
-          <p className="subtitle mt-2">수동 검토 {aiTrends?.checked_at?.slice(0, 10) ?? '미확인'}</p>
-        </section>
+        <AINews />
         <section className="surface-card fold-list">
-          <h2>분야별 모델</h2>
+          <div className="block-heading"><h2>분야별 모델</h2><span>순위 {formatKst(aiTrends?.rankings_updated_at)}</span></div>
+          <p className="subtitle mt-2">수동 검토 {aiTrends?.checked_at?.slice(0, 10) ?? '미확인'}</p>
           {!categories?.length && <p>순위를 불러올 수 없어요.</p>}
           {categories?.map(cat => (
             <details key={cat.id ?? cat.name} className="fold">
@@ -275,15 +273,7 @@ export function BriefingView({
             </details>
           ))}
         </section>
-        <section className="surface-card">
-          <h2>Hacker News</h2>
-          {!articles?.length && <p>표시할 기사가 없어요.</p>}
-          {articles?.map((item,i) => (
-            <a key={i} href={item.url} className="line-action" target="_blank" rel="noopener noreferrer">
-              <span>{item.title}</span><small>{item.points} pt</small><ArrowUpRight size={16}/>
-            </a>
-          ))}
-        </section>
+
       </div>
     );
   }
@@ -368,28 +358,6 @@ export function BriefingView({
         ))}
       </section>
 
-      {!!today.relatedCards?.length && (
-        <section className="surface-card"><h2>함께 공부할 개념</h2><Related cards={today.relatedCards} open={onOpenStudyCard} /></section>
-      )}
-
-      {activeQDomain && today.questions && (
-        <section className="surface-card">
-          <div className="block-heading">
-            <h2>오늘의 질문</h2>
-            <div className="course-filters">
-              {questionDomains.map(dom => <button key={dom} aria-pressed={activeQDomain === dom} onClick={() => setQuestionDomain(dom)}>{dom}</button>)}
-            </div>
-          </div>
-          {today.questions[activeQDomain]?.map(item => (
-            <details className="fold" key={item.q}>
-              <summary><span>{item.q}</span><ChevronDown size={18}/></summary>
-              <div className="detail-copy source-list"><p>{item.hint}</p>
-                {item.sources?.map((source,j) => <a key={j} href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>)}
-              </div>
-            </details>
-          ))}
-        </section>
-      )}
     </div>
   );
 }

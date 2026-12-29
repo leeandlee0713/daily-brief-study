@@ -30,7 +30,7 @@ async function main() {
 
     const subjects = ['korean','english','history','philosophy','business','science','music','art','film','architecture'];
     const routes = [
-      ...['overview','market','policy','ai'].map(id => ({id, hash: '#/briefing' + (id === 'overview' ? '' : '/' + id)})),
+      ...['overview','market','business','policy','ai','science'].map(id => ({id, hash: '#/briefing' + (id === 'overview' ? '' : '/' + id)})),
       {id:'hub',hash:'#/study'},
       {id:'mine',hash:'#/study/mine'},
       ...subjects.map(id => ({id,hash:'#/study/' + id})),
@@ -72,12 +72,32 @@ async function main() {
 
         assert.equal(metrics.theme, isBriefing ? 'dark' : 'light');
         assert.equal(metrics.canvas, isBriefing ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
-        assert.equal(metrics.tabs, isBriefing ? 4 : 12);
+        assert.equal(metrics.tabs, isBriefing ? 6 : 12);
         assert.equal(metrics.current, 1);
         assert.ok(await current.evaluate(tab => {
           const item = tab.getBoundingClientRect(), bar = tab.parentElement.getBoundingClientRect();
           return item.left >= bar.left-1 && item.right <= bar.right+1;
         }), 'selected tab not visible: ' + rt.hash);
+        if (isBriefing) {
+          assert.deepEqual(await page.getByRole('tab').allTextContents(),
+            ['오늘 브리핑','시장·시세','경영동향','정치·사회','AI 트렌드','과학동향']);
+          if(rt.id==='overview') assert.doesNotMatch(await page.locator('main').innerText(), /함께 공부할 개념|오늘의 질문/);
+          if(rt.id==='ai') assert.equal(await page.locator('main section:first-child .headlines a').count(),10);
+          if(rt.id==='business'){
+            assert.equal(await page.locator('.companies li').count(),50);
+            if(vp.width<500) await page.locator('.industry-compact select').selectOption('bank');
+            else await page.locator('.industry-nav').getByRole('button',{name:'은행',exact:true}).click();
+            await page.getByRole('button',{name:'총자산',exact:true}).click();
+            assert.equal(await page.locator('.companies li').count(),50);
+            const ticker=(await page.locator('.firm small').first().textContent()).split(' · ')[1];
+            await page.locator('.company-search input').fill(ticker);
+            assert.match(await page.locator('.company-rank').first().innerText(),/^01$/);
+          }
+          if(rt.id==='science'){
+            const counts=await page.locator('.science-field').evaluateAll(sections=>sections.map(s=>s.querySelectorAll('a').length));
+            assert.deepEqual(counts,Array(8).fill(3));
+          }
+        }
         if (rt.id === 'history') {
           const dates = () => page.locator('.timeline li').evaluateAll(rows=>rows.map(el=>Number(el.dataset.year)));
           const first = await dates();
@@ -131,7 +151,7 @@ async function main() {
       throw new Error(`Console/page errors detected:\n${errors.join('\n')}`);
     }
 
-    console.log('[e2e-responsive] PASS: 5 viewports x 16 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
+    console.log('[e2e-responsive] PASS: 5 viewports x 18 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
   } finally {
     await server.close();
   }

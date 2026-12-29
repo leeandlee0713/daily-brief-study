@@ -1,0 +1,80 @@
+.science-page h1,.industry-page h1 { font-size:clamp(25px,3vw,30px); font-weight:750; }
+.science-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:24px; }
+.science-field { padding:24px 27px 10px; }
+.science-field h2 { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:710; padding-bottom:18px; }
+.headlines li { border-top:1px solid var(--border-hairline); }
+.headlines a { display:flex; align-items:center; text-decoration:none; gap:16px; padding:17px 0; }
+.headlines a:hover strong,.industry-source a:hover { text-decoration:underline; text-underline-offset:4px; }
+.headlines a>div { flex:1; }
+.headlines strong,.firm strong { display:block; font-size:16px; line-height:1.5; font-weight:620; }
+.headlines small,.firm small { display:block; font-size:13px; margin-top:4px; color:var(--ink-muted); }
+.headlines svg { color:var(--ink-muted); }
+.ai-top .headlines { margin-top:20px; }
+.ai-top .headlines strong { font-size:17px; }
+.ai-top .headlines li:last-child a { padding-bottom:2px; }
+.news-rank,.company-rank { font-variant-numeric:tabular-nums; width:30px; font-weight:600; color:var(--ink-muted); }
+.headlines li:nth-child(-n+3) .news-rank,.companies li:nth-child(-n+3) .company-rank { color:var(--ink-primary); }
+.industry-nav { display:flex; justify-content:space-between; gap:4px; margin:20px 0; overflow-x:auto; }
+.industry-nav button,.metric-switch button { transition:none; padding:0 14px; flex:none; min-height:42px; font-size:15px; font-weight:600; color:var(--ink-muted); border-radius:12px; }
+.industry-nav button[aria-pressed=true],.metric-switch button[aria-pressed=true] { color:var(--on-accent); background:var(--accent); }
+.industry-nav button:hover:not([aria-pressed=true]),.metric-switch button:hover:not([aria-pressed=true]) { background:var(--bg-hover); color:var(--ink-primary); }
+.industry-compact { display:none; }
+.industry-hero { display:grid; grid-template-columns:minmax(0,1fr) 40%; align-items:center; gap:32px; padding:28px 36px; }
+.industry-hero>div { display:flex; flex-wrap:wrap; align-items:center; gap:16px 28px; }
+.industry-hero h2,.companies h2 { font-weight:690; font-size:20px; }
+.metric-switch { background:var(--bg-sunk); padding:3px; border-radius:12px; display:inline-flex; }
+.metric-switch button { min-height:34px; font-size:14px; padding:0 14px; border-radius:10px; }
+.leader { width:100%; min-width:0; }
+.leader span,.industry-hero figcaption { font-size:14px; color:var(--ink-muted); }
+.leader strong { display:block; font-size:clamp(28px,3.3vw,42px); line-height:1.18; margin:7px 0; font-weight:730; letter-spacing:-.045em; }
+.leader b { font-size:17px; font-weight:540; color:var(--ink-secondary); }
+.industry-hero figure { width:100%; max-width:345px; justify-self:center; }
+.skyline { width:100%; }
+.industry-hero figcaption { text-align:center; margin-top:8px; }
+.industry-hero figcaption b { color:var(--ink-primary); margin-left:6px; font-variant-numeric:tabular-nums; }
+.industry-source { display:flex; flex-wrap:wrap; min-height:54px; justify-content:space-between; align-items:center; padding:0 6px; gap:0 8px; font-size:13px; color:var(--ink-muted); }
+.industry-source a { display:flex; align-items:center; gap:4px; min-height:42px; }
+.industry-source .method summary { margin:0 0 0 auto; min-height:40px; }
+.industry-source .method[open] { width:100%; }
+.industry-source .method[open] summary { margin-top:-42px; }
+@media(max-width:335px) { .industry-source .method[open] summary { margin-top:0; } }
+.companies { padding:26px 32px 10px; }
+.company-search { border-radius:12px; display:flex; align-items:center; gap:10px; padding:0 14px; margin:20px 0 12px; background:var(--bg-sunk); color:var(--ink-muted); }
+.company-search:focus-within { outline:2px solid var(--ink-primary); }
+.company-search input { width:100%; min-height:46px; color:var(--ink-primary); outline:none; }
+.companies li { display:grid; grid-template-columns:32px minmax(0,1fr) 35% 146px; align-items:center; gap:16px; padding:15px 0; }
+.companies li+li { border-top:1px solid var(--border-hairline); }
+.companies li b { text-align:right; font-size:16px; font-weight:630; font-variant-numeric:tabular-nums; }
+.size-bar { height:8px; background:var(--bg-sunk); border-radius:8px; }
+.size-bar i { display:block; height:100%; background:#dedede; border-radius:inherit; }
+@media(max-width:1000px){
+  .industry-nav { justify-content:flex-start; }
+  .science-field { padding:20px 18px 6px; }
+  .industry-hero { padding:24px; gap:12px; }
+  .companies li { grid-template-columns:26px minmax(0,1fr) 24% 135px; }
+}
+@media(max-width:780px){
+  .science-grid { grid-template-columns:1fr; margin-top:16px; gap:14px; }
+  .science-field h2,.industry-hero h2,.companies h2 { font-size:18px; }
+  .headlines strong,.ai-top .headlines strong,.firm strong { font-size:15px; }
+  .headlines a { padding:15px 0; gap:10px; }
+  .news-rank { width:21px; align-self:flex-start; }
+  .industry-nav { display:none; }
+  .industry-compact,.industry-compact label { display:flex; gap:8px; align-items:center; }
+  .industry-compact { margin:14px 0; }
+  .industry-compact label { padding:0 12px; background:var(--bg-sunk); border-radius:12px; }
+  .industry-compact select { min-height:44px; font-size:15px; font-weight:600; background:var(--bg-sunk); }
+  .industry-hero { display:block; padding:20px 18px 16px; }
+  .industry-hero>div { gap:18px 10px; justify-content:space-between; }
+  .metric-switch button { padding:0 10px; font-size:13px; }
+  .industry-hero figure { max-width:275px; margin:12px auto 0; }
+  .leader strong { font-size:29px; }
+  .leader b { font-size:15px; }
+  .industry-source,.industry-source .method summary { font-size:12px; }
+  .companies { padding:20px 17px 4px; }
+  .companies li { grid-template-columns:22px minmax(0,1fr) auto; gap:8px 10px; }
+  .company-rank { font-size:14px; width:22px; }
+  .size-bar { height:4px; grid-row:2; grid-column:2/-1; }
+  .companies li b { font-size:14px; }
+  .firm small,.headlines small { font-size:12px; }
+}

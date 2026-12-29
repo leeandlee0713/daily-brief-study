@@ -3,9 +3,9 @@
 // 2) Hacker News에서 화제성(30일 글 수)과 최근 화제 글을 가져온다.
 // 사람이 확인한 분야(UI 도구·브랜딩·건축·3D·음성·음악)는 건드리지 않는다. 실패한 부분은 기존 값을 유지한다.
 import { readFile, writeFile } from "node:fs/promises";
-import { normalizeTrends, collectLive, collectArena, applyArena } from "../assets/ai-trends-core.mjs";
+import { normalizeTrends, collectLive, collectArena, applyArena } from "./assets/ai-trends-core.mjs";
 
-const file = new URL("../data/ai-trends.json", import.meta.url);
+const file = new URL("../../public/data/ai-trends.json", import.meta.url);
 const raw = JSON.parse(await readFile(file, "utf8"));
 const fetchJSON = async (url) => {
   const r = await fetch(url, { headers: { "User-Agent": "insight-board-bot" }, signal: AbortSignal.timeout(20000) });

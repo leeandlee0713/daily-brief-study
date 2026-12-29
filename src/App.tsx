@@ -45,7 +45,7 @@ function parseHash(rawHash: string): ParsedRoute {
 
   const sub = segs[1];
   const briefingSub: BriefingSubTab =
-    sub === 'market' || sub === 'policy' || sub === 'ai' ? sub : 'overview';
+    sub === 'market' || sub === 'business' || sub === 'science' || sub === 'policy' || sub === 'ai' ? sub : 'overview';
   return { tab: 'briefing', briefingSub, studyMode: 'hub', subject: null, cardId: null };
 }
 

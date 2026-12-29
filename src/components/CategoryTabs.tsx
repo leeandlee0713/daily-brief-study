@@ -10,8 +10,10 @@ export const subjectNames: Record<SubjectId, string> = {
 export const briefingTabs = [
   { id: 'overview', name: '오늘 브리핑', href: '#/briefing' },
   { id: 'market', name: '시장·시세', href: '#/briefing/market' },
-  { id: 'policy', name: '정책·쟁점', href: '#/briefing/policy' },
+  { id: 'business', name: '경영동향', href: '#/briefing/business' },
+  { id: 'policy', name: '정치·사회', href: '#/briefing/policy' },
   { id: 'ai', name: 'AI 트렌드', href: '#/briefing/ai' },
+  { id: 'science', name: '과학동향', href: '#/briefing/science' },
 ];
 
 export const studyTabs = [
@@ -40,7 +42,9 @@ export function CategoryTabs({ tabs, active, label, onNavigate }: {
       const item = strip.querySelector<HTMLElement>('[aria-selected="true"]');
       if (!item) return;
       const target = item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2;
-      strip.scrollLeft = Math.max(0, target);
+      const start = Array.from(strip.children as HTMLCollectionOf<HTMLElement>)
+        .find(el=>el.offsetLeft >= target && el.offsetLeft <= item.offsetLeft);
+      strip.scrollLeft = tabs===briefingTabs && start ? start.offsetLeft : Math.max(0,target);
     };
     const resize = new ResizeObserver(reveal);
     const edges = new IntersectionObserver(entries => {

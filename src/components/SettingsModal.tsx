@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Download, Upload, X, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { useAppStore } from '../lib/storeContext';
 
@@ -14,6 +14,13 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const [err, setErr] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const sheet = dialog.current;
+    if (!sheet || !open) return;
+    sheet.showModal();
+    return () => sheet.close();
+  }, [open]);
   if (!open) return null;
 
   const handleSave = () => {
@@ -43,6 +50,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
     setErr('');
     try {
       const text = await file.text();
+      if (!window.confirm('현재 학습 기록을 이 백업으로 바꿀까요?')) return;
       importBackup(text);
       onClose();
     } catch (ex) {
@@ -53,11 +61,8 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.56)' }}
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialog} className="settings-sheet" onCancel={onClose}
       aria-labelledby="settings-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -66,7 +71,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
       <div className="surface-card w-full max-w-md p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 pb-4" style={{ borderBottom: '1px solid var(--border-hairline)' }}>
           <h2 id="settings-title" className="text-lg font-bold">
-            학습 설정 및 데이터 백업
+            설정
           </h2>
           <button
             type="button"
@@ -83,7 +88,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="block text-sm font-medium mb-1" style={{ color: 'var(--ink-secondary)' }}>
-                일일 학습 목표 (문항/카드)
+                하루 목표
               </span>
               <input
                 type="number"
@@ -100,7 +105,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
             </label>
             <label className="block">
               <span className="block text-sm font-medium mb-1" style={{ color: 'var(--ink-secondary)' }}>
-                일일 복습 상한 (SM-2)
+                회당 복습 한도
               </span>
               <input
                 type="number"
@@ -120,14 +125,14 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           <div className="surface-sunk p-3 text-sm" style={{ color: 'var(--ink-secondary)' }}>
             <div className="flex items-center gap-2 font-semibold" style={{ color: 'var(--ink-primary)' }}>
               <ShieldCheck size={16} />
-              <span>저장소 분리 상태 (dbs:v2)</span>
+              <span>이 브라우저에 저장돼요</span>
             </div>
             <p className="mt-1 text-xs leading-relaxed">
-              기존 <code>etc-study:v1</code> 데이터는 읽기 전용으로 보존하며, 이 앱의 SRS·통계는 독립 키(<code>dbs:v2:*</code>)에 저장됩니다. 일자 경계는 KST 04:00 기준입니다.
+              매일 오전 4시(한국 시간)에 새 학습일이 시작돼요.
             </p>
             {snap.migratedFromV1 && (
               <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--ok)' }}>
-                <CheckCircle2 size={14} /> 기존 etc-study 학습 기록 마이그레이션 완료
+                <CheckCircle2 size={14} /> 이전 학습 기록을 가져왔어요.
               </p>
             )}
           </div>
@@ -180,10 +185,10 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
             className="rounded-lg px-4 py-2 text-sm font-semibold border-0 cursor-pointer"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
           >
-            변경 저장
+            저장
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

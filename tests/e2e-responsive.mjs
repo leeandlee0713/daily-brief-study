@@ -1,28 +1,6 @@
-import { spawn } from 'node:child_process';
+import { preview } from 'vite';
 import { chromium } from 'playwright';
-
-const PORT = 4179;
-const BASE_URL = `http://127.0.0.1:${PORT}/daily-brief-study/`;
-
-function startPreview() {
-  const proc = spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['vite', 'preview', '--port', String(PORT), '--host', '127.0.0.1'], {
-    stdio: 'pipe',
-    shell: process.platform === 'win32',
-  });
-  return proc;
-}
-
-async function waitForServer(url, timeoutMs = 15000) {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const r = await fetch(url);
-      if (r.ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 300));
-  }
-  throw new Error('Preview server did not start in time');
-}
+import assert from 'node:assert/strict';
 
 async function launchBrowser() {
   for (const opts of [{ channel: 'msedge' }, { channel: 'chrome' }, {}]) {
@@ -34,9 +12,10 @@ async function launchBrowser() {
 }
 
 async function main() {
-  const server = startPreview();
+  const server = await preview({ preview: { host:'127.0.0.1', port:4179 } });
+  const BASE_URL = server.resolvedUrls.local[0];
   try {
-    await waitForServer(BASE_URL);
+
     const browser = await launchBrowser();
     const errors = [];
     const studyRequestsOnBriefing = [];
@@ -49,13 +28,11 @@ async function main() {
       { width: 1280, height: 800 },
     ];
 
+    const subjects = ['korean','english','history','philosophy','business','science','music','art','film','architecture'];
     const routes = [
-      { hash: '#/briefing', expectedPolarity: 'obsidian' },
-      { hash: '#/briefing/market', expectedPolarity: 'obsidian' },
-      { hash: '#/briefing/policy', expectedPolarity: 'obsidian' },
-      { hash: '#/briefing/ai', expectedPolarity: 'obsidian' },
-      { hash: '#/study', expectedPolarity: 'paper' },
-      { hash: '#/study/business', expectedPolarity: 'paper' },
+      ...['overview','market','policy','ai'].map(id => ({id, hash: '#/briefing' + (id === 'overview' ? '' : '/' + id)})),
+      {id:'hub',hash:'#/study'},
+      ...subjects.map(id => ({id,hash:'#/study/' + id})),
     ];
 
     for (const vp of viewports) {
@@ -66,7 +43,7 @@ async function main() {
       });
 
       for (const rt of routes) {
-        const isBriefing = rt.expectedPolarity === 'obsidian';
+        const isBriefing = rt.hash.startsWith('#/briefing');
         const reqListener = (req) => {
           if (isBriefing && req.url().includes('/study/')) {
             studyRequestsOnBriefing.push(`${vp.width}px ${rt.hash}: ${req.url()}`);
@@ -74,11 +51,16 @@ async function main() {
         };
         page.on('request', reqListener);
 
-        await page.goto(`${BASE_URL}${rt.hash}`, { waitUntil: 'networkidle' });
-        await page.waitForTimeout(250);
+        await page.goto(BASE_URL + rt.hash, { waitUntil: 'domcontentloaded' });
+        const current = page.locator('#tab-' + rt.id + '[aria-selected=true]');
+        await current.waitFor({ timeout: 6000 });
+        await page.locator(isBriefing ? 'main h1' : rt.id === 'hub' ? '.library-grid' : '.reading-grid .tile-open').first().waitFor();
+        await page.waitForTimeout(120);
 
         const metrics = await page.evaluate(() => ({
-          polarity: document.documentElement.dataset.polarity,
+          theme: getComputedStyle(document.documentElement).colorScheme,
+          tabs: document.querySelectorAll('[role=tab]').length,
+          current: document.querySelectorAll('[role=tab][aria-selected=true]').length,
           iframeCount: document.querySelectorAll('iframe').length,
           scrollWidth: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
@@ -86,9 +68,18 @@ async function main() {
 
         page.off('request', reqListener);
 
-        if (metrics.polarity !== rt.expectedPolarity) {
-          throw new Error(`Polarity mismatch on ${rt.hash}: expected ${rt.expectedPolarity}, got ${metrics.polarity}`);
+        assert.equal(metrics.theme, 'light');
+        assert.equal(metrics.tabs, isBriefing ? 4 : 11);
+        assert.equal(metrics.current, 1);
+        assert.ok(await current.evaluate(tab => {
+          const item = tab.getBoundingClientRect(), bar = tab.parentElement.getBoundingClientRect();
+          return item.left >= bar.left-1 && item.right <= bar.right+1;
+        }), 'selected tab not visible: ' + rt.hash);
+        if (rt.id === 'policy') {
+          await page.getByRole('button', { name: /^국제/ }).click();
+          assert.ok(await page.locator('.fold-list .fold').count() > 0);
         }
+        if (rt.id === 'ai') assert.ok(await page.locator('.fold-list .fold').count() > 0);
         if (metrics.iframeCount !== 0) {
           throw new Error(`Found ${metrics.iframeCount} iframes on ${rt.hash}`);
         }
@@ -97,6 +88,15 @@ async function main() {
             `Horizontal overflow at ${vp.width}px on ${rt.hash}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
           );
         }
+      }
+      await page.getByRole('tab',{name:'건축'}).press('Home');
+      await page.locator('#tab-hub[aria-selected=true]').waitFor();
+      await page.getByRole('tab',{name:'내 공부'}).press('ArrowRight');
+      await page.locator('#tab-korean[aria-selected=true]').waitFor();
+      if (vp.width < 500) {
+        await page.getByRole('button',{name:'스터디 과목 전체 보기'}).click();
+        await page.locator('.tab-menu').getByRole('button',{name:'경영경제'}).click();
+        await page.locator('#tab-business[aria-selected=true]').waitFor();
       }
       await page.close();
     }
@@ -110,9 +110,9 @@ async function main() {
       throw new Error(`Console/page errors detected:\n${errors.join('\n')}`);
     }
 
-    console.log('[e2e-responsive] PASS: 5 viewports x 6 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
+    console.log('[e2e-responsive] PASS: 5 viewports x 15 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
   } finally {
-    server.kill();
+    await server.close();
   }
   process.exit(0);
 }

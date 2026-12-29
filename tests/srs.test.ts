@@ -130,3 +130,16 @@ test('legacy etc-study:v1 migration is read-only and idempotent', () => {
   assert.equal(restored.state.dailyGoal, 30);
   assert.ok(restored.srs['q:business:q-101']);
 });
+
+test('incomplete backup cannot replace current study history', () => {
+  const storage = new MemoryStorage();
+  storage.setItem(KEYS.LOG, JSON.stringify([{ id:'existing' }]));
+  const before = readStore(storage);
+  for (const missing of ['log', 'stats', 'srs', 'state']) {
+    const partial = JSON.parse(exportBackupJson(storage));
+    partial.state.dailyGoal = 100;
+    delete partial[missing];
+    assert.throws(() => importBackupJson(JSON.stringify(partial), storage));
+    assert.deepEqual(readStore(storage), before);
+  }
+});

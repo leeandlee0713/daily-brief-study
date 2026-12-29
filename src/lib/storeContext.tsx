@@ -96,7 +96,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const key = makeStudyKey('card', meta.subject, meta.id);
       const latest = readStore();
       if (latest.srs[key]) {
-        notify('이미 복습 큐에 등록된 카드입니다.');
+        notify('이미 추가한 카드예요.');
         return;
       }
       const today = epochDayKst04();
@@ -117,7 +117,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       };
       const next = writeStore({ srs: { ...latest.srs, [key]: item } });
       setSnap(next);
-      notify('오늘의 복습 큐에 추가했습니다.');
+      notify('복습에 추가했어요.');
     },
     [notify]
   );
@@ -241,12 +241,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (raw: string) => {
       const next = importBackupJson(raw);
       setSnap(next);
-      notify('백업 데이터를 성공적으로 복원했습니다.');
+      notify('기록을 복원했어요.');
     },
     [notify]
   );
 
-  const dueQueue = useMemo(() => getDueQueue(snap.srs, snap.state.dailyReviewCap), [snap.srs, snap.state.dailyReviewCap]);
+  const [studyDay, setStudyDay] = useState(() => epochDayKst04());
+  useEffect(() => {
+    const refresh = () => setStudyDay(epochDayKst04());
+    const timer = window.setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  const dueQueue = useMemo(() => getDueQueue(snap.srs, snap.state.dailyReviewCap), [snap.srs, snap.state.dailyReviewCap, studyDay]);
   const weaknessGroups = useMemo(() => getWeaknessGroups(snap.stats, 3), [snap.stats]);
 
   const value = useMemo(

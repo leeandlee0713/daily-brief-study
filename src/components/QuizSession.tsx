@@ -1,3 +1,4 @@
+import { QuestionMedia } from './QuestionMedia';
 import { useState } from 'react';
 import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import type { StudyQuestion, SubjectId } from '../types/app';
@@ -44,7 +45,7 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
       recordQuizSession({ subject, section, answers: nextAnswers });
       const wrongCount = nextAnswers.filter((a) => !a.ok).length;
       if (wrongCount > 0) {
-        notify(`오답 ${wrongCount}건이 오늘의 SRS 복습 큐에 자동 등록되었습니다.`);
+        notify(`오답 ${wrongCount}개를 복습에 추가했어요.`);
       }
       setDone(true);
     } else {
@@ -82,8 +83,8 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
         </div>
         <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
           {wrong > 0
-            ? `틀린 ${wrong}문항은 SM-2 복습 큐와 약점 클리닉 통계에 자동 반영되었습니다.`
-            : '전 문항 정답입니다. 누적 학습 통계에 반영되었습니다.'}
+            ? `틀린 ${wrong}문제는 다음에 다시 풀어보세요.`
+            : '모두 맞혔어요!'}
         </p>
         <button
           type="button"
@@ -91,7 +92,7 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
           className="rounded-lg px-5 py-2.5 text-sm font-semibold border-0 cursor-pointer"
           style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
         >
-          학습 화면으로 돌아가기
+          돌아가기
         </button>
       </div>
     );
@@ -126,6 +127,7 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
         </div>
         <h2 className="text-lg sm:text-xl font-bold leading-relaxed">{q.prompt}</h2>
 
+        <QuestionMedia key={q.id} question={q} />
         <div className="space-y-2.5">
           {q.options.map((opt, i) => {
             const isPicked = selected === i;

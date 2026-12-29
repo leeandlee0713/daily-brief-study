@@ -1,103 +1,36 @@
-/* Daily Brief × Study — Unified Black-White Polarity Design System
-   - Obsidian ([data-polarity="obsidian"]): 데일리 브리핑 (금융·시사 리서치 다크 테마)
-   - Paper    ([data-polarity="paper"]):    데일리 스터디 (고밀도 학습 크리습 페이퍼 화이트 테마)
-   - Anti-Slop: Zero decorative purple gradients, zero glassmorphism, tabular numerals, WCAG AA contrast. */
-
 :root {
-  /* Typography */
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-display: "MaruBuri", "Noto Serif KR", Georgia, serif;
-
-  /* Spacing & Layout */
-  --header-h: 56px;
-  --dock-h: 58px;
-  --wrap-max: 1220px;
-
-  /* Radius */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-
-  /* Motion */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 150ms;
-  --dur-normal: 220ms;
-}
-
-/* ── OBSIDIAN POLARITY (데일리 브리핑) ──────────────────────── */
-html[data-polarity="obsidian"] {
-  color-scheme: dark;
-  --bg-canvas: #07090f;
-  --bg-sunk: #0c1019;
-  --bg-surface: #111522;
-  --bg-elevated: #171e30;
-  --bg-hover: #1c2438;
-
-  --ink-primary: #f1f3f7;
-  --ink-secondary: #c4cddc;
-  --ink-muted: #93a0b8;
-
-  --border-hairline: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.22);
-
-  /* Single intentional accent: Champagne Gold (12.7:1 on canvas) */
-  --accent: #f3c77a;
-  --accent-hover: #f7d698;
-  --accent-soft: rgba(243, 199, 122, 0.13);
-  --accent-border: rgba(243, 199, 122, 0.38);
-  --on-accent: #07090f;
-
-  /* Korean market convention: Up = Red, Down = Blue (paired with arrows + U+2212) */
-  --up: #fd616a;
-  --up-soft: rgba(253, 97, 106, 0.14);
-  --down: #6da8ff;
-  --down-soft: rgba(109, 168, 255, 0.14);
-  --flat: #93a0b8;
-  --ok: #5cd6a6;
-  --ok-soft: rgba(92, 214, 166, 0.14);
-  --warn: #f3c77a;
-  --warn-soft: rgba(243, 199, 122, 0.14);
-  --danger: #ff7b72;
-  --danger-soft: rgba(255, 123, 114, 0.16);
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-/* ── CRISP PAPER WHITE POLARITY (데일리 스터디) ─────────────── */
-html[data-polarity="paper"] {
   color-scheme: light;
-  --bg-canvas: #fafaf8;
-  --bg-sunk: #f2f1ec;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f6f5f0;
-  --bg-hover: #efeee8;
-
-  --ink-primary: #141413;
-  --ink-secondary: #484843;
-  --ink-muted: #64645e;
-
-  --border-hairline: rgba(20, 20, 19, 0.11);
-  --border-strong: rgba(20, 20, 19, 0.26);
-
-  /* Single intentional editorial ink accent (6.4:1 on canvas) */
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: rgba(29, 78, 216, 0.08);
-  --accent-border: rgba(29, 78, 216, 0.28);
-  --on-accent: #ffffff;
-
-  /* Separated market/status semantics so --down never looks identical to --accent */
-  --up: #b91c1c;
-  --up-soft: rgba(185, 28, 28, 0.09);
-  --down: #0369a1;
-  --down-soft: rgba(3, 105, 161, 0.09);
-  --flat: #64645e;
-  --ok: #15803d;
-  --ok-soft: rgba(21, 128, 61, 0.09);
-  --warn: #a16207;
-  --warn-soft: rgba(161, 98, 7, 0.1);
-  --danger: #dc2626;
-  --danger-soft: rgba(220, 38, 38, 0.1);
-
-  --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.06);
+  --font-sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-display:var(--font-sans);
+  --header-h:72px;
+  --r-sm:8px;
+  --r-md:14px;
+  --r-lg:22px;
+  --bg-canvas:#f2f4f6;
+  --bg-surface:#fff;
+  --bg-sunk:#f6f8fa;
+  --bg-elevated:#fff;
+  --bg-hover:#edf1f5;
+  --ink-primary:#191f28;
+  --ink-secondary:#4e5968;
+  --ink-muted:#606c7c;
+  --border-hairline:#edf0f3;
+  --border-strong:#d1d6db;
+  --accent:#1764d6;
+  --accent-hover:#1556b8;
+  --accent-soft:#eaf3ff;
+  --accent-border:#d3e7ff;
+  --on-accent:white;
+  --up:#c42c3f;
+  --up-soft:#fff0f1;
+  --down:#1764d6;
+  --down-soft:#eaf3ff;
+  --flat:#576579;
+  --ok:#087454;
+  --ok-soft:#e6f8f0;
+  --warn:#985100;
+  --warn-soft:#fff6e6;
+  --danger:#c92e42;
+  --danger-soft:#fff0f2;
 }
+@media(max-width:780px) { :root { --header-h:60px; --r-lg:19px; } }

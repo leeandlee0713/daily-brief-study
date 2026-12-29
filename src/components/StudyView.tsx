@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
+  ChevronRight,
   ArrowLeft,
   ArrowUpRight,
   Bookmark,
-  BookOpen,
   Brain,
   CheckCircle2,
   Flame,
-  Layers,
   Plus,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import type {
   BriefingBundle,
@@ -29,6 +26,7 @@ import {
 } from '../lib/dataLoader';
 import { epochDayKst04, makeStudyKey } from '../lib/srs';
 import { useAppStore } from '../lib/storeContext';
+import { SubjectArt, StudyBooks } from './SubjectArt';
 import { SrsSession } from './SrsSession';
 import { QuizSession } from './QuizSession';
 
@@ -66,7 +64,10 @@ export function StudyView({
   // Active subject data (lazy-loaded on demand)
   const [topics, setTopics] = useState<StudyTopic[]>([]);
   const [questions, setQuestions] = useState<StudyQuestion[]>([]);
-  const [subjectLoading, setSubjectLoading] = useState(false);
+  const [subjectLoading, setSubjectLoading] = useState(mode === 'subject');
+  const [attempt, setAttempt] = useState(0);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [quizError, setQuizError] = useState('');
 
   // Textbook viewer filters
   const [section, setSection] = useState<string>('');
@@ -86,6 +87,7 @@ export function StudyView({
   // Load lightweight study manifest (~5KB) once Study tab opens
   useEffect(() => {
     let cancelled = false;
+    setManifestErr('');
     fetchStudyManifest()
       .then((m) => {
         if (!cancelled) setManifest(m);
@@ -96,7 +98,7 @@ export function StudyView({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   // Notify parent when full-screen focus session (SRS or Quiz) is active so mobile dock hides
   useEffect(() => {
@@ -106,42 +108,32 @@ export function StudyView({
 
   // Lazy-load active subject topics + questions when entering a subject
   useEffect(() => {
-    if (mode !== 'subject' || !activeSubject) return;
+    if (mode !== 'subject' || !activeSubject || !manifest) return;
     let cancelled = false;
     setSubjectLoading(true);
-    setSelectedCard(null);
-    setPage(1);
-    setQuery('');
-    setLevelFilter(0);
-    updateSettings({ lastSubject: activeSubject });
-
     Promise.all([fetchSubjectTopics(activeSubject), fetchSubjectQuestions(activeSubject)])
       .then(([ts, qs]) => {
         if (cancelled) return;
         setTopics(ts);
         setQuestions(qs);
-        const sections = Array.from(new Set(ts.map((t) => t.section)));
-        if (initialCardId) {
-          const found = ts.find((t) => t.id === initialCardId);
-          if (found) {
-            setSection(found.section);
-            setSelectedCard(found);
-          } else {
-            setSection(sections[0] ?? '');
-          }
-        } else {
-          setSection(sections[0] ?? '');
-        }
         setSubjectLoading(false);
+        updateSettings({ lastSubject: activeSubject });
       })
       .catch(() => {
-        if (!cancelled) setSubjectLoading(false);
+        if (!cancelled) setManifestErr('과목을 불러오지 못했어요.');
       });
+    return () => { cancelled = true; };
+  }, [mode, activeSubject, manifest, updateSettings, attempt]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, activeSubject, initialCardId, updateSettings]);
+  useEffect(() => {
+    const card = topics.find(t => t.id === initialCardId);
+    setSelectedCard(card ?? null);
+    if (card) setSection(card.section);
+  }, [initialCardId, topics]);
+
+  useEffect(() => {
+    if (quizState) window.scrollTo({ top: 0 });
+  }, [quizState]);
 
   // Precomputed Briefing-to-Study bridge cards from briefing-bundle.json (zero extra fetch!)
   const briefingBridgeCards = useMemo(() => {
@@ -167,13 +159,19 @@ export function StudyView({
     return list.slice(0, 6);
   }, [briefing]);
 
-  const availableSections = useMemo(() => Array.from(new Set(topics.map((t) => t.section))), [topics]);
+  const availableSections = useMemo(() => {
+    const names = new Set(topics.map(t => t.section));
+    const ordered = manifest?.subjects.find(s => s.id === activeSubject)?.sections ?? [];
+    return [...new Set([...ordered.filter(s => names.has(s)), ...names])];
+  }, [topics, activeSubject, manifest]);
   const activeSec = availableSections.includes(section) ? section : availableSections[0] ?? '';
 
   const filteredTopics = useMemo(() => {
     const q = query.trim().toLowerCase();
     return topics.filter((t) => {
-      if (activeSec && t.section !== activeSec) return false;
+      if (savedOnly) {
+        if (!snap.state.bookmarks.includes(makeStudyKey('card', t.subject, t.id))) return false;
+      } else if (activeSec && t.section !== activeSec) return false;
       if (levelFilter > 0 && t.level !== levelFilter) return false;
       if (q) {
         const hay = `${t.title} ${t.subtitle ?? ''} ${t.group} ${t.summary}`.toLowerCase();
@@ -181,19 +179,25 @@ export function StudyView({
       }
       return true;
     });
-  }, [topics, activeSec, levelFilter, query]);
+  }, [topics, activeSec, levelFilter, query, savedOnly, snap.state.bookmarks]);
 
   const startClinicQuiz = async (subject: SubjectId, sec: string, group?: string) => {
-    const qs = await fetchSubjectQuestions(subject);
-    const filtered = qs.filter((q) => q.section === sec && (!group || q.group === group));
-    const pool = filtered.length >= 5 ? filtered : qs.filter((q) => q.section === sec);
-    const picked = [...(pool.length ? pool : qs)].sort(() => Math.random() - 0.5).slice(0, 5);
-    setQuizState({
-      subject,
-      section: sec,
-      title: group ? `약점 클리닉 · ${group}` : `${sec} 핵심 퀴즈`,
-      questions: picked,
-    });
+    setQuizError('');
+    try {
+      const qs = await fetchSubjectQuestions(subject);
+      const actual = qs.some(q => q.section === sec) ? sec : qs[0]?.section;
+      const inSection = qs.filter(q => q.section === actual);
+      const specific = group ? inSection.filter(q => q.group === group) : inSection;
+      const pool = specific.length ? specific : inSection;
+      if (!pool.length) throw new Error();
+      setQuizState({
+        subject, section: actual,
+        title: group && specific.length ? group + ' 복습' : actual,
+        questions: [...pool].sort(() => Math.random() - 0.5).slice(0, 5),
+      });
+    } catch {
+      setQuizError('문제를 불러오지 못했어요. 다시 시도해 주세요.');
+    }
   };
 
   if (manifestErr) {
@@ -202,6 +206,7 @@ export function StudyView({
         <p className="text-sm font-semibold" style={{ color: 'var(--danger)' }}>
           {manifestErr}
         </p>
+        <button className="primary-action mt-4" onClick={() => setAttempt(i => i + 1)}>다시 시도</button>
       </div>
     );
   }
@@ -243,271 +248,68 @@ export function StudyView({
     const todayDone = snap.state.todayReviewDay === todayDay ? snap.state.todayReviewedCount : 0;
     const goalPct = Math.min(100, Math.round((todayDone / Math.max(1, snap.state.dailyGoal)) * 100));
 
+    const last = manifest.subjects.find(s => s.id === (snap.state.lastSubject || 'business'));
     return (
-      <div className="space-y-6 panel-enter">
-        {/* Top Study Command Header */}
-        <section className="surface-card p-5 sm:p-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="min-w-0">
-              <span className="text-xs font-semibold tracking-wide" style={{ color: 'var(--accent)' }}>
-                DAILY STUDY · {manifest.totalTopics.toLocaleString()} CARDS · {manifest.totalQuestions.toLocaleString()} QUESTIONS
-              </span>
-              <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold" tabIndex={-1}>
-                오늘의 간격 반복학습 &amp; 서재
-              </h1>
-              <p className="mt-1.5 text-sm" style={{ color: 'var(--ink-secondary)' }}>
-                10개 분야의 교재를 백지 집중 환경에서 읽고, 수정형 SM-2 복습 큐와 약점 클리닉으로 장기 기억을 고정합니다.
-              </p>
+      <div className="panel-enter page-stack">
+        <section className="surface-card learning-overview">
+          <div className="min-w-0">
+            <h1>오늘의 공부</h1>
+            <div className="goal-count tnum"><strong>{todayDone}</strong> / {snap.state.dailyGoal}개
+              {snap.state.streakDays > 0 && <span><Flame size={15}/> {snap.state.streakDays}일 연속</span>}
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <div className="surface-sunk px-3.5 py-2 text-center min-w-[84px]">
-                <div className="flex items-center justify-center gap-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
-                  <Flame size={13} style={{ color: 'var(--up)' }} /> 연속
-                </div>
-                <div className="text-lg font-bold tnum">{snap.state.streakDays}일</div>
-              </div>
-              <div className="surface-sunk px-3.5 py-2 text-center min-w-[100px]">
-                <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                  오늘 목표
-                </div>
-                <div className="text-lg font-bold tnum">
-                  {todayDone} / {snap.state.dailyGoal}
-                </div>
-              </div>
-            </div>
+            <div className="study-meter"><span style={{ width: goalPct + '%' }} /></div>
+            {dueQueue.length ? (
+              <button className="primary-action" onClick={() => onNavigate('#/study/review')}>복습 {dueQueue.length}개 <ChevronRight size={16}/></button>
+            ) : (
+              <button className="primary-action" onClick={() => startClinicQuiz(last?.id || 'business', last?.sections[0] || '핵심개념')}>
+                5문항 퀴즈 <ChevronRight size={16}/>
+              </button>
+            )}
           </div>
-
-          <div className="mt-4 h-2 w-full rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-sunk)' }}>
-            <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${goalPct}%`, backgroundColor: 'var(--accent)' }}
-            />
-          </div>
+          <StudyBooks />
         </section>
-
-        {/* SRS Pillars: Today's Review Queue + Weakness Clinic */}
-        <div className="grid gap-4 md:grid-cols-2">
-          {/* Pillar 1: Today's SRS Review Queue */}
-          <section className="surface-card p-5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-bold flex items-center gap-2">
-                  <Brain size={18} style={{ color: 'var(--accent)' }} />
-                  오늘의 복습 큐 (SM-2)
-                </h2>
-                <span
-                  className="rounded-full px-2.5 py-0.5 text-xs font-bold tnum"
-                  style={{
-                    backgroundColor: dueQueue.length > 0 ? 'var(--accent-soft)' : 'var(--ok-soft)',
-                    color: dueQueue.length > 0 ? 'var(--accent)' : 'var(--ok)',
-                  }}
-                >
-                  대기 {dueQueue.length}건
-                </span>
-              </div>
-              <p className="mt-2 text-sm" style={{ color: 'var(--ink-secondary)' }}>
-                {dueQueue.length > 0
-                  ? `오늘 복습할 항목 ${dueQueue.length}건이 대기 중입니다. (일일 상한 ${snap.state.dailyReviewCap}건)`
-                  : '현재 마감된 복습 항목이 없습니다. 교재 카드에서 "복습 큐 추가"를 누르거나 퀴즈를 풀어 큐를 채워 보세요.'}
-              </p>
-              {dueQueue.length > 0 && (
-                <ul className="mt-3 space-y-1.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
-                  {dueQueue.slice(0, 3).map((item) => (
-                    <li key={item.key} className="flex items-center justify-between gap-2 surface-sunk px-3 py-2">
-                      <span className="truncate font-medium" style={{ color: 'var(--ink-primary)' }}>
-                        {item.title}
-                      </span>
-                      <span className="shrink-0">{item.section}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div className="mt-4 pt-3 flex flex-wrap gap-2" style={{ borderTop: '1px solid var(--border-hairline)' }}>
-              {dueQueue.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigate('#/study/review')}
-                  className="flex-1 rounded-lg py-2.5 px-4 text-sm font-semibold border-0 cursor-pointer"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-                >
-                  오늘의 복습 시작 ({dueQueue.length}건)
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => startClinicQuiz(snap.state.lastSubject || 'business', manifest.subjects.find((s) => s.id === (snap.state.lastSubject || 'business'))?.sections[0] || '핵심개념')}
-                  className="flex-1 rounded-lg py-2.5 px-4 text-sm font-semibold border-0 cursor-pointer"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-                >
-                  빠른 5문항 진단 퀴즈 시작
-                </button>
-              )}
-            </div>
-          </section>
-
-          {/* Pillar 2: Weakness Clinic */}
-          <section className="surface-card p-5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-bold flex items-center gap-2">
-                  <Activity size={18} style={{ color: 'var(--danger)' }} />
-                  약점 클리닉
-                </h2>
-                <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                  최소 3회 풀이 기준
-                </span>
-              </div>
-              {weaknessGroups.length > 0 ? (
-                <div className="mt-3 space-y-2">
-                  {weaknessGroups.slice(0, 3).map((g) => {
-                    const errRate = Math.round((g.wrong / g.attempts) * 100);
-                    const subName = manifest.subjects.find((s) => s.id === g.subject)?.name ?? g.subject;
-                    return (
-                      <div
-                        key={`${g.subject}-${g.section}-${g.group}`}
-                        className="surface-sunk p-3 flex items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-sm font-semibold truncate">
-                            {subName} · {g.group}
-                          </div>
-                          <div className="text-xs tnum" style={{ color: 'var(--ink-muted)' }}>
-                            오답 {g.wrong} / {g.attempts}회 (오답률 {errRate}%)
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => startClinicQuiz(g.subject, g.section, g.group)}
-                          className="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold border-0 cursor-pointer"
-                          style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
-                        >
-                          클리닉 5문항
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-                  아직 3회 이상 풀이한 약점 그룹이 없습니다. 관심 분야에서 5문항 퀴즈를 풀면 오답률이 높은 개념이 이곳에 자동 집계됩니다.
-                </p>
-              )}
-            </div>
-
-            <div className="mt-4 pt-3 flex flex-wrap gap-2" style={{ borderTop: '1px solid var(--border-hairline)' }}>
-              <button
-                type="button"
-                onClick={() => startClinicQuiz('business', '핵심개념')}
-                className="rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer"
-                style={{ backgroundColor: 'var(--bg-sunk)', border: '1px solid var(--border-strong)' }}
-              >
-                경영경제 5문항 진단
-              </button>
-              <button
-                type="button"
-                onClick={() => startClinicQuiz('korean', '논리학')}
-                className="rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer"
-                style={{ backgroundColor: 'var(--bg-sunk)', border: '1px solid var(--border-strong)' }}
-              >
-                논리학 5문항 진단
-              </button>
-            </div>
-          </section>
-        </div>
-
-        {/* Pillar 3: Briefing-Study Bridge */}
-        {briefingBridgeCards.length > 0 && (
-          <section className="surface-card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h2 className="text-lg font-bold flex items-center gap-2">
-                <Sparkles size={18} style={{ color: 'var(--accent)' }} />
-                오늘 브리핑 연계 학습
-              </h2>
-              <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                오늘 시사·시장 화두와 직결된 개념 카드
-              </span>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {briefingBridgeCards.map((c) => {
-                const sub = manifest.subjects.find((s) => s.id === c.subject);
-                return (
-                  <button
-                    key={`${c.subject}-${c.id}`}
-                    type="button"
-                    onClick={() => onNavigate(`#/study/${c.subject}?card=${encodeURIComponent(c.id)}`)}
-                    className="text-left surface-sunk p-3.5 cursor-pointer flex flex-col justify-between"
-                    style={{ borderLeft: `3px solid ${sub?.accent ?? 'var(--accent)'}` }}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                        <span>{sub?.name} · {c.section}</span>
-                        <ArrowUpRight size={13} />
-                      </div>
-                      <div className="mt-1 text-sm font-bold">{c.title}</div>
-                      <p className="mt-1 text-xs line-clamp-2" style={{ color: 'var(--ink-secondary)' }}>
-                        {c.summary}
-                      </p>
-                    </div>
-                    <div className="mt-2 pt-2 text-[11px]" style={{ borderTop: '1px solid var(--border-hairline)', color: 'var(--ink-muted)' }}>
-                      연결 근거: {c.reason}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* Pillar 4: 10-Domain Mastery Matrix */}
-        <section aria-label="10개 분야 마스터리 진도">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-bold flex items-center gap-2">
-              <Layers size={18} style={{ color: 'var(--accent)' }} />
-              10개 분야 마스터리 서재
-            </h2>
-            <span className="text-xs tnum" style={{ color: 'var(--ink-muted)' }}>
-              완료 카드 {snap.state.completed.length} · 북마크 {snap.state.bookmarks.length}
-            </span>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {manifest.subjects.map((sub) => {
-              const completedCount = snap.state.completed.filter((k) => k.startsWith(`card:${sub.id}:`)).length;
-              const pct = sub.topicCount ? Math.round((completedCount / sub.topicCount) * 100) : 0;
+        {quizError && <p role="alert">{quizError}</p>}
+        <section className="surface-card library">
+          <div className="block-heading"><h2>과목별 진도</h2><span>완료 {snap.state.completed.length}개 · 북마크 {snap.state.bookmarks.length}개</span></div>
+          <div className="library-grid">
+            {manifest.subjects.map(sub => {
+              const count = snap.state.completed.filter(k => k.startsWith('card:' + sub.id + ':')).length;
               return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() => onNavigate(`#/study/${sub.id}`)}
-                  className="surface-card p-4 text-left cursor-pointer flex flex-col justify-between transition-transform hover:-translate-y-0.5"
-                  style={{ borderLeft: `3px solid ${sub.accent}` }}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-base font-bold">{sub.name}</span>
-                      <span className="text-[11px] font-semibold tnum" style={{ color: 'var(--ink-muted)' }}>
-                        {pct}%
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs line-clamp-2" style={{ color: 'var(--ink-secondary)' }}>
-                      {sub.description}
-                    </p>
-                  </div>
-                  <div className="mt-3 pt-2.5" style={{ borderTop: '1px solid var(--border-hairline)' }}>
-                    <div className="flex items-center justify-between text-[11px] tnum" style={{ color: 'var(--ink-muted)' }}>
-                      <span>카드 {sub.topicCount.toLocaleString()}</span>
-                      <span>문항 {sub.questionCount.toLocaleString()}</span>
-                    </div>
-                    <div className="mt-1.5 h-1 w-full rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-sunk)' }}>
-                      <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: sub.accent }} />
-                    </div>
-                  </div>
+                <button type="button" key={sub.id} onClick={() => onNavigate('#/study/' + sub.id)}>
+                  <SubjectArt subject={sub.id} />
+                  <span><strong>{sub.name}</strong><small>{count.toLocaleString()} / {sub.topicCount.toLocaleString()}</small></span>
                 </button>
               );
             })}
           </div>
         </section>
+        <div className="study-extras">
+          <section className="surface-card">
+            <h2>오답 연습</h2>
+            {weaknessGroups.slice(0,3).map(g => (
+              <button key={g.subject + g.section + g.group} className="line-action"
+                onClick={() => startClinicQuiz(g.subject,g.section,g.group)}>
+                <span>{g.group}</span><small>오답 {g.wrong} / {g.attempts}</small><ChevronRight size={16}/>
+              </button>
+            ))}
+            {!weaknessGroups.length && <p className="subtitle">세 번 이상 푼 유형의 오답이 여기에 모여요.</p>}
+            <div className="quick-actions">
+              <button onClick={() => startClinicQuiz('business', '핵심개념')}>경영경제 5문항</button>
+              <button onClick={() => startClinicQuiz('korean', '논리학')}>논리학 5문항</button>
+            </div>
+          </section>
+          {!!briefingBridgeCards.length && (
+            <section className="surface-card">
+              <h2>브리핑에서 이어 보기</h2>
+              {briefingBridgeCards.slice(0,3).map(c => (
+                <button key={c.subject+c.id} className="line-action"
+                  onClick={() => onNavigate('#/study/' + c.subject + '?card=' + encodeURIComponent(c.id))}>
+                  <span>{c.title}</span><small>{manifest.subjects.find(s => s.id === c.subject)?.name}</small><ArrowUpRight size={16}/>
+                </button>
+              ))}
+            </section>
+          )}
+        </div>
       </div>
     );
   }
@@ -521,95 +323,43 @@ export function StudyView({
 
   const sectionQuestions = questions.filter((q) => !activeSec || q.section === activeSec);
 
+  const sectionPath = '#/study/' + currentSub.id;
+  const selectSection = (sec: string, saved = false) => {
+    setSection(sec);
+    setSavedOnly(saved);
+    setPage(1);
+    setQuery('');
+    setLevelFilter(0);
+    if (initialCardId) onNavigate(sectionPath);
+  };
+
   return (
-    <div className="space-y-5 panel-enter">
-      {/* Top Back + Subject Rail */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button
-          type="button"
-          onClick={() => onNavigate('#/study')}
-          className="flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer min-h-[38px]"
-          style={{ backgroundColor: 'var(--bg-sunk)', border: '1px solid var(--border-hairline)' }}
-        >
-          <ArrowLeft size={14} /> 대시보드
-        </button>
-        {manifest.subjects.map((sub) => {
-          const isCur = sub.id === currentSub.id;
-          return (
-            <button
-              key={sub.id}
-              type="button"
-              onClick={() => onNavigate(`#/study/${sub.id}`)}
-              aria-current={isCur ? 'page' : undefined}
-              className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer min-h-[38px]"
-              style={{
-                backgroundColor: isCur ? 'var(--accent)' : 'var(--bg-surface)',
-                color: isCur ? 'var(--on-accent)' : 'var(--ink-secondary)',
-                border: `1px solid ${isCur ? 'var(--accent)' : 'var(--border-hairline)'}`,
-              }}
-            >
-              {sub.name}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Subject Header */}
-      <section className="surface-card p-5" style={{ borderLeft: `4px solid ${currentSub.accent}` }}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
-              {currentSub.english}
-            </span>
-            <h1 className="mt-1 text-2xl font-bold" tabIndex={-1}>
-              {currentSub.name} 교재 &amp; 퀴즈
-            </h1>
-            <p className="mt-1 text-sm" style={{ color: 'var(--ink-secondary)' }}>
-              {currentSub.description}
-            </p>
+    <div className="panel-enter page-stack">
+      {!selectedCard && (
+        <section className="surface-card subject-title">
+          <div className="subject-head">
+            <SubjectArt subject={currentSub.id} />
+            <div className="min-w-0">
+              <h1>{currentSub.name}</h1>
+              <p className="subtitle">카드 {currentSub.topicCount.toLocaleString()} · 문제 {currentSub.questionCount.toLocaleString()}</p>
+            </div>
+            {!subjectLoading && !savedOnly && sectionQuestions.length > 0 && (
+              <button type="button" className="primary-action" onClick={() => setQuizState({
+                subject: currentSub.id, section: activeSec, title: currentSub.name + ' · ' + activeSec,
+                questions: [...sectionQuestions].sort(() => Math.random() - 0.5).slice(0, 10),
+              })}>퀴즈 {Math.min(10, sectionQuestions.length)}문항</button>
+            )}
           </div>
-          {sectionQuestions.length > 0 && (
-            <button
-              type="button"
-              onClick={() =>
-                setQuizState({
-                  subject: currentSub.id,
-                  section: activeSec,
-                  title: `${currentSub.name} · ${activeSec}`,
-                  questions: [...sectionQuestions].sort(() => Math.random() - 0.5).slice(0, 10),
-                })
-              }
-              className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold border-0 cursor-pointer"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
-            >
-              <Brain size={16} /> 이 섹션 퀴즈 10문항 ({sectionQuestions.length.toLocaleString()})
-            </button>
+          {!subjectLoading && (
+            <div className="course-filters" role="group" aria-label="단원 선택">
+              {availableSections.map(sec => (
+                <button key={sec} type="button" aria-pressed={!savedOnly && activeSec === sec} onClick={() => selectSection(sec)}>{sec}</button>
+              ))}
+              <button type="button" aria-pressed={savedOnly} onClick={() => selectSection(activeSec, true)}><Bookmark size={15}/> 북마크</button>
+            </div>
           )}
-        </div>
-
-        {/* Section Tabs */}
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {availableSections.map((sec) => (
-            <button
-              key={sec}
-              type="button"
-              onClick={() => {
-                setSection(sec);
-                setSelectedCard(null);
-                setPage(1);
-              }}
-              className="rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer border-0"
-              style={{
-                backgroundColor: activeSec === sec ? 'var(--accent-soft)' : 'var(--bg-sunk)',
-                color: activeSec === sec ? 'var(--accent)' : 'var(--ink-secondary)',
-              }}
-            >
-              {sec}
-            </button>
-          ))}
-        </div>
-      </section>
-
+        </section>
+      )}
       {subjectLoading ? (
         <div className="surface-card p-8 text-center text-sm" style={{ color: 'var(--ink-muted)' }}>
           {currentSub.name} 학습 카드를 불러오는 중입니다…
@@ -620,11 +370,11 @@ export function StudyView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => setSelectedCard(null)}
+              onClick={() => onNavigate(sectionPath)}
               className="inline-flex items-center gap-1.5 text-sm font-semibold border-0 bg-transparent cursor-pointer"
               style={{ color: 'var(--accent)' }}
             >
-              <ArrowLeft size={16} /> 목록으로 돌아가기
+              <ArrowLeft size={16} /> 목록
             </button>
             <div className="flex flex-wrap items-center gap-2">
               {(() => {
@@ -646,7 +396,7 @@ export function StudyView({
                       className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border-0 cursor-pointer"
                       style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
                     >
-                      <Plus size={14} /> 복습 큐 추가
+                      <Plus size={14} /> 복습에 추가
                     </button>
                     <button
                       type="button"
@@ -658,12 +408,12 @@ export function StudyView({
                         border: '1px solid var(--border-hairline)',
                       }}
                     >
-                      <CheckCircle2 size={14} /> {isCompleted ? '완료됨' : '완료 표시'}
+                      <CheckCircle2 size={14} /> {isCompleted ? '완료됨' : '완료'}
                     </button>
                     <button
                       type="button"
                       onClick={() => toggleBookmark(key)}
-                      aria-label="북마크 토글"
+                      aria-label="북마크" aria-pressed={isBookmarked}
                       className="inline-flex items-center justify-center rounded-lg h-8 w-8 cursor-pointer"
                       style={{
                         backgroundColor: isBookmarked ? 'var(--accent-soft)' : 'var(--bg-sunk)',
@@ -712,7 +462,7 @@ export function StudyView({
 
           {selectedCard.explanation && selectedCard.explanation.length > 0 && (
             <div className="space-y-3 text-base leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-              {selectedCard.explanation.map((p, i) => (
+              {selectedCard.explanation.filter((p, i) => i !== 0 || p !== selectedCard.summary).map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
             </div>
@@ -747,6 +497,13 @@ export function StudyView({
             </div>
           )}
 
+          {!!selectedCard.sources?.length && (
+            <details className="text-sm"><summary className="font-semibold">참고 자료</summary>
+              {selectedCard.sources.map((source, i) => (
+                <a key={i} href={source.url} target="_blank" rel="noopener noreferrer" className="block mt-2 text-[var(--accent)] underline">{source.title}</a>
+              ))}
+            </details>
+          )}
           {selectedCard.practice && (
             <div className="rounded-lg p-4 text-sm" style={{ backgroundColor: 'var(--accent-soft)', border: '1px solid var(--accent-border)' }}>
               <strong className="font-semibold" style={{ color: 'var(--accent)' }}>
@@ -757,88 +514,54 @@ export function StudyView({
           )}
         </article>
       ) : (
-        /* ── CARD LIST & SEARCH ─────────────────────────────── */
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-2.5">
-            <div className="relative flex-1 min-w-0">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--ink-muted)' }} />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setPage(1);
-                }}
-                placeholder={`${currentSub.name} 카드 검색…`}
-                aria-label={`${currentSub.name} 카드 검색`}
-                className="w-full rounded-lg pl-9 pr-3 py-2 text-sm"
-                style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-strong)' }}
-              />
-            </div>
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-              {[0, 1, 2, 3, 4].map((lv) => (
-                <button
-                  key={lv}
-                  type="button"
-                  onClick={() => {
-                    setLevelFilter(lv);
-                    setPage(1);
-                  }}
-                  className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer border-0"
-                  style={{
-                    backgroundColor: levelFilter === lv ? 'var(--accent)' : 'var(--bg-sunk)',
-                    color: levelFilter === lv ? 'var(--on-accent)' : 'var(--ink-secondary)',
-                  }}
-                >
-                  {LEVEL_LABELS[lv]}
-                </button>
-              ))}
-            </div>
+        <section className="surface-card reading-list">
+          <div className="list-tools">
+            <label>
+              <Search size={18} aria-hidden/>
+              <input type="search" value={query} aria-label={currentSub.name + ' 카드 검색'}
+                placeholder={(savedOnly ? '북마크' : activeSec) + ' 검색'}
+                onChange={e => { setQuery(e.target.value); setPage(1); }} />
+            </label>
+            <select aria-label="학습 단계" value={levelFilter} onChange={e => { setLevelFilter(Number(e.target.value)); setPage(1); }}>
+              {Object.entries(LEVEL_LABELS).map(([level,name]) => <option key={level} value={level}>{name}</option>)}
+            </select>
           </div>
-
-          <div className="text-xs tnum" style={{ color: 'var(--ink-muted)' }}>
-            검색 결과 {filteredTopics.length.toLocaleString()}개 카드 (페이지 {safePage} / {totalPages})
+          <div className="block-heading list-heading" aria-live="polite">
+            <h2>{savedOnly ? '북마크' : activeSec} <span>{filteredTopics.length.toLocaleString()}</span></h2>
+            {totalPages > 1 && <span>{safePage} / {totalPages} 페이지</span>}
           </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {pageItems.map((t) => {
+          {!pageItems.length && (
+            <div className="empty-result">
+              <p>{savedOnly && !query && !levelFilter ? '북마크한 카드가 없어요.' : '검색 결과가 없어요.'}</p>
+              <button type="button" onClick={() => selectSection(activeSec)}>전체 보기</button>
+            </div>
+          )}
+          <div className="reading-grid">
+            {pageItems.map(t => {
               const key = makeStudyKey('card', t.subject, t.id);
               const isDone = snap.state.completed.includes(key);
+              const marked = snap.state.bookmarks.includes(key);
               return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setSelectedCard(t)}
-                  className="surface-card p-4 text-left cursor-pointer flex flex-col justify-between min-w-0"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                      <span className="truncate">{t.group} · {LEVEL_LABELS[t.level]}</span>
-                      {isDone && <CheckCircle2 size={14} style={{ color: 'var(--ok)' }} />}
-                    </div>
-                    <h3 className="mt-1.5 text-base font-bold line-clamp-1">{t.title}</h3>
-                    <p className="mt-1.5 text-xs line-clamp-2 leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-                      {t.summary}
-                    </p>
-                  </div>
-                  <div className="mt-3 pt-2 flex items-center justify-between text-[11px]" style={{ borderTop: '1px solid var(--border-hairline)', color: 'var(--ink-muted)' }}>
-                    <span className="inline-flex items-center gap-1">
-                      <BookOpen size={12} /> 자세히 읽기
-                    </span>
-                    {t.year && <span className="tnum">{t.year}</span>}
-                  </div>
-                </button>
+                <article key={t.id} className="read-tile">
+                  <button type="button" className="tile-open" onClick={() => onNavigate(sectionPath + '?card=' + encodeURIComponent(t.id))}>
+                    <h3><span className="truncate">{t.title}</span>{isDone && <CheckCircle2 aria-label="완료" size={16} color="var(--ok)"/>}</h3>
+                    <p className="truncate">{t.year ? t.year + ' · ' : ''}{t.summary}</p>
+                  </button>
+                  <button type="button" className="tile-save" aria-label={t.title + ' 북마크'} aria-pressed={marked}
+                    onClick={() => toggleBookmark(key)}>
+                    <Bookmark size={19} fill={marked ? 'currentColor' : 'none'} />
+                  </button>
+                </article>
               );
             })}
           </div>
-
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 pt-2">
               <button
                 type="button"
                 disabled={safePage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => { window.scrollTo({top:0}); setPage((p) => Math.max(1, p - 1)); }}
                 className="rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-40"
                 style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-strong)' }}
               >
@@ -850,7 +573,7 @@ export function StudyView({
               <button
                 type="button"
                 disabled={safePage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => { window.scrollTo({top:0}); setPage((p) => Math.min(totalPages, p + 1)); }}
                 className="rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-40"
                 style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-strong)' }}
               >
@@ -858,7 +581,7 @@ export function StudyView({
               </button>
             </div>
           )}
-        </div>
+        </section>
       )}
     </div>
   );

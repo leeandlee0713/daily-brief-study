@@ -1,5 +1,3 @@
-export type Polarity = 'obsidian' | 'paper';
-
 export type SubjectId =
   | 'korean'
   | 'english'
@@ -97,6 +95,11 @@ export interface FearGreedData {
 
 export interface AiTrendsData {
   checked_at?: string;
+  rankings_updated_at?: string;
+  fields?: { id: string; name: string; basis?: string; unit?: string;
+    rows?: { model?: string; name?: string; company?: string; value?: number | null }[] }[];
+  models?: Record<string, { name?: string; company?: string }>;
+  live?: { headlines?: { title: string; url: string; points?: number }[] };
   note?: string;
   hn?: { title: string; url: string; points?: number; comments?: number }[];
   categories?: {
@@ -125,6 +128,7 @@ export interface BriefingBundle {
     quotes: NormalizedQuote[];
   };
   today: {
+    instrumentId?: string;
     headline: string;
     summary: string;
     headline_mode: 'editorial' | 'rule';
@@ -160,6 +164,7 @@ export interface BriefingBundle {
   issues?: {
     reviewed_at?: string;
     domestic?: IssueItem[];
+    international?: IssueItem[];
     global?: IssueItem[];
   };
   fearGreed?: FearGreedData | null;

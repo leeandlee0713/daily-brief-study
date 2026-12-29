@@ -282,7 +282,14 @@ export function exportBackupJson(storage: Storage = window.localStorage): string
 
 export function importBackupJson(rawJson: string, storage: Storage = window.localStorage): StoreSnapshot {
   const parsed = JSON.parse(rawJson);
-  if (!parsed || parsed.schema !== 'daily-brief-study:v2' || !parsed.state || !parsed.srs) {
+  const record = (value: unknown): value is Record<string, unknown> =>
+    Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  if (!parsed || parsed.schema !== 'daily-brief-study:v2' ||
+      !record(parsed.state) || !record(parsed.srs) || !record(parsed.stats) || !Array.isArray(parsed.log) ||
+      !Array.isArray(parsed.state.completed) || !Array.isArray(parsed.state.bookmarks) ||
+      ![...parsed.state.completed, ...parsed.state.bookmarks].every(k => typeof k === 'string') ||
+      !Object.values(parsed.srs).every(item => record(item) && typeof item.id === 'string' && typeof item.subject === 'string' && typeof item.dueDay === 'number') ||
+      !Object.values(parsed.stats).every(item => record(item) && typeof item.wrong === 'number' && typeof item.attempts === 'number')) {
     throw new Error('올바른 Daily Brief × Study v2 백업 파일이 아닙니다.');
   }
   storage.setItem(KEYS.STATE, JSON.stringify({ ...defaultState(), ...parsed.state }));

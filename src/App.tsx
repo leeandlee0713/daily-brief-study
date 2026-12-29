@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Brain, Newspaper, Settings as SettingsIcon } from 'lucide-react';
+import { RotateCcw, Settings as SettingsIcon } from 'lucide-react';
+import { CategoryTabs, briefingTabs, studyTabs, subjectNames } from './components/CategoryTabs';
 import type { BriefingBundle, SubjectId } from './types/app';
 import { fetchBriefingBundle } from './lib/dataLoader';
 import { StoreProvider, useAppStore } from './lib/storeContext';
@@ -15,18 +16,7 @@ interface ParsedRoute {
   cardId: string | null;
 }
 
-const VALID_SUBJECTS = new Set<string>([
-  'korean',
-  'english',
-  'history',
-  'philosophy',
-  'business',
-  'science',
-  'music',
-  'art',
-  'film',
-  'architecture',
-]);
+const VALID_SUBJECTS = new Set(Object.keys(subjectNames));
 
 function parseHash(rawHash: string): ParsedRoute {
   const cleaned = (rawHash || '#/briefing').replace(/^#/, '');
@@ -64,12 +54,15 @@ function AppShell() {
   const [briefingError, setBriefingError] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sessionActive, setSessionActive] = useState(false);
-  const mainRef = useRef<HTMLElement>(null);
+  const [visit, setVisit] = useState(0);
+  const start = useRef<{x: number; y: number} | null>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
 
   const navigate = useCallback((hash: string) => {
     if (window.location.hash !== hash) {
       window.location.hash = hash;
     } else {
+      setVisit(value => value + 1);
       setRoute(parseHash(hash));
     }
   }, []);
@@ -81,21 +74,41 @@ function AppShell() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // Synchronize HTML polarity (obsidian vs paper), theme-color, document.title, and focus
-  useEffect(() => {
-    const isStudy = route.tab === 'study';
-    document.documentElement.dataset.polarity = isStudy ? 'paper' : 'obsidian';
-    document.documentElement.style.colorScheme = isStudy ? 'light' : 'dark';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isStudy ? '#fafaf8' : '#07090f');
-    document.title = isStudy ? '데일리 스터디 | Daily Brief × Study' : '데일리 브리핑 | Daily Brief × Study';
+  const isBriefing = route.tab === 'briefing';
+  const tabs = isBriefing ? briefingTabs : studyTabs;
+  const active = isBriefing ? route.briefingSub : route.subject ?? 'hub';
+  const inReview = !isBriefing && route.studyMode === 'review';
+  const activeIndex = tabs.findIndex(t => t.id === active);
 
-    // Focus top h1 on route switch for screen-reader & keyboard clarity
-    requestAnimationFrame(() => {
-      const h1 = mainRef.current?.querySelector('h1');
-      if (h1 instanceof HTMLElement) h1.focus({ preventScroll: true });
-    });
-  }, [route.tab, route.briefingSub, route.studyMode, route.subject]);
+  useEffect(() => {
+    const name = inReview ? '오늘의 복습' : tabs[activeIndex]?.name;
+    document.title = name + ' | Daily Brief × Study';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (document.activeElement?.getAttribute('role') !== 'tab') {
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [activeIndex, inReview, tabs, route.cardId]);
+
+  // Only change categories on a deliberate horizontal swipe outside nested scroll areas.
+  function beginSwipe(e: React.TouchEvent) {
+    start.current = null;
+    const t = e.touches[0];
+    if (sessionActive || inReview || route.cardId || settingsOpen || e.touches.length !== 1 ||
+        t.clientX < 26 || t.clientX > window.innerWidth - 26 ||
+        (e.target as Element).closest('input, textarea, select, a, .table-scroll, .no-scrollbar, [data-no-swipe]')) return;
+    start.current = { x: t.clientX, y: t.clientY };
+  }
+
+  function endSwipe(e: React.TouchEvent) {
+    const origin = start.current;
+    start.current = null;
+    if (!origin || e.touches.length || !window.getSelection()?.isCollapsed) return;
+    const dx = e.changedTouches[0].clientX - origin.x;
+    const dy = e.changedTouches[0].clientY - origin.y;
+    if (Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    const next = tabs[activeIndex + (dx < 0 ? 1 : -1)];
+    if (next) navigate(next.href);
+  }
 
   // Fetch atomic briefing bundle once (zero study JSON requests on Briefing tab!)
   useEffect(() => {
@@ -126,109 +139,42 @@ function AppShell() {
     [navigate]
   );
 
-  const isBriefing = route.tab === 'briefing';
-
   return (
     <div className="min-h-[100dvh] flex flex-col">
-      {/* Skip link using focus() — never collides with hash routing */}
-      <button
-        type="button"
-        className="skip-btn"
-        onClick={() => mainRef.current?.focus()}
-      >
-        본문으로 바로가기
-      </button>
-
-      {/* Single Unified Masthead */}
+      <button type="button" className="skip-btn" onClick={() => mainRef.current?.focus()}>본문으로 바로가기</button>
       <header className="masthead">
-        <div className="shell h-full flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => navigate(isBriefing ? '#/briefing' : '#/study')}
-            className="flex items-center gap-2.5 border-0 bg-transparent cursor-pointer min-w-0 p-0"
-          >
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-bold text-xs"
-              style={{
-                backgroundColor: 'var(--accent)',
-                color: 'var(--on-accent)',
-              }}
-              aria-hidden="true"
-            >
-              {isBriefing ? '흑' : '백'}
-            </span>
-            <div className="text-left min-w-0">
-              <div className="text-sm sm:text-base font-bold leading-tight truncate">
-                Daily Brief × Study
-              </div>
-              <div className="hidden sm:block text-[11px] leading-tight" style={{ color: 'var(--ink-muted)' }}>
-                {isBriefing ? 'Obsidian · 시사·시장·AI 브리핑' : 'Paper · 10개 분야 교재·SRS'}
-              </div>
-            </div>
+        <div className="shell top-line">
+          <button type="button" className="brand" aria-label="Daily Brief × Study 홈" onClick={() => navigate('#/briefing')}>
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="30" height="30" rx="10" fill="#3182F6"/>
+              <path d="M8 10c3.9-.6 6.1.2 8 1.9V24c-1.8-1.6-4.8-2.1-8-1.7Z" fill="#A6D3FF"/>
+              <path d="M16 11.9c1.8-2.6 4.5-4.3 8-4.9v12.5c-3.6.5-6 2-8 4.5Z" fill="white"/>
+            </svg>
+            <span>Daily<span className="brand-long"> Brief × Study</span></span>
           </button>
-
-          {/* Segmented Polarity Tab Switch (Strictly Tab Navigation) */}
-          <nav
-            aria-label="주요 모드 전환"
-            className="flex items-center rounded-lg p-1 gap-1"
-            style={{
-              backgroundColor: 'var(--bg-sunk)',
-              border: '1px solid var(--border-hairline)',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => navigate('#/briefing')}
-              aria-current={isBriefing ? 'page' : undefined}
-              className="flex items-center gap-1.5 rounded-md px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold border-0 cursor-pointer min-h-[34px]"
-              style={{
-                backgroundColor: isBriefing ? 'var(--accent)' : 'transparent',
-                color: isBriefing ? 'var(--on-accent)' : 'var(--ink-secondary)',
-              }}
-            >
-              <Newspaper size={14} />
-              <span>브리핑</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('#/study')}
-              aria-current={!isBriefing ? 'page' : undefined}
-              className="flex items-center gap-1.5 rounded-md px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold border-0 cursor-pointer min-h-[34px]"
-              style={{
-                backgroundColor: !isBriefing ? 'var(--accent)' : 'transparent',
-                color: !isBriefing ? 'var(--on-accent)' : 'var(--ink-secondary)',
-              }}
-            >
-              <BookOpen size={14} />
-              <span>스터디</span>
-              {dueQueue.length > 0 && (
-                <span
-                  className="rounded-full px-1.5 py-0.2 text-[10px] font-bold tnum"
-                  style={{
-                    backgroundColor: !isBriefing ? 'rgba(255,255,255,0.22)' : 'var(--accent-soft)',
-                    color: !isBriefing ? 'var(--on-accent)' : 'var(--accent)',
-                  }}
-                >
-                  {dueQueue.length}
-                </span>
-              )}
-            </button>
+          <nav className="mode-picker" aria-label="주 메뉴">
+            <button type="button" aria-current={isBriefing ? 'page' : undefined} onClick={() => navigate('#/briefing')}>브리핑</button>
+            <button type="button" aria-current={!isBriefing ? 'page' : undefined} onClick={() => navigate('#/study')}>스터디</button>
           </nav>
-
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            aria-label="설정 및 백업"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-0 bg-transparent cursor-pointer"
-            style={{ color: 'var(--ink-secondary)' }}
-          >
-            <SettingsIcon size={18} />
-          </button>
+          <div className="header-tools">
+            <button type="button" className="reviews-link" aria-label={'복습 ' + dueQueue.length + '건'}
+              aria-current={inReview ? 'page' : undefined} onClick={() => navigate('#/study/review')}>
+              <RotateCcw size={19}/><span>복습</span>{dueQueue.length > 0 && <b>{dueQueue.length}</b>}
+            </button>
+            <button type="button" aria-label="설정 및 백업" onClick={() => setSettingsOpen(true)}><SettingsIcon size={21} /></button>
+          </div>
         </div>
+        {!inReview && <CategoryTabs tabs={tabs} active={active} label={isBriefing ? '브리핑 카테고리' : '스터디 과목'}
+          onNavigate={href => {
+            if (href === location.hash) window.scrollTo({ top: 0 });
+            navigate(href);
+          }} />}
       </header>
 
-      {/* Main Single-Scroll Document */}
-      <main id="main-content" ref={mainRef} tabIndex={-1} className="shell main-content flex-1">
+      <main className="shell main-content flex-1" onTouchStart={beginSwipe} onTouchEnd={endSwipe}
+        onTouchCancel={() => { start.current = null; }}>
+        <div ref={mainRef} role={inReview ? undefined : 'tabpanel'} id="main-content"
+          aria-labelledby={inReview ? undefined : 'tab-' + active} tabIndex={-1}>
         {isBriefing ? (
           <BriefingView
             bundle={bundle}
@@ -239,7 +185,7 @@ function AppShell() {
             onOpenStudyCard={handleOpenStudyCard}
           />
         ) : (
-          <StudyView
+          <StudyView key={(route.subject ?? route.studyMode) + visit}
             briefing={bundle}
             activeSubject={route.subject}
             initialCardId={route.cardId}
@@ -248,58 +194,12 @@ function AppShell() {
             onSessionActive={setSessionActive}
           />
         )}
-      </main>
-
-      {/* Footer (desktop) */}
-      <footer
-        className="hidden md:block py-5 text-xs"
-        style={{ borderTop: '1px solid var(--border-hairline)', color: 'var(--ink-muted)' }}
-      >
-        <div className="shell flex flex-wrap items-center justify-between gap-2">
-          <span>Daily Brief × Study · iframe 없는 단일 통합 앱 (흑 Obsidian / 백 Paper)</span>
-          <span>시세는 지연될 수 있으며 학습 기록은 브라우저 로컬 저장소(dbs:v2)에 안전하게 분리 저장됩니다.</span>
         </div>
+      </main>
+      <footer className="shell site-footer">
+        <span>Daily Brief × Study</span>
+        <span>{isBriefing ? '시세는 실제 거래 시각보다 늦게 표시될 수 있어요.' : '학습 기록은 이 브라우저에 저장돼요. 설정에서 백업할 수 있어요.'}</span>
       </footer>
-
-      {/* Mobile Bottom Dock (hidden during active SRS/Quiz sessions so rating buttons never overlap) */}
-      {!sessionActive && (
-        <nav aria-label="모바일 하단 메뉴" className="mobile-dock md:hidden">
-          <div className="grid grid-cols-3 h-[58px]">
-            <button
-              type="button"
-              onClick={() => navigate('#/briefing')}
-              aria-current={isBriefing ? 'page' : undefined}
-              className="flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent cursor-pointer min-h-[44px]"
-              style={{ color: isBriefing ? 'var(--accent)' : 'var(--ink-muted)' }}
-            >
-              <Newspaper size={19} />
-              <span className="text-[11px] font-semibold">브리핑</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('#/study')}
-              aria-current={!isBriefing && route.studyMode !== 'review' ? 'page' : undefined}
-              className="flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent cursor-pointer min-h-[44px]"
-              style={{ color: !isBriefing && route.studyMode !== 'review' ? 'var(--accent)' : 'var(--ink-muted)' }}
-            >
-              <BookOpen size={19} />
-              <span className="text-[11px] font-semibold">스터디</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('#/study/review')}
-              aria-current={route.studyMode === 'review' ? 'page' : undefined}
-              className="relative flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent cursor-pointer min-h-[44px]"
-              style={{ color: route.studyMode === 'review' ? 'var(--accent)' : 'var(--ink-muted)' }}
-            >
-              <Brain size={19} />
-              <span className="text-[11px] font-semibold">
-                복습{dueQueue.length > 0 ? ` (${dueQueue.length})` : ''}
-              </span>
-            </button>
-          </div>
-        </nav>
-      )}
 
       {/* Toast Notification */}
       {toast && (
@@ -313,7 +213,7 @@ function AppShell() {
         </div>
       )}
 
-      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      {settingsOpen && <SettingsModal open onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }

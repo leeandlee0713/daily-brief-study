@@ -1,3 +1,4 @@
+import { QuestionMedia } from './QuestionMedia';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Eye, RotateCcw } from 'lucide-react';
 import type { SrsItem, SrsRating, StudyQuestion, StudyTopic, SubjectId } from '../types/app';
@@ -20,6 +21,8 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
   const { rateSrsItem } = useAppStore();
   const [queue] = useState<SrsItem[]>(() => items);
   const [resolved, setResolved] = useState<ResolvedCard[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [loading, setLoading] = useState(true);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -50,11 +53,11 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
       setResolved(list);
       setLoading(false);
     }
-    loadNeededSubjects();
+    loadNeededSubjects().catch(() => { if (!cancelled) setFailed(true); });
     return () => {
       cancelled = true;
     };
-  }, [queue]);
+  }, [queue, retry]);
 
   const current = resolved[index];
 
@@ -82,6 +85,8 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
   // Keyboard shortcuts: Space to reveal, 1-4 to rate
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
+      if (e.code === 'Space' && e.target instanceof HTMLElement && e.target.closest('button, summary, a')) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.code === 'Space' && !revealed && current) {
         e.preventDefault();
@@ -94,6 +99,13 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [revealed, current, handleRate]);
+
+  if (failed) {
+    return <div role="alert" className="surface-card p-6 text-center">
+      <p>복습 자료를 불러오지 못했어요.</p>
+      <button className="primary-action mt-4" onClick={() => {setFailed(false); setRetry(i => i + 1);}}>다시 시도</button>
+    </div>;
+  }
 
   if (loading) {
     return (
@@ -109,9 +121,9 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
     return (
       <div className="surface-card p-6 sm:p-8 text-center max-w-xl mx-auto">
         <CheckCircle2 size={40} className="mx-auto" style={{ color: 'var(--ok)' }} />
-        <h2 className="mt-3 text-xl font-bold">오늘의 복습 큐를 마쳤습니다</h2>
+        <h2 className="mt-3 text-xl font-bold">{resolved.length ? '복습 완료' : '지금은 복습할 카드가 없어요'}</h2>
         <p className="mt-2 text-sm" style={{ color: 'var(--ink-secondary)' }}>
-          총 {resolved.length}건을 수정형 SM-2 간격에 맞춰 다음 복습일로 예약했습니다.
+          {resolved.length ? resolved.length + '개를 복습했어요.' : '카드에서 ‘복습에 추가’를 눌러 보세요.'}
         </p>
         <button
           type="button"
@@ -119,7 +131,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
           className="mt-5 rounded-lg px-5 py-2.5 text-sm font-semibold border-0 cursor-pointer"
           style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
         >
-          스터디 대시보드로 돌아가기
+          내 공부
         </button>
       </div>
     );
@@ -177,7 +189,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
           <span>
             {current.srs.kind === 'q' ? '오답 문항 복습' : '개념 카드 복습'} · {current.srs.section}
           </span>
-          <span className="tnum">반복 {current.srs.reps}회 · ease {current.srs.ease.toFixed(2)}</span>
+          <span className="tnum">반복 {current.srs.reps}회</span>
         </div>
 
         {/* Prompt Side */}
@@ -192,7 +204,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
               </p>
             )}
             <p className="mt-3 text-sm" style={{ color: 'var(--ink-secondary)' }}>
-              핵심 정의와 맥락을 머릿속으로 떠올린 뒤 해설을 확인하세요.
+              뜻을 먼저 떠올려 보세요.
             </p>
           </div>
         )}
@@ -202,6 +214,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
             <h1 className="text-lg sm:text-xl font-bold leading-relaxed" tabIndex={-1}>
               {current.question.prompt}
             </h1>
+            <QuestionMedia key={current.question.id} question={current.question} />
             <ol className="space-y-2 text-sm">
               {current.question.options.map((opt, idx) => (
                 <li
@@ -315,7 +328,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
 
       <div className="flex items-center justify-center gap-2 text-xs" style={{ color: 'var(--ink-muted)' }}>
         <RotateCcw size={12} />
-        <span>수정형 SM-2 알고리즘 · 오답은 1일 뒤 재출제</span>
+        <span>오답은 내일 다시 복습해요.</span>
       </div>
     </div>
   );

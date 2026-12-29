@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko" data-polarity="obsidian">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="데일리 브리핑 × 데일리 스터디 — 시사·시장·정책·AI 브리핑과 10개 분야 7,427개 카드·11,745개 문항 간격 반복학습(SRS)을 하나로 통합한 학습 플랫폼."
+    />
+    <meta name="theme-color" content="#07090f" />
+    <title>데일리 브리핑 × 스터디</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307090f'/%3E%3Crect x='32' y='0' width='32' height='64' rx='0' fill='%23fafaf8'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23f3c77a' stroke-width='5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css"
+    />
+    <!-- Pre-paint polarity detection: zero FOUC between Obsidian (Briefing) and Paper (Study) -->
+    <script>
+      (function () {
+        var h = window.location.hash || '';
+        var isStudy = /^#\/study(?:\/|\?|$)/.test(h);
+        var polarity = isStudy ? 'paper' : 'obsidian';
+        document.documentElement.dataset.polarity = polarity;
+        document.documentElement.style.colorScheme = isStudy ? 'light' : 'dark';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isStudy ? '#fafaf8' : '#07090f');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

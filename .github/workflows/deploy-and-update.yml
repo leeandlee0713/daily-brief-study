@@ -1,0 +1,72 @@
+name: 브리핑 갱신 및 GitHub Pages 배포
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # KRX 장 마감 이후 (15:40 KST, 월-금)
+    - cron: "40 6 * * 1-5"
+    # 미국 장 마감 이후 (06:30 KST, 월-금)
+    - cron: "30 21 * * 1-5"
+    # 6시간 주기 뉴스·트렌드 갱신
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 학습 데이터 JSON 분할 빌드
+        run: npm run build:study
+
+      - name: 시황·뉴스·트렌드 수집 (스케줄/수동 실행 시)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          node scripts/pipeline/fear-greed.mjs || true
+          node scripts/pipeline/ai-trends.mjs || true
+
+      - name: 브리핑 시세-헤드라인 정합성 검증 및 원자적 번들 생성
+        run: npm run build:briefing
+
+      - name: 타입 검사 및 단위 테스트
+        run: npm run check && npm test
+
+      - name: 프로덕션 빌드
+        run: npx vite build
+
+      - name: Pages 아티팩트 업로드
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: GitHub Pages 배포
+        id: deployment
+        uses: actions/deploy-pages@v4

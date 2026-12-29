@@ -1,0 +1,553 @@
+{
+ "schema_version": 1,
+ "reviewed_at": "2026-12-07",
+ "note": "화두 원고는 Gemini(gemini-3.5-flash, 추론 보통)로 쓰고 편집자가 근거표와 대조했다.",
+ "topics": [
+  {
+   "id": "fed-rate-hike-pressure",
+   "pattern": "금리|인상|연준|한은|환율",
+   "quote_symbols": [],
+   "roles": [
+    "trader",
+    "professor"
+   ],
+   "title": "미 연준 금리 인상 전망과 한국 은행 고민",
+   "plain": "미국 중앙은행이 기준금리를 올릴 가능성이 커지면서 한국 경제에도 부담이 커지고 있다. 환율과 물가 압박 때문에 한국은행의 정책 셈법도 복잡해진다.",
+   "why_today": "미 연준이 21년 만에 1월 금리 인상을 할 수 있다는 전망이 나온다. 트럼프는 연준을 최대 적이라 부르며 금리 인하를 압박한다.",
+   "think_about": [
+    "미 연준이 금리를 올리면 국내 시장은 어떤 타격을 입는가",
+    "한국은행이 물가와 경기 침체 중 어느 쪽에 더 무게를 두어야 하는가",
+    "환율 상승이 수입 물가에 미치는 충격은 얼마나 큰가"
+   ],
+   "judgment": "미 연준이 실제로 금리를 올리면 한은도 압박을 받는다. 물론 시장이 이미 예상했다면 충격은 제한적이다.",
+   "conversation_question": "미 연준의 금리 인상 움직임이 한국 경제에 어떤 연쇄 반응을 일으킬까?",
+   "term": "기준금리",
+   "term_plain": "중앙은행이 정하는 모든 금리의 기준이 되는 꼭대기 금리다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "21년 만에 연준 1월 금리 인상하나…월가 ‘오버킬’ 경계주의보[마켓무버]",
+     "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBvZkRremJ4UUlyLTF0NFB3ZXZfM1o1TzRIQ183ajJrc3Bra3R0Q0k5MUh6X0hlTnVDRU40bU1lRzN4TFpTTFVvUjlhUnRHaUd0dmfSAVNBVV95cUxPOERVaGZ6VFNQRmQ2RXpmYlNaWEE5eVNSVndQcXpVbHpaaTdoNmRiVDA0VzdzU0NaWDZNdHhBYW5hMl92MjlKbU9qQW1YUEdJQWNkSQ?oc=5",
+     "source": "서울경제",
+     "published": 1798440693000
+    },
+    {
+     "title": "트럼프 “연준은 美 최대의 적”…금리 인상 18일 만에 또 인하 압박",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQamJEN0RiZWhvM3REakQtdGxrMlFTY0ZkOWFaVlQ2ZnBOY3psNVBkcFQyN1VsMVJUY2lkNmVZNFFBaEpxM3dRX09TNktIamZ4Ykw0SERvYUVNZHlDSVRPSUpvRjNKTjA3V3hQczg1dFVya2ZDWGFFa3RXTFh6U3FCbA?oc=5",
+     "source": "이데일리",
+     "published": 1798440073000
+    }
+   ],
+   "added_on": "2026-12-27",
+   "auto": true,
+   "refreshed_on": "2026-12-29"
+  },
+  {
+   "id": "johuidae-impeachment-clash",
+   "pattern": "조희대|탄핵|국회|여야|사법부",
+   "quote_symbols": [],
+   "roles": [
+    "trader",
+    "aide",
+    "professor"
+   ],
+   "title": "조희대 대법원장 탄핵 추진 둘러싼 갈등",
+   "plain": "조희대 대법원장 탄핵(고위 공무원을 자리에서 물러나게 하는 일)을 두고 여야가 맞선다. 국회 안에서 시작된 정치 갈등이 거리 시위로 퍼진다.",
+   "why_today": "조희대 대법원장 탄핵을 둘러싼 논란이 이어진다. 탄핵 공방으로 정치권 갈등이 심해지고 있다.",
+   "think_about": [
+    "탄핵 추진이 사법부 독립성에 어떤 영향을 줄까",
+    "정치 갈등이 장기화될 때 사회적 비용은 얼마일까",
+    "여야가 대화를 재개하려면 어떤 계기가 필요할까"
+   ],
+   "judgment": "여론의 지지를 받지 못하면 탄핵 추진에 부담이 커진다. 물론 대립이 지속되면 정국 불안이 장기화된다.",
+   "conversation_question": "사법부를 둘러싼 여야의 대립을 풀어갈 방안은 무엇이라고 생각하십니까?",
+   "term": "탄핵",
+   "term_plain": "법률을 어긴 고위 공무원을 국회가 파면하도록 요구하는 절차다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "조희대의 난부터 탄핵까지…조희대는 어떻게 사법부를 뒤흔들었나 (인물비상구 20261227 조희대 탄핵특집 몰아보기)",
+     "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBicWNtVXVPY3FDTm0yRnVvdENfTy02aGFqQUxtMzBwQVNKX2daVDR3TjdOMkVGVjlCTWhCWGFaSTk3b1VkUWItWmRsbXJ6Q0xRVGo1MWR2VWFoSTNpMjR4NTBB?oc=5",
+     "source": "경향신문",
+     "published": 1798354809000
+    },
+    {
+     "title": "탄핵에 멈춘 국회… 경제 입법 줄줄이 해 넘길라",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5HLUl4azE1N1dudktmSGNaZ3FSQVRpQk5EU093bU5WU1NmeUFZZUQ1RkRQeGlhZW05VlNqQ1dNT1gxUnhtTUlOWnVQdTVzVWhsVVQ3MURSZnpXUQ?oc=5",
+     "source": "파이낸셜뉴스",
+     "published": 1798362694000
+    }
+   ],
+   "added_on": "2026-12-28",
+   "auto": true,
+   "refreshed_on": "2026-12-29"
+  },
+  {
+   "id": "sk-hynix-ai-investment",
+   "pattern": "SK하이닉스|AI|반도체|펀드|출자|르메르디앙",
+   "quote_symbols": [],
+   "roles": [
+    "trader",
+    "aide"
+   ],
+   "title": "SK하이닉스의 대형 투자 행보",
+   "plain": "SK하이닉스가 13조 4천억 원을 AI 펀드에 출자한다. 서울 강남 부지도 매입하며 투자를 늘린다.",
+   "why_today": "SK하이닉스가 HBM4E 8단을 세계 최초로 양산한다고 밝혔다. 3D 적층 디램 기술로 삼성전자와 경쟁을 이어간다.",
+   "think_about": [
+    "대규모 투자가 반도체 시장에 어떤 도움을 줄까?",
+    "부동산 매입이 기업 재무에 부담을 주지는 않을까?",
+    "펀드 출자가 실제 기술 개발로 잘 연결될 수 있을까?"
+   ],
+   "judgment": "기술 투자가 성과를 내면 경쟁력이 높아진다. 물론 과도한 지출이 계속되면 부담이 생길 수 있다.",
+   "conversation_question": "SK하이닉스의 대규모 투자가 반도체 시장에 어떤 기회를 만들까?",
+   "term": "출자",
+   "term_plain": "사업이나 펀드에 자금을 대는 일이다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "SK하이닉스, ‘HBM4E 8단’ 세계 최초 양산…처리 속도 최고 수준·전력 효율 20%↑",
+     "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1iekQ4LTAwelN4WU84OTFuWDJLY2RzbFc1RlpOcHJrZldkdnY2UllHUHZ0LURmazRocWsxWXJVOUc5TFFjMHo0bkJUeE9NQ2J5cGcwdg?oc=5",
+     "source": "JTBC",
+     "published": 1798333080000
+    },
+    {
+     "title": "[단독] SK하이닉스, ‘3D 적층 디램’ 넥스트 HBM으로 낙점…삼성과 정면 승부",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE52WUlwR3hfeno2bjBQdUhMU2pVWUN3aTMtdHRjUEFpaWFqajVTdWFMWGFHNjlXel94TkZ1MG9mWllkd252ankwT2JIUTMwMnJBVExNWmVoLXcyZw?oc=5",
+     "source": "한국경제",
+     "published": 1798437703000
+    }
+   ],
+   "added_on": "2026-12-26",
+   "auto": true,
+   "refreshed_on": "2026-12-29"
+  },
+  {
+   "id": "semiconductor-export-rally",
+   "pattern": "반도체|수출|코스피|SK하이닉스|삼성전자",
+   "quote_symbols": [],
+   "roles": [
+    "aide",
+    "trader"
+   ],
+   "title": "반도체 수출 호조와 증시 상승",
+   "plain": "반도체 수출이 좋아지면서 관련 기업들의 주가와 전체 증시가 함께 오르고 있다. 환율도 내려가면서 시장에 활기가 돌고 있다.",
+   "why_today": "내년 1분기에도 반도체 수출 호조가 이어질 것으로 보인다. 반도체 실적에 따라 증시 기대감도 나온다.",
+   "think_about": [
+    "반도체 실적이 계속 좋아질까",
+    "환율 하락이 수출 기업에 어떤 영향을 줄까",
+    "증시 상승세가 내년까지 이어질까"
+   ],
+   "judgment": "수출이 계속 좋으면 증시는 더 오른다. 물론 환율이 다시 오르면 부담이 커진다.",
+   "conversation_question": "반도체 중심의 증시 상승세가 언제까지 갈 것으로 보는가",
+   "term": "코스피",
+   "term_plain": "한국 증시에 상장된 주들의 전체 움직임을 나타내는 대표적인 주가지수",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "내년 1분기 수출 개선 흐름 계속…반도체·통신·선박 호조, 자동차·관세는 부담",
+     "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBXNE9KMmtBREc3ZWJINjl1R2ZpVUxsVGNmbXh0U3BCTkgzZWJmazV4WHcwN3BlVjliLU9XVmVGbkY3cVFmRS0zWmZrU3c1QQ?oc=5",
+     "source": "전자신문",
+     "published": 1798336800000
+    },
+    {
+     "title": "'1월 효과' 기대 커지는 증시…반도체 실적·美 금리가 관건",
+     "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1OSU9BWmZuWHVBUzVocGxpaXMxZmlwbkwzMkdjLTd6aThISkY1VFh4WlVNZThlZlJ2Y3liMzBNV0UyUkhCdTFhZ0EwSHdXV1NSb2MwVk1vS3pnSlJZdWhv?oc=5",
+     "source": "뉴스1",
+     "published": 1798337257000
+    }
+   ],
+   "added_on": "2026-12-22",
+   "auto": true,
+   "refreshed_on": "2026-12-29"
+  },
+  {
+   "id": "consumer-sentiment-slump",
+   "pattern": "소비심리|집값|하락|금리|물가",
+   "quote_symbols": [],
+   "roles": [
+    "aide",
+    "professor",
+    "trader"
+   ],
+   "title": "소비심리 악화와 집값 기대 저하",
+   "plain": "물가가 오르고 경기가 얼어붙으면서 지갑을 닫는 사람들이 늘고 있다. 집값이 계속 오를 것이라는 기대감도 꺾이는 모습이다.",
+   "why_today": "기준금리 인상으로 자영업자의 연간 이자 부담이 5.8조 원 늘어난다는 분석이 나온다. 고금리가 지속되면서 청년 고용 한파와 경기 부담이 계속된다.",
+   "think_about": [
+    "소비가 줄어들면 우리 동네 가게들은 어떻게 될까",
+    "집값 상승 기대가 꺾인 이유는 무엇일까",
+    "물가가 오를 때 정부는 어떤 정책을 써야 할까"
+   ],
+   "judgment": "금리가 계속 오르면 가계 빚 부담이 커져 소비가 줄어든다. 물론 정부가 지원책을 내놓으면 충격을 조금 줄일 수 있다.",
+   "conversation_question": "요즘 물가가 올라서 실제로 장바구니에 손이 잘 안 가지 않나요",
+   "term": "소비심리",
+   "term_plain": "소비자들이 앞으로 살림살이가 좋아질지 나빠질지 느끼는 마음이다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "“한은 기준금리 0.75%P 올려… 자영업자 年이자 5.8조 증가”",
+     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBuYy1JbUloaVVsMWlHZjdkUnpCWWJVX3FtVVpyME9ZMW5XLUtnY192Wnl1YzdHUVdKZ0Ric3ppSlo3aGVYdHduOGdIRWRlUkJiV2N4MEhROHd3empXOFhTRXk5ZHBmTmIxV0hrN1RtbjRKUGU2UmfSAWZBVV95cUxNUXVNdEllNDZpWkoxT1VkakljSDMteFlUQ0pBWExsMVBMY0hYdGd6MjMxWkw5VnhGcTVGQmZ4MFptMjV0d1A2MXBRT3B6OWZnR2NNYlZIOTNhZ1F0Z1prc1J1aFRELWc?oc=5",
+     "source": "동아일보",
+     "published": 1798399800000
+    },
+    {
+     "title": "[2027 경제전망] ③ 반도체 호황에도 청년 고용 한파…고금리 부담",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9ZYnhBWXJNM0s4QXdiUFhXTFlkSlNZRjlfYS1PQTE1ZjI2NDhvaW93cm9QOU5Rbml0VW5WTlYwZTRHVnd2LWFaRVhvVHZqTmVfaW9ZS3g5SHBCNjjSAWBBVV95cUxQcjdVVXlvTG9MSXl2TVNqak5KT1piVVB1SEZvS0JCWk1sZ1JURGo2VjE0VVhpZVZxSmJxRS00Mi1FczhzMzVwdUlvN29MVDczTVBhUTU1dHBDTy0yMFM4Qm0?oc=5",
+     "source": "연합뉴스",
+     "published": 1798318023000
+    }
+   ],
+   "added_on": "2026-12-25",
+   "auto": true,
+   "refreshed_on": "2026-12-28"
+  },
+  {
+   "id": "andy-kim-tariff",
+   "pattern": "앤디 김|관세|착취적|미국|투자",
+   "quote_symbols": [],
+   "roles": [
+    "trader",
+    "aide"
+   ],
+   "title": "미국 무역정책을 겨냥한 앤디 김 비판",
+   "plain": "한국계 앤디 김 미국 하원의원이 미국의 무역정책을 비판했다. 한국에 투자를 요구하며 관세로 발목을 잡는 정책이 착취적이라고 지적했다.",
+   "why_today": "미국의 보호무역주의와 관세 정책 변화를 둘러싼 글로벌 마찰이 끊이지 않는다. 트럼프 정부의 오락가락하는 통상 정책이 시장을 뒤흔든다.",
+   "think_about": [
+    "미국의 관세 정책이 한국 기업에 어떤 영향을 미치는가?",
+    "동맹국 간 무역 마찰을 풀 방법은 무엇인가?",
+    "미국 의회 내 한국 관련 발언의 영향력은 어떠한가?"
+   ],
+   "judgment": "의회 내 동맹국 배려 목소리가 커지면 관세 압박이 줄어든다. 물론 자국 우선주의가 강화되면 통상 갈등이 지속된다.",
+   "conversation_question": "앤디 김 의원의 착취적 무역정책 발언을 어떻게 보나?",
+   "term": "관세",
+   "term_plain": "다른 나라에서 들어오는 수입품에 부과하는 세금이다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "\"대규모 무역전쟁\" 우려하더니…하루 만에 물러선 트럼프",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBJSU52Vk4xbXcxcDdhSGx5UXNrc2xmTmlCUjQtZEExbERCaU5yRkczdUtoVjZmRG4yVzVEdzlIMkZieUh1X1RtTnM3UTRHRlNVZzZTZTJBdTdJdw?oc=5",
+     "source": "한국경제",
+     "published": 1798189057000
+    }
+   ],
+   "added_on": "2026-12-10",
+   "auto": true,
+   "refreshed_on": "2026-12-27"
+  },
+  {
+   "id": "assembly-economic-legislation-delay",
+   "pattern": "국회|경제 입법|일몰법|탄핵|여야",
+   "quote_symbols": [],
+   "roles": [
+    "aide",
+    "trader"
+   ],
+   "title": "국회 경제 입법과 일몰법 처리 지연 공방",
+   "plain": "국회가 정치 갈등으로 멈춰서 경제 법안 처리가 늦어진다. 기한이 끝나 사라지는 일몰법(효력이 자동으로 없어지는 법)도 해를 넘길 수 있다.",
+   "why_today": "국회가 멈추면서 일몰법(정해진 기한이 지나면 사라지는 법) 처리가 늦어진다. 경제를 돕는 법안들이 해를 넘길 수 있다는 우려가 나온다.",
+   "think_about": [
+    "법안 처리가 늦어지면 기업에 어떤 어려움이 생길까",
+    "여야가 합의점을 찾으려면 무엇이 필요할까",
+    "일몰법 연장이 경제 안정에 도움이 될까"
+   ],
+   "judgment": "여야가 타협해 법안을 처리하면 기업 불안이 줄어든다. 물론 정치 대립이 이어지면 입법 차질이 커진다.",
+   "conversation_question": "경제 법안 처리를 위해 국회가 먼저 해결할 과제는 무엇이라고 보십니까?",
+   "term": "일몰법",
+   "term_plain": "정해진 시간이 지나면 법의 효력이 자동으로 사라지는 법을 말한다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "일몰법 처리도 벅찬 국회…경제 뒷받침할 입법 줄줄이 해 넘기나",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9KSTJaOUZRZ0FUeE1CRDVuXzluQWtJbGtXVTJoOUJ4emFrdU1tY2xRTmlWWVZrcVNDUkdPS1lUa3dYeXl4anBLS2JqQVZCc0w5eHZZYkVYc3pUQQ?oc=5",
+     "source": "파이낸셜뉴스",
+     "published": 1798343009000
+    },
+    {
+     "title": "탄핵에 멈춘 국회… 경제 입법 줄줄이 해 넘길라",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5HLUl4azE1N1dudktmSGNaZ3FSQVRpQk5EU093bU5WU1NmeUFZZUQ1RkRQeGlhZW05VlNqQ1dNT1gxUnhtTUlOWnVQdTVzVWhsVVQ3MURSZnpXUQ?oc=5",
+     "source": "파이낸셜뉴스",
+     "published": 1798362694000
+    }
+   ],
+   "added_on": "2026-12-28",
+   "auto": true,
+   "refreshed_on": "2026-12-29"
+  },
+  {
+   "id": "apple-conservative-ai-strategy",
+   "pattern": "애플|투자|주가|기술주|주주환원",
+   "quote_symbols": [],
+   "roles": [
+    "aide",
+    "professor"
+   ],
+   "title": "AI 투자 줄인 애플의 주가 상승",
+   "plain": "인공지능 투자를 조절한 애플이 시장에서 좋은 실적을 거두며 주가가 올랐다. 무리한 지출보다는 주주 환원에 집중한 전략이 통했다.",
+   "why_today": "애플의 잉여 현금이 경쟁 기업들의 합보다 두 배 많다는 보도가 나왔다. 현금을 쥔 애플의 전략에 관심이 모인다.",
+   "think_about": [
+    "애플의 보수적인 인공지능 투자가 장기적으로 독이 될까 약이 될까",
+    "주주 환원 정책이 기술주의 가치 평가에 미치는 영향은 무엇인가",
+    "다른 빅테크 기업들도 애플을 따라 투자 속도를 조절할까"
+   ],
+   "judgment": "애플이 실속을 챙기면 투자자들은 보수적 전략을 지지한다. 물론 인공지능 혁신이 더 빨라지면 뒤처질 위험도 있다.",
+   "conversation_question": "인공지능 투자 열풍 속에서 애플처럼 속도를 조절하는 전략이 계속 통할까?",
+   "term": "주주환원",
+   "term_plain": "기업이 벌어들인 돈을 배당이나 자사주 매입으로 주주에게 돌려주는 것이다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "애플 잉여 현금, MS·메타·알파벳·아마존 총합의 두배",
+     "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9iTGZnNUV2dWkzajhZN2s4ck40YmRPbUxLQTBoZ3Q0R1JPMHdGeXM2ekU4cjB0Z0lDQmw1WWtQWlZJR0tpQXc4b0hKR05mdTZ6SzgydU51SzljMl80bENRVzNtT2o3U0V6Sl9USnJiMl8?oc=5",
+     "source": "연합인포맥스",
+     "published": 1798442796000
+    },
+    {
+     "title": "S&P500 실적 '아직까지는'…엔비디아·마이크론에 달렸다",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZDk1MVpOc1NCTFlPSGctZU9ZN0NhSEk0LXNQWFZ3X2xERVR4VDcwQlJEOEVkRnRqVnotUmpFcnhzM1JTU3E1STFtMUtyYmVDYVo2SkYyS2RZbVl2WnBLUGROc3FGZ3RnTDNtNTkxeWZtSThtUTBuX3AtSjYxUHNtQQ?oc=5",
+     "source": "이데일리",
+     "published": 1798359002000
+    }
+   ],
+   "added_on": "2026-12-27",
+   "auto": true,
+   "refreshed_on": "2026-12-29"
+  },
+  {
+   "id": "bok-rate-housing-impact",
+   "pattern": "금리|집값|아파트값|한은|하락|인상",
+   "quote_symbols": [],
+   "roles": [
+    "aide"
+   ],
+   "title": "금리 인상과 서울 집값 하락",
+   "plain": "한국은행이 금리를 올리면 서울 아파트값이 떨어진다는 분석을 냈다. 금리가 0.75%p 오르면 집값 하락 효과가 커진다.",
+   "why_today": "한국은행이 통화정책 방향에서 '추가 인상' 문구를 빼며 긴축 기조 완화 신호를 흘린다. 물가는 2%를 웃돌 전망이나 통화정책은 물가와 성장을 종합 고려해 결정한다.",
+   "think_about": [
+    "금리 인상이 집값 안정에 실제 얼마나 도움을 줄까?",
+    "부동산 하락이 내수 경기 위축으로 이어질 위험은 없을까?",
+    "대출 이자 부담을 줄이기 위해 어떤 대책이 필요할까?"
+   ],
+   "judgment": "기준금리를 올려 대출 부담이 늘어나면 서울 아파트값은 떨어진다. 물론 주택 공급이 크게 줄어들면 집값 하락 폭은 제한된다.",
+   "conversation_question": "금리 인상으로 인한 집값 하락 효과를 어떻게 생각하십니까?",
+   "term": "기준금리",
+   "term_plain": "중앙은행이 정책으로 정하는 기본 금리를 뜻한다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "한은 긴축 기조 완화 신호?…내년 통화정책 보고서에 ‘인상’ 빠졌다",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOM2lZUDl5alZfYU5lVHQ3aVM5T0tOZE5xdmpQRHlTRExyRkZPZUhGRllMaEF3Tkp5WG5LLU1laDhJejNTU2dCUWp4dWJrQk5sVVlyaUkxNERqcVF6Tk02enlHRDE2eWdSQ2JXSEtJLUN2Q0tmbklIbEpmbDFNR2NLQmR3UEh6LU5ub1hENUpn?oc=5",
+     "source": "조선일보",
+     "published": 1798340745000
+    },
+    {
+     "title": "물가 높은데…한은, 내년 금리 운용방향서 '추가 인상' 뺐다",
+     "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE93MUZBM2c0VXJ2ZlFNOWk3a2FWOWlBU01oRTlDdEJLclV1c0hpZk5NUXJVbGM0c0twcDNqNWlGOTVDWm0xTmVBSHpxcUIwYWkzQm1Ga2tRS2tjZHA1VDFlcEdidG8xQUdhS3FLbWt5QngtUHc?oc=5",
+     "source": "이데일리",
+     "published": 1798340405000
+    },
+    {
+     "title": "내년 금리 '추가 인상' 명시 안 한 한은… 물가는 상당 기간 2% 웃돌 듯",
+     "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBZYkkxRHRVY3ZkZDM5ZTdYNnJEYUhMZUYwQnB5T3EtUy00eTRiM0pvSmVsTXBodS1Fc1ZWT091Vllkc0J4dlNTX0RjcURwUXlMeV9laWt4cHhVWkpGSjFCWXo5dnMzNXpvMm1VR3Nn0gFzQVVfeXFMTmZhYlBlellJZGgxLWlXVVJlS3NRaGpvNjNEUExXemZNNldNbE1jLTdiQndib1JVRU13VTNaUjJKZk4xN1B5a3Qzb2tRUTFDM2RYeHhQZnhyOU9CdVNoZ2c3NHU4enVIOHNXZ1ViM0RLTlY4WQ?oc=5",
+     "source": "한국일보",
+     "published": 1798348200000
+    }
+   ],
+   "added_on": "2026-12-24",
+   "auto": true,
+   "refreshed_on": "2026-12-28"
+  },
+  {
+   "id": "corporate-restructuring-law",
+   "pattern": "기촉법|워크아웃|국회|본회의|기업",
+   "quote_symbols": [],
+   "roles": [
+    "trader"
+   ],
+   "title": "기업 구조조정 촉진법 국회 통과",
+   "plain": "돈을 갚기 힘든 부실 기업을 살리거나 정리하는 법이 다시 연장됐다. 일몰 기한을 코앞에 두고 국회 문을 넘었다.",
+   "why_today": "고금리와 경기 침체 우려가 겹치면서 한계 기업을 위한 구조조정 논의가 시급해졌다. 국회와 정부의 제도적 정비가 맞물리는 시점이다.",
+   "think_about": [
+    "회사가 어려울 때 나라가 도와주는 제도가 왜 필요할까",
+    "법이 제때 통과되지 않았다면 어떤 일이 벌어졌을까",
+    "부실 기업을 무조건 살리는 것이 좋은 방법일까"
+   ],
+   "judgment": "제도가 연장되면 한계기업들이 시간을 벌 수 있다. 물론 자구 노력이 없으면 결국 시장에서 퇴출된다.",
+   "conversation_question": "주변에 장사가 안 돼서 문을 닫는 자영업자나 회사를 본 적이 있나요",
+   "term": "워크아웃",
+   "term_plain": "빚을 갚기 어려운 회사가 채권단과 협의해 회사를 살려내는 과정이다.",
+   "fact_ids": [],
+   "sources": [
+    {
+     "title": "[2027 경제전망] ③ 반도체 호황에도 청년 고용 한파…고금리 부담",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9ZYnhBWXJNM0s4QXdiUFhXTFlkSlNZRjlfYS1PQTE1ZjI2NDhvaW93cm9QOU5Rbml0VW5WTlYwZTRHVnd2LWFaRVhvVHZqTmVfaW9ZS3g5SHBCNjjSAWBBVV95cUxQcjdVVXlvTG9MSXl2TVNqak5KT1piVVB1SEZvS0JCWk1sZ1JURGo2VjE0VVhpZVZxSmJxRS00Mi1FczhzMzVwdUlvN29MVDczTVBhUTU1dHBDTy0yMFM4Qm0?oc=5",
+     "source": "연합뉴스",
+     "published": 1798318023000
+    },
+    {
+     "title": "월가 “미 연준 내년 1월 금리 인상” 예상…한은에도 압박요인 될 듯",
+     "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE11NjB0NEdobHBYSVBHNDl0MjJyUlNzSE9WbXBLS0tqSm5wNzh5MlV1RXJUNTMxbWdxU3VBTUZ2cWRLSWlER2hFT29tdldHTkFZc1djOHdTTXhnOVZtUVpWa3B2VGJoMkJOMmJ5bjhHakZsQQ?oc=5",
+     "source": "한겨레",
+     "published": 1798165800000
+    }
+   ],
+   "added_on": "2026-12-25",
+   "auto": true,
+   "refreshed_on": "2026-12-27"
+  }
+ ],
+ "auto_reviewed_at": "2026-12-29",
+ "auto_model": "gemini-3.5-flash",
+ "history": [
+  {
+   "date": "2026-12-16",
+   "changes": [],
+   "refreshed": 8
+  },
+  {
+   "date": "2026-12-17",
+   "changes": [],
+   "refreshed": 9
+  },
+  {
+   "date": "2026-12-18",
+   "changes": [
+    {
+     "removed": "오픈AI 성장에 던져진 의문표",
+     "added": "수출 호황에도 주춤한 내수"
+    }
+   ],
+   "refreshed": 6
+  },
+  {
+   "date": "2026-12-19",
+   "changes": [],
+   "refreshed": 6
+  },
+  {
+   "date": "2026-12-20",
+   "changes": [
+    {
+     "removed": "젠슨 황 복귀와 엔비디아 통제 불안",
+     "added": "세계적 재긴축과 일본 금리 인상"
+    },
+    {
+     "removed": "널뛰는 주식 시장과 강해진 원화",
+     "added": "한국은행 지방 이전 논란"
+    }
+   ],
+   "refreshed": 4
+  },
+  {
+   "date": "2026-12-21",
+   "changes": [
+    {
+     "removed": "러·우 연말연시 휴전 합의",
+     "added": "국회 파행과 일몰 법안 수순"
+    },
+    {
+     "removed": "반도체 하나에 쏠린 한국 수출",
+     "added": "내년 정부 경제정책방향 발표"
+    }
+   ],
+   "refreshed": 6
+  },
+  {
+   "date": "2026-12-22",
+   "changes": [
+    {
+     "removed": "한준호 장관 후보자 청문회 논란",
+     "added": "반도체 수출 호조와 증시 상승"
+    },
+    {
+     "removed": "미국 관세 15%와 25% 사이",
+     "added": "현대차 로봇 기대감과 조직 개편"
+    },
+    {
+     "removed": "한국은행 지방 이전 논란",
+     "added": "정부 내년 경제정책방향 발표"
+    }
+   ],
+   "refreshed": 7
+  },
+  {
+   "date": "2026-12-23",
+   "changes": [
+    {
+     "removed": "세계적 재긴축과 일본 금리 인상",
+     "added": "미국 관세 합의 유지 논의"
+    }
+   ],
+   "refreshed": 7
+  },
+  {
+   "date": "2026-12-24",
+   "changes": [
+    {
+     "removed": "현대차 로봇 기대감과 조직 개편",
+     "added": "금리 인상과 서울 집값 하락"
+    }
+   ],
+   "refreshed": 6
+  },
+  {
+   "date": "2026-12-25",
+   "changes": [
+    {
+     "removed": "내년 정부 경제정책방향 발표",
+     "added": "소비심리 악화와 집값 기대 저하"
+    },
+    {
+     "removed": "정부 내년 경제정책방향 발표",
+     "added": "기업 구조조정 촉진법 국회 통과"
+    }
+   ],
+   "refreshed": 8
+  },
+  {
+   "date": "2026-12-26",
+   "changes": [
+    {
+     "removed": "국회 파행과 일몰 법안 수순",
+     "added": "SK하이닉스의 대형 투자 행보"
+    }
+   ],
+   "refreshed": 8
+  },
+  {
+   "date": "2026-12-27",
+   "changes": [
+    {
+     "removed": "수출 호황에도 주춤한 내수",
+     "added": "미 연준 금리 인상 전망과 한국 은행 고민"
+    },
+    {
+     "removed": "미국 관세 합의 유지 논의",
+     "added": "미국의 보호무역주의와 한미 외교 갈등"
+    },
+    {
+     "removed": "AI 데이터센터 중단과 부채 경고",
+     "added": "AI 투자 줄인 애플의 주가 상승"
+    }
+   ],
+   "refreshed": 7
+  },
+  {
+   "date": "2026-12-28",
+   "changes": [
+    {
+     "removed": "G20서 맞붙은 미국과 중국",
+     "added": "국회 경제 입법과 일몰법 처리 지연 공방"
+    },
+    {
+     "removed": "미국의 보호무역주의와 한미 외교 갈등",
+     "added": "조희대 대법원장 탄핵 추진 둘러싼 갈등"
+    }
+   ],
+   "refreshed": 6
+  },
+  {
+   "date": "2026-12-29",
+   "changes": [],
+   "refreshed": 6
+  }
+ ]
+}

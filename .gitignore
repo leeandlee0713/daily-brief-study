@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+docs/reviews/codex-*.log
+docs/reviews/ping.txt
+docs/reviews/prompt-*.txt
+docs/reviews/test-codex.md
+public/study/

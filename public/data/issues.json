@@ -1,0 +1,878 @@
+{
+ "schema_version": 1,
+ "reviewed_at": "2026-12-28",
+ "model": "gemini-4-hydrogen",
+ "domestic": [
+  {
+   "id": "choe_impeachment",
+   "title": "조희대 대법원장 탄핵 논쟁",
+   "what": "범여권 5개 정당이 조희대 대법원장 탄핵소추안을 마련했다. 비상계엄 대응과 이재명 대통령 판결을 사유로 들었다.",
+   "sides": [
+    {
+     "who": "범여권",
+     "says": "계엄 당시 대응과 판결에 문제가 있어 탄핵해야 한다."
+    },
+    {
+     "who": "야당·법원장",
+     "says": "정치적 목적의 대법원장 탄핵 추진에 반대한다."
+    }
+   ],
+   "why": "사법부 독립과 삼권분립에 직접 영향을 준다.",
+   "next": "12월 9일 이후 임시국회 처리 여부를 지켜봐야 한다.",
+   "heat": 3,
+   "fact_ids": [
+    "G1",
+    "G2",
+    "F21"
+   ]
+  },
+  {
+   "id": "rok_us_summit_mar_a_lago",
+   "title": "한미 마러라고 정상회담과 방위비 압박",
+   "what": "한미 정상회담이 마러라고에서 열렸다는 보도가 나왔다. 트럼프가 주한미군을 고리로 돈을 더 내라고 압박했다는 소식이 전해졌다.",
+   "sides": [
+    {
+     "who": "미국 측",
+     "says": "트럼프가 주한미군을 고리로 비용을 더 내라고 압박했다는 보도가 나왔다. 루비오는 전작권에 대해 오늘 발표가 없다고 밝혔다."
+    },
+    {
+     "who": "한국 측 분석",
+     "says": "대미투자에 맞는 원잠과 우라늄 농축 진전이 관건이라는 보도가 나왔다."
+    }
+   ],
+   "why": "주한미군 비용과 대미투자, 안보 문제가 한미 회담에서 함께 다뤄졌기 때문이다.",
+   "next": "전작권과 원잠, 우라늄 농축 논의가 앞으로 어떻게 풀리는지 지켜봐야 한다.",
+   "heat": 2,
+   "sources": [
+    {
+     "title": "‘겨울 백악관’ 초청장… 한미, 마러라고 회담",
+     "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFAtbkVvMEgtdXBQUVE5VlZ4aFpwQkZrX0RoSDAwejVkenBiYmhGV3dPRF9ieHJtMllMWld6MFNwSEZHUEI0YS1RSkNOTzFDMXdxN1NRWjhleERXQUE0TVhvdW01RFpoUFJ1NDR5V0JoNHk4cE1mZU1v0gFmQVVfeXFMTVJ2RnhwcGdGdFpnLVJyQnBnRDBSNEY3am44ZFB2R2otRmVWdlFaWHNRZVdrS2J0ZDRkeDRPRWxwZmEwVVRCVEZNd1YyR0I2YVVDa3VFWTJNbmlIQW1CYmxybFZKalhB?oc=5",
+     "source": "동아일보",
+     "published": 1797449400000
+    },
+    {
+     "title": "[한미정상회담] '전작권' 헤그세스 배석안해…루비오 \"오늘 발표 없다\"",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5uT1pFOWJobFlyVFAxdjRLNk94WW1TSFI3MnZIWDhUQ1VtbXJUUEV3dFVaY201QW0wWWxCRElldWtPM3A3ZVRpZnBCYThrNHZXUC13UER3OWwxa0XSAWBBVV95cUxOSzkzeWxpMTBydXVYQ2tIZ2FsR1BsbTBhUE1ERVlXZnpfTkFGTkZvd0ctY0hFUS1OZExtdmMwTjJ4ajZPNFlWVEZGQUpQTF9Rclpob1UyZXdoMkxjM2pDUEg?oc=5",
+     "source": "연합뉴스",
+     "published": 1797647781000
+    },
+    {
+     "title": "[한미정상회담]'거래적 동맹관' 트럼프, 주한미군 고리로 '돈 더내라' 압박",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1UTlk1M255b0ZWRkpQOHN4OTl0VEFveldiVENCNDJSUTVZVEYxV2hCMW9fc1ZwYW9zaG1NN3VPd2lCSGNqMFRWX1cxTjBGWC1oUGhrMExmZEZ5S0nSAWBBVV95cUxOZmZLRFg5a09ZSmhiWnRCS3dHc0NCbGxzdE4xNkR6aWxnOURNa0cwQklUN3B4MlZDcnFZcVRGbmxlM0JiYzRialdaeXhuX2ZZS2Zkem1xSzgteHZ2akpKSnM?oc=5",
+     "source": "연합뉴스",
+     "published": 1797643120000
+    },
+    {
+     "title": "한미 정상회담... 대미투자 상응하는 원잠·우라늄 농축 진전이 관건",
+     "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPVTVKYl9jN0M0dzZfUXJwakczLW93TXZCMWdnaDZjT0hma2oyWk5ydkxaWjhoNkZCUEZWUnB5NE5aa0xWR3BJYnY0TV9ZMEFneG1MaC1CSVowYkdWQ2ZMSllYYkczUjRoakliY3Myc3YxcVQtbjJRVXhJX3FlTmh0R0JuVTlyS01j?oc=5",
+     "source": "조선일보",
+     "published": 1797608340000
+    }
+   ],
+   "added_on": "2026-12-22"
+  },
+  {
+   "id": "lee_approval_rating_drop",
+   "title": "이 대통령 지지율 20%대 최저 하락",
+   "what": "이 대통령 지지율이 4주 연속 내려가 29.3%를 기록했다는 보도가 나왔다. 취임 뒤 처음으로 20%대로 떨어져 최저치를 기록했다는 여론조사 소식이 전해졌다.",
+   "sides": [
+    {
+     "who": "여론조사 보도",
+     "says": "주간 집계와 정기 여론조사에서 이 대통령 지지율이 취임 후 처음으로 20%대 최저를 기록했다고 전했다."
+    }
+   ],
+   "why": "이 대통령 지지율이 4주 연속 하락하며 취임 후 최저 수준으로 내려갔다는 보도가 이어졌다.",
+   "next": "탄핵 정국과 여야 대치 속에서 향후 지지율 추이가 어떻게 변할지 지켜봐야 하는 상황이다.",
+   "heat": 2,
+   "sources": [
+    {
+     "title": "李대통령 지지율 또 20%대…취임 후 최저 [KSOI 정기여론조사]",
+     "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBJZHd2TTl6d08zQkJUZWFuUHVWU003N2tqaDZDZnZIZ3Q0c1ZKaTZjTlRXYTN2bDBUQVFQSFdXZ01nczRoaWNPTnlvc0Jxc05pNlNFbGRR?oc=5",
+     "source": "헤럴드경제",
+     "published": 1797991574000
+    },
+    {
+     "title": "李 지지율 4주 연속 하락, 29.3%… 주간 집계 기준 취임 후 첫 20%대",
+     "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE84RFpvcUdPWTZjdzBqSXVQYmlGZ1F1VDcyODA0ZXVEZjhBMjRJZHVGbDJOSW93SldyNllRUzNoNkZ0aFlmdHkxWUxOb1NOYWQyOF9Ia0tWT2lnVXcwdHlUUlJHYmI4WGRidDBtd2530gFzQVVfeXFMTXR3anVfcXh6SU9xQ2dPMkVib1RMUGR2S2hBOFdkZC1ZQTdFYnphdjNjZTZVRHl5eGZvemt5QTJ3cFd6ZWZORFg3YkJLRmlQLVgxOS1wVGJMbl9NSmhsalh0T2ZhVjJGVnlCVnRRbmNrWU1mNA?oc=5",
+     "source": "한국일보",
+     "published": 1797811140000
+    }
+   ],
+   "added_on": "2026-12-24"
+  },
+  {
+   "id": "trump_tariff_threat",
+   "title": "트럼프 관세 압박 경고",
+   "what": "트럼프가 미국에 공장을 안 지으면 관세를 부과하겠다고 경고했다. 박정성 통상본부장은 크게 우려하지 않는다고 밝혔다.",
+   "sides": [
+    {
+     "who": "트럼프",
+     "says": "미국에 공장을 지어야 한다고 주장한다."
+    },
+    {
+     "who": "박정성 통상본부장",
+     "says": "관세 인상을 크게 우려하지는 않는다고 말한다."
+    }
+   ],
+   "why": "미국의 관세 정책이 우리 경제에 영향을 미치기 때문이다.",
+   "next": "미국의 관세 정책 발표를 지켜본다.",
+   "heat": 2,
+   "sources": [
+    {
+     "title": "트럼프 \"한국도 관세로 미국 괴롭혀…미국에 공장 안 지으면 최대 300% 관세\"",
+     "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9sM3lMSUM0LTBMaTR1MnUzNTk2STloS0NoZ290aEVUSUk3bENiWDJ4eGcwZkkxUHprUFVETTVncG5qZnJGYzF5SC1KNTR4ODFfZzBabQ?oc=5",
+     "source": "JTBC",
+     "published": 1796456820000
+    },
+    {
+     "title": "박정성 통상본부장 \"美301조 관세 25% 인상 크게 우려 안 해…15% 합의 유지될 것\"",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1CMUlQbkRKeE5QLXBSN0Q3YUlyN3EtM3NWV1FMZ1htanREYjN3alNDY200ZVhIRDM5anhCRldwT0ZSYUhUWlA5TWNhcy1MQW1PdF9jQS1reDlBWlVqN3Zkeg?oc=5",
+     "source": "아시아경제",
+     "published": 1796626825000
+    }
+   ],
+   "added_on": "2026-12-08"
+  },
+  {
+   "id": "next_year_economic_policy",
+   "title": "내년 경제정책과 양극화 해소",
+   "what": "반도체와 수출이 호황이지만 고용 성적표와 민생에는 온도차가 있다는 보도가 나왔다. 정부는 내년 경제정책의 목표를 양극화 해소에 두기로 했다고 전해졌다.",
+   "sides": [
+    {
+     "who": "정부",
+     "says": "공공일자리를 늘리고 취약층 채무를 줄여 일자리와 주거, 금융 등 민생을 챙기겠다고 밝혔다."
+    },
+    {
+     "who": "경제계·시장",
+     "says": "고용 부진으로 올해 정부 전망치 달성에 빨간불이 켜졌다고 지적한다."
+    }
+   ],
+   "why": "수출과 민생의 격차가 커지면 서민 경제가 어려워지고 국회의 예산·민생 입법 논의에도 영향을 준다.",
+   "next": "정부가 다음 주에 모두의 성장 경제정책방향을 공개하고 연내 국민일자리 프로젝트를 발표할 예정이다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "수출 호황 무색한 고용 성적표…올해 정부 전망치 달성 '빨간불'",
+     "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5ldXBsVnMzcm1YbGVFZ01DZXh0OEF1YU1ZMTJ5b1pJczNVdDlQNzJVMy1FZFhBU1FCVlJBWXQwX1I5ZjkySnp5RjI1aVZlcWh1My05aUwwOVVrb0ZqaEJHNDgxZ1pWV3RKMTVYMENZekk?oc=5",
+     "source": "연합인포맥스",
+     "published": 1797385224000
+    },
+    {
+     "title": "'모두의 성장' 경방 다음주 공개…일자리·주거·금융 '3대 민생' 전면에",
+     "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1YcURSWFN5Zi1TZGh5WWEzX1NrbXpCWlp4Ry1GbGNGZGUyRkt1emJBNkxpaUpuVWJQQXhfU1BFc0h5dnVZWXlFbDRWMjF4UVBKczBJZg?oc=5",
+     "source": "뉴스1",
+     "published": 1797368100000
+    },
+    {
+     "title": "반도체 호황에도 민생 '온도차'…정부, 내년 경제정책 '양극화 해소' 무게",
+     "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9PYWVRUnROV0wtaU1aNkl5Z3Y3N2NRbFRBSzNVNWo5S25nUmtUTVVhWmlBdnBhNFduVHVPVkNNRTRzVC0ydlh1NU1vRG5wS19IX3hjRVdPdGF5MTlk?oc=5",
+     "source": "뉴스핌",
+     "published": 1797364800000
+    },
+    {
+     "title": "공공일자리 확충·취약층 채무 완화…내년 경제정책 목표는 ‘양극화 해소’",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9oRFdxQlV3Qmw0NFZiWDF3MHZZc2x0NlFuNy1TbktSR0dpc3FnTU9STVdmZTZHM2xNWnExb0lQQk9rek9wWFBEX0YwNXBaclozSnhQbzBGcVFPQdIBX0FVX3lxTFBmQTNVMEFYRGo3U01lT0hseUd2ZVV6QVRZRy1INlV2b0p6c3hlVW9ZbTNFQzIyM1BXbHNVU2pER3lockh0Q2dQZU1aNHVDcDhUMWJiY3BSLUNrTjNwb3RR?oc=5",
+     "source": "경향신문",
+     "published": 1797334020000
+    }
+   ],
+   "added_on": "2026-12-16"
+  },
+  {
+   "id": "ustr_origin_laundering",
+   "title": "미국의 한국산 표적 관세 압박",
+   "what": "그리어 미국 무역대표부 대표가 한국이 중국산 부품을 세탁해 미국에 피해를 준다고 주장했다는 보도가 나왔다. 트럼프 행정부는 이를 근거로 표적 관세와 과잉생산 관세가 필요하다고 밝혔다.",
+   "sides": [
+    {
+     "who": "미국 무역대표부",
+     "says": "한국 자동차 등이 중국산 원자재와 중간재 원산지를 세탁한다고 주장했다. 트럼프의 관세 정책이 정당하다고 강조했다."
+    },
+    {
+     "who": "미국 민주당",
+     "says": "트럼프 관세를 철회하고 대통령 권한을 축소하는 방안을 추진한다고 밝혔다."
+    }
+   ],
+   "why": "한국의 주력 수출 산업인 자동차 등이 직접 겨냥됐다. 한미 통상 갈등이 커질 우려가 있다.",
+   "next": "미국의 실제 관세 부과 여부와 한국 정부의 대응이 이어질 전망이다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "미 무역대표부 “한국이 중국산 중간재 원산지 세탁”…표적 관세 정당화 의도",
+     "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBybzM2UVFIRF9wQ2ZOUGlDSDVPcmtSRXJZWThCc1pkbnZfaldpb0dHUklYZGVLWVNkMF9OUnpiTTB4TFhsY0lHNHk1Q2ZvaXlEdGFsSFFtdXBKV1l0SXZIRkg2UkVMbXpPU2RQMk1Tdw?oc=5",
+     "source": "한겨레",
+     "published": 1797047220000
+    },
+    {
+     "title": "트럼프 행정부 \"한국이 중국산 부품 세탁...표적 관세 필요\"",
+     "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFA5SXdTejFDX19kQmJ2Zm5jNlRMMzlJMWoxZF9haGg4WUtJSDFNeFdnQ3dfSURweDFwN3plLXJNVW85aVFLWVU3LU4zcEtuNkt2cm1UT01xVFdqV3N6bFE?oc=5",
+     "source": "YTN",
+     "published": 1797030300000
+    },
+    {
+     "title": "그리어 미 무역대표 “한국이 중국산 부품 세탁해 미국에 해 끼쳐···트럼프 ‘과잉생산 관세’ 정당”",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB4VDhBaThwVC1tdnVyM2NFRWliS2lQZEJIdFNoTjR0eDdYbUdQeTU0U2h0TTByd25NSVNOelN5alNGODVBOWh1V3l0bzhGdmpnbFRUX05YazA1QQ?oc=5",
+     "source": "경향신문",
+     "published": 1796992560000
+    },
+    {
+     "title": "\"한국 車, 中부품 세탁해 美서 돈 벌어\"… 美무역대표 '표적 관세' 정조준",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE4tQU5BZko1cmFwbDlyeEtVbGxvekswcE84WmNCamQ3eFBubng4NUUxMzFhelZqRzJ1VEE1WkJSbnBqQUlid3Vka3JUS20zTWNFemd4S1REQ3dZdw?oc=5",
+     "source": "파이낸셜뉴스",
+     "published": 1796999153000
+    },
+    {
+     "title": "美민주당, 트럼프 관세 손본다…\"관세 철회 및 트럼프 권한 축소 추진\"",
+     "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB2VVEtZ3VGOWNBdFNBVkJwMG9hV0p6dHlWbi0wdnZYeFpMMDgtYmo1Q2NZcVU5cmx6UDBIcnpaeXZvU2JwZXJNNFViNUFCUnRvMmIyMHV0VEs?oc=5",
+     "source": "뉴스1",
+     "published": 1797026646000
+    }
+   ],
+   "added_on": "2026-12-12"
+  },
+  {
+   "id": "yoon_myeong_taekyun_acquittal",
+   "title": "윤석열 명태균 여론조사 무상수수 무죄 확정",
+   "what": "윤석열이 명태균 여론조사 무상수수 혐의에 대해 무죄를 확정받았다는 보도가 나왔다.",
+   "sides": [
+    {
+     "who": "윤석열",
+     "says": "김건희에 이어 무죄가 확정되었다는 소식이 전해졌다."
+    }
+   ],
+   "why": "관련 재판 결과가 모두 무죄로 마무리되었다.",
+   "next": "판결 결과가 정치권에 어떤 영향을 줄지 계속 지켜봐야 한다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "윤석열, 김건희 이어 '명태균 여론조사 무상수수' 무죄 확정(종합)",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE8ycVdCVjJBQkJQa3FZS0liMUVxdWE2WGVBTWFFUlBUZnhEVUtlVU9DVUdqMEd6NEJKeFRHRGdma3RzblZfSGVvVE9LRFJMbWMwZGlwWnhLejlhUQ?oc=5",
+     "source": "파이낸셜뉴스",
+     "published": 1798080784000
+    },
+    {
+     "title": "[속보] ‘명태균 무상 여론조사’ 윤석열 무죄 확정",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE51aEg3QWJPeEpnSUM1MGRabnVuYmhKVlFBNmQ5aFRNLXlVQ0R6d2lRUThWZzBsYTFJZlZhMldheU43SnFIUWdncl9UUXFJamNWb1kwSEFCcUlwZ9IBX0FVX3lxTE5BcVUtX3plaHVCN2RSZXhzUlB3bjRGRkJ3TlJNdHYtb2E4NHNvRHJxNXhQa3djenFkb0hGNklGaUIwQ2trZWJNTGlDREpROGFHdEVEUndiVlJWeEZPVmZJ?oc=5",
+     "source": "경향신문",
+     "published": 1798078080000
+    }
+   ],
+   "added_on": "2026-12-25"
+  },
+  {
+   "id": "corporate_restructuring_act_passage",
+   "title": "기촉법 국회 통과와 필리버스터 대치",
+   "what": "기업 워크아웃제를 4년 연장하는 기업구조조정촉진법이 여당 주도로 국회 본회의를 통과했다는 보도가 나왔다. 국민의힘은 조희대 탄핵에 반대하며 필리버스터에 나섰다고 전해졌다.",
+   "sides": [
+    {
+     "who": "여당",
+     "says": "일몰을 앞두고 기업 워크아웃 공백을 피하기 위해 법안을 본회의에서 처리했다는 보도가 나왔다."
+    },
+    {
+     "who": "국민의힘",
+     "says": "조희대 탄핵에 반대하며 필리버스터에 들어갔고 나머지 8개 법안도 필리버스터를 예고했다는 소식이 전해졌다."
+    }
+   ],
+   "why": "법안 일몰 이틀을 앞두고 통과되면서 기업 구조조정 공백은 피했지만 연말 국회 여야 대치는 계속되고 있다는 보도가 나왔다.",
+   "next": "국민의힘이 나머지 8개 법안에 대해서도 필리버스터를 예고해 국회 대치가 이어질 수 있다는 전망이 나왔다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "부실 기업 구조조정 한시름 덜었다…워크아웃제 4년 연장안 국회 문턱 넘어",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPR1loZHFRWmxjVkxTbnZmNDJQRDZtdFlHZVpzcG9oT0I0QzBObUJWTlhQZDJfWkFtTzdxcnRhem8zZEwtYWtaRks4SE8wZlNzVEtid1hyVll5LU1aOWlKRGotYWNpaFUzMDBxXy1iT21sYUFORUhrTUNiMUstTU9wNVk3MnBNUWE2dUNNUE1n?oc=5",
+     "source": "조선일보",
+     "published": 1798011385000
+    },
+    {
+     "title": "기촉법, 일몰 이틀 앞두고 국회 통과…기업 워크아웃제 4년 연장",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1hSGpDN1BZODZZN1JMN1cyQlZaOHNNaXRjeng5NllJNUt0dmZ4S3Q2M09OaWd6eHRNWkxNdGYtMFNINmVIeUE0X0JiYXhpNDVjd0pRRDBnZ0Uwa0d6SEYtRtIBYEFVX3lxTE1hSGpDN1BZODZZN1JMN1cyQlZaOHNNaXRjeng5NllJNUt0dmZ4S3Q2M09OaWd6eHRNWkxNdGYtMFNINmVIeUE0X0JiYXhpNDVjd0pRRDBnZ0Uwa0d6SEYtRg?oc=5",
+     "source": "연합뉴스",
+     "published": 1798009216000
+    },
+    {
+     "title": "기업구조조정 촉진법, 與 주도 국회 본회의 통과",
+     "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9aN2RmWk0yX3BHUXpNUVRoamg3U0pwMFhjR0g1dkxaMEVTazFKTGtmWThXTFUwQkNSVVlTdjFTZ0p6VFNjUHpua1p1QQ?oc=5",
+     "source": "뉴스1",
+     "published": 1798008064000
+    },
+    {
+     "title": "기촉법 국회 본회의 통과…국민의힘, 나머지 8개 법안도 필리버스터 예고",
+     "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE04d0dfVXVlMlI3d0ZPTEZYWnpHdHh4ZVdzclViUGJJZHRrMUVhYzJ3VHJyZUdiMUh0eWRESWthcGo5TVlZSVFnOGVWMkdLREVqdzdNbk1IZ2taMmk2?oc=5",
+     "source": "뉴스핌",
+     "published": 1798008060000
+    },
+    {
+     "title": "일몰 이틀 앞두고 기촉법 국회 통과…기업 워크아웃 공백 피했다",
+     "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9QUWczTVFGc3ZldzAzd0Znb21DTkRUeHhWckVCT2FmeUZmU3RYMEJTVEgtNHZBd0VPSmUyVEktLU9wVHMzdTQ2MjlOMjBMMGUyZS1nUQ?oc=5",
+     "source": "이투데이",
+     "published": 1798007880000
+    },
+    {
+     "title": "기업 워크아웃제 연장법, 본회의 상정…국힘 '曺탄핵 반대' 필버(종합)",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9INE9FVXhsZnR2NVhtR28wV2NZRFBnN1FUeFdEQlhsYV9SM2prR0hOQldaRE5vNU05Q05ZSkZOczZaZzZ5WTNYYjFJWHg4VUZaSmNRYThTdGdHZ1nSAWBBVV95cUxPeVFCeGxDRW1ZaEFrekI3RXdrVUJwbE5fMXhndFBzOGprSmk3Sk9wNllUVFJOMjdUMVpzUVAwaVBuZ2N4Q3lXLWJhOW8yVGF3d0g4cm1VdzlhYXdvVW5xT0E?oc=5",
+     "source": "연합뉴스",
+     "published": 1797922901000
+    }
+   ],
+   "added_on": "2026-12-24"
+  },
+  {
+   "id": "bok_relocation_conflict",
+   "title": "한국은행 지방 이전 공방과 경고",
+   "what": "지방 이전 공방 속에서 재경부가 한은에 경고했다는 보도가 나왔다.",
+   "sides": [
+    {
+     "who": "재경부",
+     "says": "공적기관으로서 책임 있는 자세가 필요하다."
+    },
+    {
+     "who": "한은",
+     "says": "F4 회의 연기를 요청했다."
+    }
+   ],
+   "why": "금감원만 서울 잔류하는 논란이 생기고 지방 이전 갈등이 커졌다.",
+   "next": "지방 이전 공방이 계속될 예정이다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "재경부도 '이전 반발' 한은에 경고…\"공적기관 책임있는 자세 필요\"",
+     "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE12R05VUFdpRC1QeUlsS3V3NTVtOEl5ek0yeDgzNWRCY2FQOERtTHV4QkxWUWtEczVwZ0taNGJMeExCS0R0NUpBN2o3dW9pZHJrMTJLejdPaVJkYlhRb2pMckNoVHpTWWdzc050Z1pleDQ?oc=5",
+     "source": "연합인포맥스",
+     "published": 1797570002000
+    },
+    {
+     "title": "지방 이전 공방 속 한은 “F4 회의 연기 요청”…금감원만 ‘서울 잔류’ 논란도",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOVzRHSnY4S1ZhSzJvLUotUzBIYUJ5MHoxRktsQnJqc3Z2QXE4Yl9YcUVyMHBuUFhMSXA1dk81VmZyZTVySTZmbEZhWThfb25QVnFET0ExZzJZbVU2LXZGbVZVUXY3VUUzczU5bklSSkdKNnRheTJvOU91dFRCWTM0cTFCQ2VWdWtMbmViQ2Nn?oc=5",
+     "source": "조선일보",
+     "published": 1797556980000
+    }
+   ],
+   "added_on": "2026-12-19"
+  },
+  {
+   "id": "us_korea_constitution_dispute",
+   "title": "미국의 한국 헌법 문제 삼기와 주권 침해 논란",
+   "what": "미국이 한국 헌법까지 문제 삼았다는 보도가 나왔다. 미국의 보호무역주의가 주권 침해 논란으로 퍼지고 있다는 소식이 전해졌다.",
+   "sides": [
+    {
+     "who": "미국",
+     "says": "보호무역주의를 내세우며 한국 헌법을 문제 삼는다는 소식이 전해졌다."
+    },
+    {
+     "who": "한국",
+     "says": "미국의 요구가 주권을 침해한다는 우려가 나온다."
+    }
+   ],
+   "why": "통상 갈등이 헌법과 주권 문제로 넓어질 수 있기 때문이다.",
+   "next": "한미 통상 마찰이 어떻게 전개될지 지켜봐야 한다.",
+   "heat": 2,
+   "sources": [
+    {
+     "title": "한국 '헌법'까지 문제 삼은 미국…보호무역주의, '주권 침해' 새전선",
+     "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBOMkxDbXJTbXZVb1o0NlBLWHZLVEIyUFp3cVR3YlVTNjRaS1FfM01GVUhabjgyazdacW1HTkkxdDN5ejc4U0ZLZlVPWUx5am1MV3hoeUtZM2l1ZjRtZ0pUOTJObGd5bnNDRTR30gFwQVVfeXFMUEdrWWRkbW55SzJCX3pDa2M5VjJRT3BKZFFsZ09NZzc0RHZxcnZrZGRmOWlLMlRBZTItNVRsR181SlBFTnFKMzRtT1RaSURyYlk1djhpYkYzNWFrQmhGY2tzWlBjejBqNlJSVUg5c2RGcg?oc=5",
+     "source": "머니투데이",
+     "published": 1798319100000
+    }
+   ],
+   "added_on": "2026-12-27"
+  }
+ ],
+ "international": [
+  {
+   "id": "us_trump_tariff_pushback",
+   "title": "미국 내 트럼프 관세 논란과 무역적자",
+   "what": "미국 무역적자가 15% 급증했다는 보도가 나왔다. 미국 민주당은 관세를 철회하고 트럼프 대통령의 관세 권한을 줄이는 방안을 추진한다고 전해졌다.",
+   "sides": [
+    {
+     "who": "미국 민주당",
+     "says": "트럼프 대통령의 관세 정책을 손보고 권한을 줄여야 한다."
+    },
+    {
+     "who": "비판론자",
+     "says": "트럼프 관세로도 미국 무역적자 증가를 막지 못했다."
+    }
+   ],
+   "why": "미국 내부에서 관세 정책에 제동이 걸리면 한국의 대미 통상 환경도 크게 달라질 수 있다.",
+   "next": "미국 의회에서 관세 권한 축소 논의가 실제로 이어질지 살펴봐야 한다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "美민주당, 트럼프 관세 손본다…\"관세 철회 및 트럼프 권한 축소 추진\"",
+     "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB2VVEtZ3VGOWNBdFNBVkJwMG9hV0p6dHlWbi0wdnZYeFpMMDgtYmo1Q2NZcVU5cmx6UDBIcnpaeXZvU2JwZXJNNFViNUFCUnRvMmIyMHV0VEs?oc=5",
+     "source": "뉴스1",
+     "published": 1797026646000
+    },
+    {
+     "title": "트럼프 관세도 못 막았다…美 무역적자 15% 급증",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBWUjAta3pHQzI3MVNkT0NzR2U2anNIdUJNMEdydlNzeTJPeVR4NE4xOFp5R292cFVhQXBmelhIc0pURG5wczZ3WHZqbFNyY1hybjBDVjFKX1lvdw?oc=5",
+     "source": "파이낸셜뉴스",
+     "published": 1796740178000
+    }
+   ],
+   "added_on": "2026-12-13"
+  },
+  {
+   "id": "iran_us_truce_talk_stalemate",
+   "title": "이란 외무장관의 미국 휴전 협상 난항 발언",
+   "what": "이란 외무장관이 미국과의 휴전 협상에 진전이 없다고 밝혔다는 보도가 나왔다. 미국의 경제 제재도 실패할 것이라고 말했다는 소식이 전해졌다.",
+   "sides": [
+    {
+     "who": "이란 외무장관",
+     "says": "미국과 휴전 협상에 진전이 없으며 경제 제재도 실패할 것이라고 말했다는 소식이 전해졌다."
+    },
+    {
+     "who": "미국",
+     "says": "이란에 경제 제재와 압박을 이어가고 있다는 소식이 전해졌다."
+    }
+   ],
+   "why": "중동 지역 휴전 협상이 멈추면서 긴장이 계속될 수 있기 때문이다.",
+   "next": "미국과 이란의 추가 협상 여부를 지켜봐야 한다.",
+   "heat": 2,
+   "sources": [
+    {
+     "title": "이란 외무장관 \"美와 휴전 협상 진전 없어…경제 제재도 실패할 것\"",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE13dHhEOUVfYWc4bDBKU1hxZW9tUWFaekYxTlh3T2NhZWVFSDh4SlJWYzNONjVOWXBzVU1CU0haUDVhb3NhamQ4cnI3elNjaGhjM0IwdnE4cnRodjNIa2xNdtIBeEFVX3lxTE1GUnFVdTE5ejR5OXByaUdEU2xMZ1E4LTktcUx3N19yaXRuUjE2Y0xjU015T050WUx4X1VPZjJnMUxuWm84cTdEWjBub3plcVZEOWZFbkpFeS1FaTQ0MkxYN0w0Q21xdnBHYUhZVHJVdnMyeEdBWkpJUQ?oc=5",
+     "source": "뉴시스",
+     "published": 1798286848000
+    }
+   ],
+   "added_on": "2026-12-27"
+  },
+  {
+   "id": "us_china_tech_war_escalation",
+   "title": "미중 관세 휴전 속 반도체 희토류 기술전쟁 확전",
+   "what": "미국과 중국이 6개월 관세 휴전을 했지만 반도체와 희토류 기술전쟁은 확전되고 있다는 보도가 나왔다.",
+   "sides": [
+    {
+     "who": "미국과 중국",
+     "says": "관세는 휴전하지만 기술과 자원 전쟁은 계속한다는 소식이 전해졌다."
+    }
+   ],
+   "why": "관세 갈등을 잠시 멈췄어도 기술 주도권 싸움은 멈추지 않고 있다.",
+   "next": "불안한 휴전 속에서 시장 변화를 계속 살펴봐야 한다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "관세는 휴전, 반도체는 전쟁…美·中 불안한 6개월 휴전",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9TVDBOSmJEZU5ZSThFS3NGQzFDVmRxUmhSSXBEbjZCRDJQRUJxNzc2QlFadUExX3RLeEdnRzVDeFNDamZ2cWtleEdjbDFLR2NHRVRrTFNYX2dNQQ?oc=5",
+     "source": "한국경제",
+     "published": 1798107182000
+    },
+    {
+     "title": "관세휴전 했지만… 美·中 ‘반도체·희토류’ 기술전쟁 확전",
+     "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1VQlo4X2x5VVJRMnMwUE1UQ0Etc19udU1XVHBrT01CR1NKRmZEX29XdEc0azdRSG5mMXlKQUJwZkVRU2UwZngxRUNvSjBTRGNS?oc=5",
+     "source": "문화일보",
+     "published": 1798080921000
+    }
+   ],
+   "added_on": "2026-12-25"
+  },
+  {
+   "id": "us_mexico_section_301",
+   "title": "미국의 멕시코 무역법 301조 압박",
+   "what": "미국이 G20 정상회의를 앞두고 멕시코 정책에 무역법 301조 카드를 꺼냈다는 보도가 나왔다. 구조적 과잉생산을 문제 삼아 추가 관세를 매길 가능성이 있다고 전해졌다.",
+   "sides": [
+    {
+     "who": "미국",
+     "says": "구조적 과잉생산을 이유로 멕시코에 301조를 적용해 제동을 걸겠다고 밝혔다."
+    },
+    {
+     "who": "시장",
+     "says": "미국의 추가 관세 압박이 다른 교역국으로도 번질 수 있다고 우려한다."
+    }
+   ],
+   "why": "멕시코에는 한국 기업들도 많이 진출해 있어 미국의 추가 관세가 현실이 되면 우리 기업도 피해를 볼 수 있다.",
+   "next": "미국의 301조 조사와 실제 추가 관세 부과 여부를 지켜봐야 한다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "美, 멕시코 정책에 301조로 제동…추가 관세 가능성",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE4wSkhJX1FSU05hSkZ6ZFVPR2RRNlRZRHlYM3pMZ1A2TEZydUZ4SW83YWdrWWh6VFYwVTBpUkZvRDBxWHAzRjE4NC1VaU14bXMzTjNvQmdRcThOZ9IBWEFVX3lxTE9jUWp5WXZnbDEtWnZGUU9qcTE0b2tIYXk4Uk91WEMzRGlZZThZT19MTzBIdlcyVG8wV29PN2RMQ25oQ3NySWZIaXFyeGw4WTFsdy1iRk4zOHg?oc=5",
+     "source": "아주경제",
+     "published": 1797161201000
+    },
+    {
+     "title": "美, G20 앞두고 멕시코에 301조 카드…\"구조적 과잉생산\"",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE4wWndNS2FsYTJNRFVvVjU5eVNHekNOOTlwZm9ybngtNWxlQVg5a1lzUHlhNlA0RUM3SWZWU2I4T0pzNGVRenVCNG41bzJDaHdrejZIaVplb2lScEXSAWBBVV95cUxOY2hpQWNBeXF3RW1RSDRiZEZhUlJUS3d0Nzh6V09OVlJyeHBSLXFPZXRpeDRvNS1teGJwR1NyUzNraEZqa2Fmc0ZSQlJBQ2tQSk1mQVVMRHkxNmFEYm9fUjI?oc=5",
+     "source": "연합뉴스",
+     "published": 1797160303000
+    }
+   ],
+   "added_on": "2026-12-16"
+  },
+  {
+   "id": "eu_china_trade_defense",
+   "title": "유럽연합의 대중국 무역 방어 강화",
+   "what": "유럽연합이 중국과의 장기 무역전쟁에 대비해 킬 스위치 도입을 추진한다는 보도가 나왔다. 중국 의존도가 50%를 넘으면 조사 없이 관세를 매기는 방안도 거론됐다.",
+   "sides": [
+    {
+     "who": "유럽연합",
+     "says": "대중국 무역 방어 수단을 강화하고 있다."
+    },
+    {
+     "who": "중국",
+     "says": "왕이 외교부장이 프랑스 외무장관을 만나 무역 갈등을 대화로 풀자고 밝혔다. 중국 전문가는 관세 전면전 가능성이 작다고 분석했다."
+    }
+   ],
+   "why": "유럽과 중국의 무역 마찰이 커지고 있다. 세계 공급망과 수출 시장에도 영향을 줄 수 있다.",
+   "next": "유럽연합의 새 무역 규제 도입 여부와 중국과의 대화가 이어질 전망이다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "EU, 中과 장기 무역전쟁 대비…'킬 스위치' 도입 추진",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1uYjFkQnI4dFl0Ump4RkJ5amxaazI4ZGc3VzMzNlRwbVFJUG00UGxFX0hEaWZaMDdIZjk2LS16cENYSkZWRVNRUkF6dG5yX0VPXzEyVXRiM0xFNll2SU9uSNIBeEFVX3lxTE15UzFDanBiMm9XTkFVV0hNd3NUdUxvVFZVTTFsT1ZveXBNelI4THBNR3NyOG5MVnBDOUFuc2NkYzFHNHhWOGR1U3c1SGdYREFfNUpkSWl3djN4Z3VSU243RWJaWVc3bXpJYkdIa3BJNlBQaXZ1M09TNw?oc=5",
+     "source": "뉴시스",
+     "published": 1796827728000
+    },
+    {
+     "title": "EU, 中 의존도 50% 넘으면 불공정 무역 조사없이 관세 부과",
+     "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1kRk5ONzd3Rl9mbmZsLVV0bVF1c0pWQ1B6eW1XWEtTQm5tWHNMUndiV09WVE1jckxHVTVtalNBa3ZnU1NjSEV6R1JVc29xTlJiM0E?oc=5",
+     "source": "매일경제",
+     "published": 1796793033000
+    },
+    {
+     "title": "EU, 對中 무역방어 강화…中전문가 \"관세 전면전 가능성 작아\"",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFA1dEdPVURCbGhpdmlvdU5HMEpsZDBRWmNwSks4NGJlMjNueHNyemt6YllwLUhSbXRiTmFWLW1wQU5pdWdPNFQ5aG42aDU1amxoR3dJcWhacEJ1bUHSAWBBVV95cUxPVUw0ZFhwc0FiNUVtSU0xVmpWQ0pYSWxIVXJVcXR3aF9OaG53d0sySDlEeHQ4ZEhIc3U0X29RNUtqOTZXTjlYVzg2b0JISjVEMGNzaE1TYkpvdHh3MFBhMHE?oc=5",
+     "source": "연합뉴스",
+     "published": 1796868863000
+    },
+    {
+     "title": "왕이, 프랑스 외무 회담…\"中·유럽 무역갈등 대화로 해결\"",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE52bGNGZEdoZkhaN0xGZ1dhQlByb0d5Z2VIRF8zTzNvTGgxTVUtVlNaOEFlV1RrTHdxdlBVaGhOZU5STnZLUGQ2YVpoVjI2Z2h0NmljWVBnRWY4Zzlmd3JrbdIBeEFVX3lxTFBjSmJVZ1pDMGNZS25lOEozNWsyY0g5OHJ2R2pUWkkybTJCV2wxYXhOZFpXZF9sRVRYSUt3cm1XZ1B4NE1IRzRIbnQzRTl3cjUwSzlrU3FYb1p4ZUt6bm9EQk9HbUNybjdoNGtGNjdjSDNiMm9JVk5vSQ?oc=5",
+     "source": "뉴시스",
+     "published": 1796973252000
+    }
+   ],
+   "added_on": "2026-12-12"
+  },
+  {
+   "id": "ukraine_peace_talks",
+   "title": "우크라이나 협상과 러시아 공습",
+   "what": "미국과 우크라이나, 러시아가 마이애미와 모스크바에서 협상했다. 러시아는 협상 중에도 발전소를 공격했다.",
+   "sides": [
+    {
+     "who": "우크라이나·미국",
+     "says": "평화 협상으로 전쟁을 끝내야 한다."
+    },
+    {
+     "who": "러시아",
+     "says": "발전소를 때려 협상 주도권을 잡으려 한다."
+    }
+   ],
+   "why": "에너지 시설 파괴로 주민 고통이 길어지고 있다.",
+   "next": "추가 평화 협상과 전력망 복구 상황을 봐야 한다.",
+   "heat": 3,
+   "fact_ids": [
+    "G16",
+    "F26"
+   ]
+  },
+  {
+   "id": "china_economic_policy_shift",
+   "title": "중국 내년 경제정책 내수·고용 강조",
+   "what": "중국 지도부가 경제정책 회의를 열고 내년 경제의 무게추를 수출에서 내수와 고용으로 옮긴다는 보도가 나왔다. 경제 불균형을 바로잡으려는 움직임으로 전해졌다.",
+   "sides": [
+    {
+     "who": "중국 지도부",
+     "says": "내년 경제정책에서 내수 확대와 고용 안정에 힘을 싣겠다고 밝혔다."
+    },
+    {
+     "who": "언론 분석",
+     "says": "수출 중심 성장의 한계 속에서 내수 부양과 기술 자립 사이의 선택이 과제라고 전했다."
+    }
+   ],
+   "why": "중국 경제의 방향 전환은 한국 수출과 세계 경제에 큰 영향을 준다.",
+   "next": "중국이 내년에 내놓을 구체적인 내수 부양책이 주목을 받는다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "中, 수출보다 내수·고용 '무게추'…경제 불균형 바로잡는다",
+     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9qN0wyNUhRV0MwdThjYWpSYkhCbnRRenFLTnhQdGdDQUdYNjJZQWdVZTU3MVFlLUZ3d3dYMmY2NTZ1MVhrSTZsNUE0WjM3ZmVYaTZpRXIzOXBVQQ?oc=5",
+     "source": "한국경제",
+     "published": 1796978143000
+    },
+    {
+     "title": "中지도부, 경제정책 회의 개최…내년 내수·고용에 방점",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9HTXdiZmdtcnBoNlhMQVVhNmJRTWpCMzBiTlZ6cFcyTTJXMFhiSExOTXVuLWgyT3I2N3ktY21iUkpCWTFtLXluWW9iRWJrY0hDRmxTajJwSlBGUXdNT3RrNdIBeEFVX3lxTE9NTUdjWkhKQW1mVndUVEhqekpZcUVuSGQ4MUU2dVk2QlRqeFc2ekpzbTdiU0RTdERFZFlPWUVuMGJZWG9JMjFnWXJwWWRhTmxrZV9IT3QtTWZ0NTFUSVRLSTRyVUo3QnlKalA1S1JySXlSd3F0cGI4MQ?oc=5",
+     "source": "뉴시스",
+     "published": 1796967515000
+    },
+    {
+     "title": "내년 경제정책 짜는 중국… 내수 부양보다 기술 자립 힘 싣나",
+     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPOXlYcEJPamRRemdJandEMU5UZGcydXVTaW95MkRjTXdwX0V6dEVXUU5qeG56UGVGYm84aDZPd3QwU3JoM01hTFlkZXVJVmdEQlAwU1E1ODRkRDFtaDRxTVJTQXRpUzhid3pDdnRfQzE3UUxzdkdXRjVXSW53UDFLcGRQMVA5SWxxLU43N2w4RGpETUJWeTRaZHRmYmI1UdIBsgFBVV95cUxNWDRlNk9xSWdlaXV2QnlvUHRZNEpJNTBlR2hfR1lSbVhxREI4amVtSEJuRnpJSnB0ekRhVGItZVRWTkJMS3o2TFppUHBrVElIQVVxa1hYRWp0MmktTW81SmdWUlVVRWZwSkRRcWhSbEdaamZ1WEkwWlJwTUZ5S1dRVE5iazVTeG9QRXFwclFPNzljdFgtTzQzRzdXU0xuZVZkRXpNMEIzM21UUXg0d1NZZjB3?oc=5",
+     "source": "조선비즈",
+     "published": 1796628060000
+    }
+   ],
+   "added_on": "2026-12-12"
+  },
+  {
+   "id": "china_us_trade_truce_extension",
+   "title": "중국의 미중 무역전쟁 휴전 추가 연장 합의 발표",
+   "what": "중국이 미국과의 무역전쟁 휴전을 추가로 연장하기로 합의했다는 보도가 나왔다.",
+   "sides": [
+    {
+     "who": "중국",
+     "says": "무역 휴전을 연장해 양국 기업에 양호한 환경을 제공하겠다."
+    }
+   ],
+   "why": "미중 양국의 무역 갈등을 줄이고 시장 불안을 완화하려는 취지다.",
+   "next": "양국의 무역 협상이 실제로 성과를 낼지 논의가 이어질 예정이다.",
+   "heat": 2,
+   "sources": [
+    {
+     "title": "中, 미·중 '무역전쟁 휴전' 추가 연장 합의",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNV1E2VWVXN2UxSHVhcFdLVnVjY1J6X1Z6NXhOMG9pdHUxaHN0LTZhdDdoaDJYQng3UGp0SlZOSHdpM0lHWWFuOVpnUENjRGtlcGpveXUycDg1Nk9SMVVMUW1DRnpFSnpTblo4ZmpaLTJwTGFPR29rZkJZcjBVaW9aLQ?oc=5",
+     "source": "이데일리",
+     "published": 1797502207000
+    },
+    {
+     "title": "中 \"미중 무역휴전 연장할 것…양국 기업에 양호한 환경 제공\"",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBtUkFQMlFaX0NRZDNrcWxBQUkxakFYZTNPcVo5Qlp5c1hEMEtsMXFnMll5a1dCSnVpQXZxMDl2N3RSR21FMFQ5M2FoS18xV3BDenlvODJObkxPRE3SAWBBVV95cUxQaENlOG81VEZfSkoyM1p3QUJORFhpVmVkaHFPcUhhaHdGaC11OFBRRk9BVENNUWhLOU1kbWNwOTU0c215M0o4SDJHY09RZzR1cmkyLWh5UXlfbG81MjY4SDA?oc=5",
+     "source": "연합뉴스",
+     "published": 1797493555000
+    }
+   ],
+   "added_on": "2026-12-18"
+  },
+  {
+   "id": "eu_india_fta_signing",
+   "title": "EU·인도 자유무역협정 서명",
+   "what": "유럽연합과 인도가 자유무역협정에 서명했다는 보도가 나왔다. 두 지역이 묶이면서 전 세계 국내총생산의 25%를 차지하고 20억 명 시장을 여는 경제권이 탄생한다고 전해졌다.",
+   "sides": [
+    {
+     "who": "보도",
+     "says": "유럽연합과 인도가 20억 명 시장을 묶는 협정에 서명해 전 세계 국내총생산의 25% 규모 경제권이 열린다고 전했다."
+    }
+   ],
+   "why": "전 세계 국내총생산의 25%를 차지하고 20억 명을 묶는 대형 무역 협정이 성사됐다는 보도가 나왔다.",
+   "next": "이 협정은 내년 중반쯤 실제로 발효될 전망이라는 보도가 나왔다.",
+   "heat": 2,
+   "sources": [
+    {
+     "title": "EU·인도 FTA 서명… 전 세계 GDP 25% 경제권 탄생",
+     "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5USU9UeC04aXpKQnoyN0ZHX0tmQnpVcWRlc2FQQ3J4d1pWS2FsYk1NVXlPaDVQNkdFcFd4aGRlX2xCZUJRX2tSU2hNN1FMQkRLeC0zNE9qaXA?oc=5",
+     "source": "세계일보",
+     "published": 1797503673000
+    },
+    {
+     "title": "EU·인도, 20억명 시장 묶는 FTA 서명…내년 중반 발효 전망",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPMjE2TW0wOGtodEZ6dUF4VS1MQlQteFdxand4V2E3WmprNVBzSXRVYXpJYWNlc3phZmpPN2c5WEQ4bFFscTdxRjVtdHhrT1lkQjBMcTJ4Y0JwUHdHS1hCTWV5VnhOMlFsTi1GcWtvMktGamJ6VHphM3ZXMUYtV3M3TA?oc=5",
+     "source": "이데일리",
+     "published": 1797468466000
+    }
+   ],
+   "added_on": "2026-12-24"
+  },
+  {
+   "id": "xi_trump_north_korea_talks",
+   "title": "시진핑의 트럼프 대상 북미대화 주선 언급",
+   "what": "시진핑이 G20에서 트럼프에게 북미대화를 주선할 용의가 있다고 말했다는 보도가 나왔다. 北은 의지가 별로 없다는 발언도 전해졌다.",
+   "sides": [
+    {
+     "who": "시진핑",
+     "says": "트럼프에게 북미대화를 주선할 용의가 있다."
+    },
+    {
+     "who": "北",
+     "says": "북미대화 의지가 별로 없다고 알려졌다."
+    }
+   ],
+   "why": "G20 대화에서 북미대화 가능성을 꺼낸 것으로 풀이된다.",
+   "next": "트럼프와 北이 실제로 호응할지 지켜봐야 한다.",
+   "heat": 3,
+   "sources": [
+    {
+     "title": "\"시진핑, G20서 트럼프에 '북미대화 주선 용의…北은 의지 별로 없어'\"",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5pVDFpZHBoUjdGN1Q1anRJVDhLNnZ6eDNqcUNfX21VSV9JSUlGQWRRaU1mUm5UeHlaRkRmTDU5ZkV3eDRIaWlRYXFFX1JmYXRId1g2aVRBYjZpRTlVUGw5UNIBeEFVX3lxTE5RX2lwNUNUUWRqWnpKSkRuTGRFWTIxeXpKUU4xUDBhQWMyY2ROU2pvTEFKOU84Q25iY185d3d2aDVWWnVkdEJwcmcxVUx1ZnJBRElsZDJ6anZNRERtQ2dTbmlRdVJnNFllcEl1NHFWTnJBZjhNWXF2Vw?oc=5",
+     "source": "뉴시스",
+     "published": 1797929617000
+    }
+   ],
+   "added_on": "2026-12-23"
+  }
+ ],
+ "changes": [],
+ "history": [
+  {
+   "date": "2026-12-14",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "2027년 예산안 및 세법 개정",
+     "added": "한국 주식시장에 대한 이 대통령 발언"
+    },
+    {
+     "side": "international",
+     "removed": "미중 반도체 규제와 대화 타진",
+     "added": "트럼프와 이스라엘 새 총리 회동 추진"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "앤디 김 의원의 미국 무역 정책 비판",
+     "added": "내년 경제정책과 양극화 해소"
+    },
+    {
+     "side": "domestic",
+     "removed": "65세 정년 연장 법안 논쟁",
+     "added": "이 대통령·시진핑 회동과 정상외교"
+    },
+    {
+     "side": "domestic",
+     "removed": "사이버 안보 입법 20년째 표류",
+     "added": "윤석열 여론조사 상고심과 김건희 무죄 확정"
+    },
+    {
+     "side": "international",
+     "removed": "일본은행 기준금리 1.5% 인상 방침",
+     "added": "G20 미·중 관세와 보호무역 신경전"
+    },
+    {
+     "side": "international",
+     "removed": "북중 정상회담과 동북아 정세",
+     "added": "미국의 멕시코 무역법 301조 압박"
+    },
+    {
+     "side": "international",
+     "removed": "호르무즈 해협 봉쇄와 중동전",
+     "added": "미국 금리 인상과 고금리 장기화 우려"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "한준호 행안부 장관 후보 자격 논란",
+     "added": "한준호 임명 강행 파장"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "연말 국회 파행과 민생법안 표류",
+     "added": "트럼프 경제 책사의 한국 반도체 흑자 발언"
+    },
+    {
+     "side": "international",
+     "removed": "트럼프·시진핑 통화와 미중 무역 휴전 연장",
+     "added": "중국의 미중 무역전쟁 휴전 추가 연장 합의 발표"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "한국 주식시장에 대한 이 대통령 발언",
+     "added": "한국은행 지방 이전 공방과 경고"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "changes": []
+  },
+  {
+   "date": "2026-12-21",
+   "changes": []
+  },
+  {
+   "date": "2026-12-22",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "강금실 국정원장 후보 청문회 공방",
+     "added": "한미 마러라고 정상회담과 방위비 압박"
+    },
+    {
+     "side": "international",
+     "removed": "트럼프와 이스라엘 새 총리 회동 추진",
+     "added": "EU·인도 자유무역협정 서명"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "윤석열 여론조사 상고심과 김건희 무죄 확정",
+     "added": "트럼프 수입 무연탄 관세 발표"
+    },
+    {
+     "side": "international",
+     "removed": "EU·인도 자유무역협정 서명",
+     "added": "시진핑의 트럼프 대상 북미대화 주선 언급"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "이 대통령·시진핑 회동과 정상외교",
+     "added": "기촉법 국회 통과와 필리버스터 대치"
+    },
+    {
+     "side": "domestic",
+     "removed": "한준호 임명 강행 파장",
+     "added": "이 대통령 지지율 20%대 최저 하락"
+    },
+    {
+     "side": "international",
+     "removed": "미국 금리 인상과 고금리 장기화 우려",
+     "added": "EU·인도 자유무역협정 서명"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "트럼프 경제 책사의 한국 반도체 흑자 발언",
+     "added": "윤석열 명태균 여론조사 무상수수 무죄 확정"
+    },
+    {
+     "side": "international",
+     "removed": "G20 미·중 관세와 보호무역 신경전",
+     "added": "미중 관세 휴전 속 반도체 희토류 기술전쟁 확전"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "changes": []
+  },
+  {
+   "date": "2026-12-27",
+   "changes": [
+    {
+     "side": "domestic",
+     "removed": "트럼프 수입 무연탄 관세 발표",
+     "added": "미국의 한국 헌법 문제 삼기와 주권 침해 논란"
+    },
+    {
+     "side": "international",
+     "removed": "러시아·우크라이나 연말연시 휴전 합의",
+     "added": "이란 외무장관의 미국 휴전 협상 난항 발언"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "changes": []
+  }
+ ]
+}

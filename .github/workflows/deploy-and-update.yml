@@ -42,6 +42,28 @@ jobs:
       - name: 학습 데이터 JSON 분할 빌드
         run: npm run build:study
 
+      - name: 정치 브리핑 기록 복원
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/data/politics.json
+            public/data/assembly.json
+          key: politics-v1-${{ github.run_id }}
+          restore-keys: politics-v1-
+
+      - name: 정치 뉴스 · 국회 의안 · 여론조사 · 선거 일정
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          python -m pip install "lxml>=5.3,<7"
+          python scripts/pipeline/politics.py
+
+      - name: 국회 의원 명부 갱신
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 21 * * 1-5'
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node scripts/pipeline/assembly.mjs
+
       - name: 시황·뉴스·트렌드 수집 (스케줄/수동 실행 시)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true

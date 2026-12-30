@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import type { BriefingBundle, NormalizedQuote, RelatedCardLink, SubjectId } from '../types/app';
 import { subjectNames } from './CategoryTabs';
 import { formatKst, formatSignedPct } from '../lib/dataLoader';
 import { IndustryView, ScienceView, AINews } from './Trends';
 import { Sparkline } from './Sparkline';
+
+const Politics = lazy(()=>import('../politics/Politics'));
 
 export type BriefingSubTab = 'overview' | 'market' | 'business' | 'policy' | 'ai' | 'science';
 
@@ -89,7 +91,6 @@ export function BriefingView({
 }: BriefingViewProps) {
   const [expandedTopic, setExpandedTopic] = useState<string | null>(null);
   const [marketGroup, setMarketGroup] = useState<string>('all');
-  const [issueScope, setIssueScope] = useState<'domestic' | 'global'>('domestic');
 
   const coreQuotes = useMemo(() => {
     if (!bundle) return [];
@@ -109,6 +110,10 @@ export function BriefingView({
     if (marketGroup === 'all') return bundle.market.quotes;
     return bundle.market.quotes.filter((q) => q.group === marketGroup);
   }, [bundle, marketGroup]);
+
+  if (subTab === 'policy') return <Suspense fallback={<p role="status">정세보고를 불러오고 있어요.</p>}>
+    <Politics issues={bundle?.issues}/>
+  </Suspense>;
 
   if (loading) {
     return (
@@ -136,12 +141,10 @@ export function BriefingView({
     );
   }
 
-  const { today, desk, issues, fearGreed, aiTrends } = bundle;
+  const { today, desk, fearGreed, aiTrends } = bundle;
 
 
   const lead = bundle.market.quotes.find(q => q.symbol === today.instrumentId);
-  const international = issues?.international ?? issues?.global;
-  const visibleIssues = issueScope === 'domestic' ? issues?.domestic : international;
   const categories = aiTrends?.fields?.map(field => ({
     id:field.id, name:field.name, note:field.basis, unit:field.unit,
     models:(field.rows ?? []).map(row => ({
@@ -225,35 +228,6 @@ export function BriefingView({
 
   if (subTab === 'business') return <IndustryView/>;
   if (subTab === 'science') return <ScienceView/>;
-
-  if (subTab === 'policy') {
-    return (
-      <div className="page-stack panel-enter">
-        <section className="surface-card">
-          <div className="block-heading"><h1>정치·사회</h1><span>{issues?.reviewed_at}</span></div>
-          <div className="course-filters" role="group" aria-label="쟁점 범위">
-            <button aria-pressed={issueScope==='domestic'} onClick={() => setIssueScope('domestic')}>국내 {issues?.domestic?.length ?? '—'}</button>
-            <button aria-pressed={issueScope==='global'} onClick={() => setIssueScope('global')}>국제 {international?.length ?? '—'}</button>
-          </div>
-        </section>
-        <section className="surface-card fold-list" key={issueScope}>
-          {!visibleIssues?.length && <p>{visibleIssues ? '등록된 쟁점이 없어요.' : '쟁점 자료를 확인할 수 없어요.'}</p>}
-          {visibleIssues?.map(item => (
-            <details key={item.id} className="fold">
-              <summary><span>{item.title}</span><ChevronDown size={18}/></summary>
-              <div className="detail-copy">
-                <p>{item.what}</p>
-                {item.sides?.map((side, i) => <p key={i}><strong>{side.who}</strong> {side.says}</p>)}
-                {item.why && <p><strong>영향</strong> {item.why}</p>}
-                {item.next && <p><strong>전망</strong> {item.next}</p>}
-                {item.heat != null && <small>주목도 {item.heat} / 4</small>}
-              </div>
-            </details>
-          ))}
-        </section>
-      </div>
-    );
-  }
 
   if (subTab === 'ai') {
     return (

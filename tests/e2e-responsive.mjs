@@ -182,8 +182,13 @@ async function main() {
           assert.equal((await dates()).length,10);
         }
         if (rt.id === 'policy') {
-          await page.getByRole('button', { name: /^국제/ }).click();
-          assert.ok(await page.locator('.fold-list .fold').count() > 0);
+          await page.locator('.po-feature').waitFor();
+          await page.locator('.po-nav').getByRole('link',{name:'국제정치'}).click();
+          await page.getByRole('heading',{name:'세계 정치 이슈 TOP 5'}).waitFor();
+          assert.equal(await page.locator('.po-news.ranked li').count(),5);
+          await page.getByRole('link',{name:'지난 쟁점 기록'}).click();
+          await page.locator('.po-reading details').first().waitFor();
+          assert.ok(await page.locator('.po-reading details').count() > 0);
         }
         if (rt.id === 'ai') assert.ok(await page.locator('.fold-list .fold').count() > 0);
         if (metrics.iframeCount !== 0) {

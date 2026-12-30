@@ -62,6 +62,8 @@ async function main() {
 
         const metrics = await page.evaluate(() => ({
           canvas: getComputedStyle(document.documentElement).backgroundColor,
+          header: getComputedStyle(document.querySelector('.masthead')).backgroundColor,
+          themeColor: document.querySelector('meta[name="theme-color"]').content,
           theme: getComputedStyle(document.documentElement).colorScheme,
           tabs: document.querySelectorAll('[role=tab]').length,
           current: document.querySelectorAll('[role=tab][aria-selected=true]').length,
@@ -73,7 +75,10 @@ async function main() {
         page.off('request', reqListener);
 
         assert.equal(metrics.theme, isBriefing ? 'dark' : 'light');
-        assert.equal(metrics.canvas, isBriefing ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
+        const canvas = isBriefing ? 'rgb(0, 0, 0)' : isCareer ? 'rgb(255, 255, 255)' : 'rgb(250, 246, 234)';
+        assert.equal(metrics.canvas, canvas);
+        assert.equal(metrics.header, canvas);
+        assert.equal(metrics.themeColor, canvas);
         assert.equal(metrics.tabs, isBriefing || isCareer ? 6 : 12);
         assert.deepEqual(await page.locator('.mode-picker button').allTextContents(), ['브리핑','스터디','진로']);
         assert.equal(await page.locator('.mode-picker [aria-current]').innerText(),isCareer ? '진로' : isBriefing ? '브리핑' : '스터디');

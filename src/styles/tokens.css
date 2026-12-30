@@ -18,6 +18,17 @@
   --border-strong:#d6d6d6;
   --accent-hover:#333;
 }
+:root[data-mode="study"] {
+  --bg-canvas:#faf6ea;
+  --bg-surface:#fffcf3;
+  --bg-sunk:#f0ebdc;
+  --bg-elevated:#fffcf3;
+  --bg-hover:#e9e3d3;
+  --ink-secondary:#47443d;
+  --ink-muted:#625f55;
+  --border-hairline:#e7e1d2;
+  --border-strong:#d6cfbd;
+}
 :root[data-mode="briefing"] {
   color-scheme:dark;
   --bg-canvas:#000;

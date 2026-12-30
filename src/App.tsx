@@ -89,8 +89,9 @@ function AppShell() {
   const careerTab = route.careerTab ?? 'explore';
   useLayoutEffect(() => {
     document.documentElement.dataset.mode = route.tab;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isBriefing ? '#000000' : '#ffffff');
-  }, [route.tab, isBriefing]);
+    const canvas = getComputedStyle(document.documentElement).backgroundColor;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
+  }, [route.tab]);
   const tabs = isBriefing ? briefingTabs : isCareer ? careerTabs : studyTabs;
   const active = isBriefing ? route.briefingSub : isCareer ? careerTab : route.subject ?? (route.studyMode === 'mine' ? 'mine' : 'hub');
   const inReview = route.studyMode === 'review';

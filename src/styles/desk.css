@@ -93,7 +93,7 @@
   .desk-sidebar>.eyebrow,.desk-progress,.desk-sections svg { display:none; }
   .desk-sections { display:flex; overflow:auto; margin:0 0 22px; }
   .desk-sections button { flex:none; padding:0 12px; min-height:42px; }
-  .desk-sections button[aria-pressed=true] { color:white; background:#111; }
+  .desk-sections button[aria-pressed=true] { color:var(--on-accent); background:var(--accent); }
   .desk-hero { padding:12px 0 26px; }
 }
 @media(max-width:660px) {

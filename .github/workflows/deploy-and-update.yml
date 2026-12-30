@@ -48,8 +48,8 @@ jobs:
           path: |
             public/data/politics.json
             public/data/assembly.json
-          key: politics-v1-${{ github.run_id }}
-          restore-keys: politics-v1-
+          key: politics-v2-${{ github.run_id }}
+          restore-keys: politics-v2-
 
       - name: 정치 뉴스 · 국회 의안 · 여론조사 · 선거 일정
         continue-on-error: true

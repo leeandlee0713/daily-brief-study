@@ -5,6 +5,7 @@ export type Member = { name: string; party: string; district: string; committee:
 export type Roll = { date: string; url: string; members: Member[] };
 export type Feed = {
   updated: string;
+  checked?: Partial<Record<'polls' | 'bills' | 'elections', string>>;
   items: Story[];
   history: Record<string, Story[]>;
   polls: {

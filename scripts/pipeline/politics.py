@@ -36,7 +36,9 @@ queries = {
 }
 world = {'world','asia','risk','defense','trade','north','diplomacy','abroad','rivalry','sanctions'}
 def fetch(url, enc='utf8'):
-    raw = subprocess.check_output(['curl','-fsSL','-A','Mozilla/5.0','-b','','--max-redirs','4','--max-time','12','--max-filesize','5000000',url],stderr=subprocess.PIPE)
+    retry = url.startswith(('https://likms.assembly.go.kr/', 'https://www.gallup.co.kr/'))
+    options = ['--connect-timeout','10','--max-time','25','--retry','1','--retry-delay','2'] if retry else ['--max-time','12']
+    raw = subprocess.check_output(['curl','-fsSL','-A','Mozilla/5.0','-b','','--max-redirs','4',*options,'--max-filesize','5000000',url],stderr=subprocess.PIPE)
     return raw.decode(enc,errors='replace')
 def text(node):
     return ' '.join(node.text_content().split())
@@ -45,6 +47,9 @@ def run(jobs, worker, size=4):
         try:
             time.sleep(.32)
             return worker(key)
+        except subprocess.CalledProcessError as e:
+            print('Source unavailable',key,'curl',e.returncode,e.stderr.decode(errors='replace').strip()[:180])
+            return []
         except Exception as e:
             print('Source unavailable',key,str(e)[:98])
             return []
@@ -97,7 +102,7 @@ def papers(p):
     return out[:4]
 def bills(_):
     base='https://likms.assembly.go.kr'
-    root=dom.fromstring(fetch(base+'/bill/main.do'))
+    root=dom.fromstring(fetch(base+'/bill/bi/main/mainPage.do'))
     out=[]
     for section,stage in [('mooringBill','접수'),('beforePropose','본회의 부의'),('finishBill','본회의 처리')]:
         for a in root.xpath('//*[@id="first__tab_state__'+section+'"]//li/a[starts-with(@href,"/bill/bi/billDetailPage.do")]'):
@@ -147,14 +152,22 @@ def gallup(_):
     ids=[re.search(r'\d+',a.get('onclick'))[0] for a in r.xpath('//a[contains(@onclick,"fn_viewContents")]') if '데일리 오피니언 제' in text(a)]
     return run(ids,poll,2)
 
+def current_items(rows, previous):
+    # A partial RSS response should not erase an entire subject until the next job.
+    window=str(today-dt.timedelta(days=6))
+    fresh=[r for r in rows if r['at'][:10]>=window]
+    if len(fresh)<20:return previous
+    sparse={tag for tag in queries if sum(tag in r['tags'] for r in fresh)<5}
+    fallback=[r for r in previous if r['at'][:10]>=window and sparse.intersection(r['tags'])]
+    return combine(fresh+fallback)
+
 def collect():
     past=str(today-dt.timedelta(days=30))
     jobs=[(tag,0) for tag in queries]
     history=old.get('history',{})
     if not history.get(past): jobs.extend([('dom',30),('world',30)])
     rows=run(jobs,news,3)
-    fresh=combine([r for r in rows if r['at'][:10]>past])
-    if len(fresh)<20: fresh=old.get('items',[])
+    fresh=current_items(rows,old.get('items',[]))
     for date in {past,day,*[r['at'][:10] for r in fresh]}:
         data=combine([r for r in rows if r['at'][:10]==date]+history.get(date,[]))
         if data:history[date]=[r for side in ['dom','world'] for r in [x for x in data if x['scope']==side][:10]]
@@ -164,11 +177,16 @@ def collect():
     data['schedule']=[]
     for source,func in [('청와대',schedules),('연합뉴스',parliament)]:
         data['schedule'].extend(run([source],func) or [e for e in old.get('schedule',[]) if e['source']==source and e['date']>=day])
-    for key,func in [('bills',bills),('elections',elections)]:
-        data[key]=run([key],func) or old.get(key,[])
-    polls=old.get('polls',[])+run(['poll'],gallup)
+    data['checked']=dict(old.get('checked',{}))
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        jobs={key:pool.submit(run,[key],func) for key,func in [('bills',bills),('elections',elections),('polls',gallup)]}
+        for key,job in jobs.items():
+            rows=job.result()
+            if rows:data['checked'][key]=now.isoformat(timespec='minutes')
+            data[key]=rows or old.get(key,[])
+    polls=old.get('polls',[])+data['polls']
     data['polls']=sorted({p['date']:p for p in polls}.values(),key=lambda p:p['date'])[-12:]
-    print('Politics feed', {k:len(v) for k,v in data.items() if isinstance(v,(dict,list))})
+    print('Politics feed', {k:len(v) for k,v in data.items() if isinstance(v,(dict,list))}, data['checked'])
     if not data['items']:raise RuntimeError('No recent news')
     file.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8')
 if __name__=='__main__': collect()

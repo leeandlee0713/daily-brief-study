@@ -386,6 +386,9 @@ export function Polls() {
             한국갤럽 자체 조사 · {p.sample} · 전화조사원 인터뷰 · 응답률 {p.response} · {p.margin}
           </p>
           <Source url={p.url}>한국갤럽 조사 결과와 질문지</Source>
+          {feed.checked?.polls && (
+            <p className="po-caption">한국갤럽 자료 확인 · {feed.checked.polls.slice(0, 16).replace('T', ' ')} KST</p>
+          )}
         </>
       ) : (
         <>
@@ -552,6 +555,9 @@ function Legislation() {
       <p className="po-caption">
         국회가 공개한 단계별 최근 의안입니다. 처리 결과와 공포·시행 여부는 각 상세 원문에서 구분해 확인하세요.
       </p>
+      {feed.checked?.bills && (
+        <p className="po-caption">국회 의안 자료 확인 · {feed.checked.bills.slice(0, 16).replace('T', ' ')} KST</p>
+      )}
       <Toggle items={['전체', '접수', '본회의 부의', '본회의 처리']} active={stage} pick={set} />
       <input
         type="search"

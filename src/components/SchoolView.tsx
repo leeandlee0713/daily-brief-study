@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight,
 import { academicDates, blank, campus, dateKey, schedule, schoolSources, schoolStore, todayKey, type DayEvent, type Entry, type Kind } from '../lib/school';
 import { useAppStore } from '../lib/storeContext';
 import { schoolTabs, type SchoolTab } from './CategoryTabs';
+import Scholarships from './Scholarships';
 import '../styles/school.css';
 
 const labels = { calendar:'일정', assignments:'과제', lectures:'강의공지', files:'파일' };
@@ -78,19 +79,19 @@ function Calendar({entries,edit}:Props) {
   </div>;
 }
 
-function Notices({scholarships}:{scholarships:boolean}) {
+function Notices() {
   const [filter,setFilter] = useState('전체');
   const [search,setSearch] = useState('');
-  const {news,academic,scholarships:grants}=schoolSources;
-  const categories = scholarships ? [['장학',grants] as const] : [['새소식',news] as const,['학사정보',academic] as const];
+  const {news,academic}=schoolSources;
+  const categories = [['새소식',news],['학사정보',academic]] as const;
   const items = categories.flatMap(([name,source])=>source.items.map(item=>({...item,name})))
     .filter(item=>(filter==='전체'||item.name===filter) && item.title.toLowerCase().includes(search.trim().toLowerCase()))
     .sort((a,b)=>b.date.localeCompare(a.date));
   return <section className="sc-paper">
-    <div className="sc-line"><h1>{scholarships?'장학금':'학교전체공지'}</h1>
+    <div className="sc-line"><h1>학교전체공지</h1>
       <input type="search" aria-label="공지 검색" placeholder="공지 검색" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-    {!scholarships && <div className="sc-chips">{['전체','새소식','학사정보'].map(t=>
-      <button key={t} aria-pressed={filter===t} onClick={()=>setFilter(t)}>{t}</button>)}</div>}
+    <div className="sc-chips">{['전체','새소식','학사정보'].map(t=>
+      <button key={t} aria-pressed={filter===t} onClick={()=>setFilter(t)}>{t}</button>)}</div>
     <ul className="sc-notices">{items.map(item=><li key={item.url}>
       <a target="_blank" rel="noreferrer" href={item.url}><span>{item.name}</span><strong>{item.title}</strong>
         <time dateTime={item.date}>{item.date.replaceAll('-','.')}</time><ArrowUpRight size={17}/></a>
@@ -176,7 +177,7 @@ export default function SchoolView({tab}:{tab:SchoolTab}) {
     <div className="sc-line sc-banner"><span><GraduationCap size={22}/>충남대학교</span>
       {tab==='calendar'?sourceLink(schedule,'학사일정'):tab==='lectures'||tab==='assignments'?sourceLink(campus,'사이버캠퍼스'):
         tab==='files'? <small>브라우저 저장소</small> : <small>백마광장</small>}</div>
-    {tab==='calendar'?<Calendar {...props}/>:tab==='notices'||tab==='scholarships'?<Notices key={tab} scholarships={tab==='scholarships'}/>:
+    {tab==='calendar'?<Calendar {...props}/>:tab==='notices'?<Notices/>:tab==='scholarships'?<Scholarships/>:
       <Records key={tab} {...props} kind={tab}/>}
     {draft && <Editor initial={draft} exists={entries.some(e=>e.id===draft.id)} close={()=>edit(null)} save={save}/>}
   </section>;

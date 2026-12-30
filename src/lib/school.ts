@@ -1,4 +1,5 @@
 import feed from '../data/cnu.json';
+import { reviewedGrant, type GrantDetails } from './scholarships.js';
 
 export type Kind = 'calendar' | 'assignments' | 'lectures' | 'files';
 export type Entry = {
@@ -7,6 +8,10 @@ export type Entry = {
 };
 export type DayEvent = { title: string; date: string; end: string; entry?: Entry };
 export const schoolSources = feed;
+export type Scholarship = GrantDetails & { title:string; date:string; url:string };
+export const scholarships: Scholarship[] = feed.scholarships.items.map((item: Scholarship) => ({
+  ...item, ...reviewedGrant(item.url),
+}));
 export const campus = 'https://e-learn.cnu.ac.kr/';
 export const schedule = 'https://plus.cnu.ac.kr/_prog/academic_calendar/?site_dvs_cd=kr&menu_dvs_cd=05020101';
 

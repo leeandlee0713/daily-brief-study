@@ -28,15 +28,40 @@ try {
     console.log(width,dims);
     assert.ok(dims[0]<=width && dims[1][1]<=dims[2][0] && dims[2][1]<=dims[3][0] && dims[3][1]<=width+1);
   }
-  for(const name of ['학교전체공지','장학금']) {
-    await tab(name);
-    const notices=page.locator('.sc-notices a');
-    await notices.first().waitFor();
-    assert.ok((await notices.count())>=1);
-    assert.match(await notices.first().getAttribute('href'),/^https:\/\/plus\.cnu\.ac\.kr\//);
-    await page.getByRole('searchbox').fill('zz99zzz');
-    assert.equal(await notices.count(),0);
+  await tab('학교전체공지');
+  const notices=page.locator('.sc-notices a');
+  await notices.first().waitFor();
+  assert.match(await notices.first().getAttribute('href'),/^https:\/\/plus\.cnu\.ac\.kr\//);
+  await page.getByRole('searchbox').fill('zz99zzz');
+  assert.equal(await notices.count(),0);
+  await tab('장학금');
+  const grants=page.locator('.sc-grants button');
+  await page.locator('.sc-grants').waitFor();
+  assert.equal(await page.locator('.sc-grants a').count(),0);
+  const dialog=page.getByRole('dialog');
+  if (!await grants.count()) await page.getByText('현재 표시할 장학금이 없어요.').waitFor();
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:720});
+    for (const button of await grants.all()) {
+      const title=await button.locator('strong').textContent();
+      await button.click();
+      await dialog.getByRole('heading',{name:title}).waitFor();
+      assert.equal(page.context().pages().length,1);
+      await dialog.getByText('신청 기한',{exact:true}).waitFor();
+      await dialog.getByText('지원 자격',{exact:true}).waitFor();
+      const link=dialog.getByRole('link');
+      assert.match(await link.getAttribute('href'),/^https:\/\/plus\.cnu\.ac\.kr\/.*code=sub07_0713.*&mode=V&no=\d+$/);
+      assert.equal(await link.getAttribute('target'),'_blank');
+      assert.ok(await dialog.evaluate(el=>[document.documentElement,el,el.querySelector('.sc-grant-content')]
+        .every(node=>node.scrollWidth<=node.clientWidth)));
+      if (width===1280) await page.keyboard.press('Escape');
+      else await click('닫기');
+      await dialog.waitFor({state:'hidden'});
+      assert.ok(await button.evaluate(el=>el===document.activeElement));
+    }
   }
+  await page.getByRole('searchbox').fill('zz99zzz');
+  assert.equal(await grants.count(),0);
   await tab('강의공지');
   assert.equal(await page.locator('.sc-banner a').getAttribute('href'),'https://e-learn.cnu.ac.kr/');
   await tab('일정&캘린더');

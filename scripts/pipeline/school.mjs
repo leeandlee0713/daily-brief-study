@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { collectGrants } from './scholarships.mjs';
 
 const base = 'https://plus.cnu.ac.kr/_prog/';
 const calendar = base + 'academic_calendar/?site_dvs_cd=kr&menu_dvs_cd=05020101';
@@ -48,11 +49,17 @@ async function collect() {
   const file = new URL('../../src/data/cnu.json', import.meta.url);
   const data = JSON.parse(await readFile(file,'utf8').catch(()=> '{}'));
   const year = Number(new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',year:'numeric'}));
+  async function fetchPage(url) {
+    const {stdout} = await promisify(execFile)('curl',['-fsSL','--max-time','16','--retry','1',url]);
+    return stdout;
+  }
   async function refresh(key, url, parse) {
     try {
-      const {stdout} = await promisify(execFile)('curl',['-fsSL','--max-time','16','--retry','1',url]);
-      const items = parse(stdout);
-      if (!items.length) throw new Error('empty response');
+      const rows = parse(await fetchPage(url));
+      if (!rows.length) throw new Error('empty response');
+      const items = key === 'scholarships'
+        ? await collectGrants(rows, data[key]?.items ?? [], fetchPage)
+        : rows;
       data[key] = {url,items};
       console.log(key, items.length);
     } catch (err) {

@@ -18,6 +18,21 @@
   --border-strong:#d6d6d6;
   --accent-hover:#333;
 }
+:root[data-mode="school"] {
+  --bg-canvas:#f3f8ff;
+  --bg-sunk:#e3effc;
+  --bg-hover:#d1e7fd;
+  --ink-primary:#001c54;
+  --ink-secondary:#25466b;
+  --ink-muted:#506886;
+  --border-hairline:#dce8f6;
+  --border-strong:#bdd2e8;
+  --accent-hover:#0072bc;
+  --cnu-sky:#0072bc;
+  --cnu-light:#00a1e4;
+}
+:root[data-mode="school"] .category-tabs button[aria-selected=true] { color:var(--cnu-sky); }
+:root[data-mode="school"] .category-tabs button[aria-selected=true]::after { background:var(--cnu-light); }
 :root[data-mode="study"] {
   --bg-canvas:#faf6ea;
   --bg-surface:#fffcf3;

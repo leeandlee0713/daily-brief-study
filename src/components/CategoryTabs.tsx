@@ -22,6 +22,16 @@ export const studyTabs = [
   ...Object.entries(subjectNames).map(([id, name]) => ({ id, name, href: '#/study/' + id })),
 ];
 
+export const schoolTabs = [
+  { id: 'calendar', name: '일정&캘린더', href: '#/school' },
+  { id: 'notices', name: '학교전체공지', href: '#/school/notices' },
+  { id: 'lectures', name: '강의공지', href: '#/school/lectures' },
+  { id: 'files', name: '파일정리', href: '#/school/files' },
+  { id: 'assignments', name: '과제', href: '#/school/assignments' },
+  { id: 'scholarships', name: '장학금', href: '#/school/scholarships' },
+] as const;
+export type SchoolTab = typeof schoolTabs[number]['id'];
+
 export const careerTabs = [
   { id: 'explore', name: '전체', href: '#/career' },
   { id: 'certificates', name: '자격증', href: '#/career/certificates' },

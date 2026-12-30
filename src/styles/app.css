@@ -37,7 +37,7 @@ button.surface-card,button.surface-sunk { transition:background .15s, transform 
 .brand,.header-tools,.header-tools button,.mode-picker { display:flex; align-items:center; }
 .brand { justify-self:start; gap:9px; font-weight:800; letter-spacing:-.045em; font-size:19px; white-space:nowrap; }
 .mode-picker { background:var(--bg-sunk); padding:4px; border-radius:15px; gap:2px; }
-.mode-picker button { color:var(--ink-muted); min-width:94px; padding:8px 20px; font-size:15px; font-weight:650; line-height:22px; border-radius:11px; }
+.mode-picker button { white-space:nowrap; color:var(--ink-muted); min-width:94px; padding:8px 20px; font-size:15px; font-weight:650; line-height:22px; border-radius:11px; }
 .mode-picker button[aria-current] { color:var(--on-accent); background:var(--accent); font-weight:750; }
 .header-tools { gap:6px; justify-content:flex-end; color:var(--ink-secondary); }
 .header-tools button { position:relative; padding:0 10px; gap:6px; justify-content:center; font-size:14px; font-weight:650; min-width:42px; min-height:42px; border-radius:14px; }
@@ -85,6 +85,22 @@ button.surface-card,button.surface-sunk { transition:background .15s, transform 
   .mode-picker button { min-width:48px; padding-inline:6px; font-size:13px; }
   .category-tabs:has(:nth-child(4):last-child){gap:9px}
   .category-tabs button{font-size:14px}
+}
+@media(max-width:880px) {
+  .brand-long { display:none; }
+}
+@media(max-width:510px) {
+  .brand span { display:none; }
+  .top-line { grid-template-columns:auto 1fr auto; gap:3px; }
+  .mode-picker { justify-self:center; }
+  .mode-picker button { min-width:0; padding-inline:clamp(6px,2.1vw,11px); }
+}
+@media(max-width:355px) {
+  .top-line { padding-inline:8px; }
+  .brand svg { width:23px; }
+  .mode-picker button { padding-inline:5px; }
+  .header-tools button { min-width:32px; }
+  .header-tools { margin-right:0; }
 }
 @media(prefers-reduced-motion:reduce){ *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 .page-stack { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }

@@ -32,6 +32,7 @@ async function main() {
     const routes = [
       ...['overview','market','business','policy','ai','science'].map(id => ({id, hash: '#/briefing' + (id === 'overview' ? '' : '/' + id)})),
       ...['explore','certificates','activities','grants','programs','saved'].map(id => ({id, hash: '#/career' + (id === 'explore' ? '' : '/' + id)})),
+      ...['calendar','notices','lectures','files','assignments','scholarships'].map(id => ({id, hash: '#/school' + (id === 'calendar' ? '' : '/' + id)})),
       {id:'hub',hash:'#/study'},
       {id:'mine',hash:'#/study/mine'},
       ...subjects.map(id => ({id,hash:'#/study/' + id})),
@@ -46,6 +47,7 @@ async function main() {
 
       for (const rt of routes) {
         const isBriefing = rt.hash.startsWith('#/briefing');
+        const isSchool = rt.hash.startsWith('#/school');
         const isCareer = rt.hash.startsWith('#/career');
         const reqListener = (req) => {
           if (isBriefing && req.url().includes('/study/')) {
@@ -57,7 +59,7 @@ async function main() {
         await page.goto(BASE_URL + rt.hash, { waitUntil: 'domcontentloaded' });
         const current = page.locator('#tab-' + rt.id + '[aria-selected=true]');
         await current.waitFor({ timeout: 6000 });
-        await page.locator(isCareer ? '.career h1' : isBriefing ? 'main h1' : rt.id === 'hub' ? '.library-grid' : rt.id === 'mine' ? '.mine-page' : '.desk-panel').first().waitFor();
+        await page.locator(isSchool ? '.school h1' : isCareer ? '.career h1' : isBriefing ? 'main h1' : rt.id === 'hub' ? '.library-grid' : rt.id === 'mine' ? '.mine-page' : '.desk-panel').first().waitFor();
         await page.waitForTimeout(120);
 
         const metrics = await page.evaluate(() => ({
@@ -75,18 +77,19 @@ async function main() {
         page.off('request', reqListener);
 
         assert.equal(metrics.theme, isBriefing ? 'dark' : 'light');
-        const canvas = isBriefing ? 'rgb(0, 0, 0)' : isCareer ? 'rgb(255, 255, 255)' : 'rgb(250, 246, 234)';
+        const canvas = isBriefing ? 'rgb(0, 0, 0)' : isSchool ? 'rgb(243, 248, 255)' : isCareer ? 'rgb(255, 255, 255)' : 'rgb(250, 246, 234)';
         assert.equal(metrics.canvas, canvas);
         assert.equal(metrics.header, canvas);
         assert.equal(metrics.themeColor, canvas);
-        assert.equal(metrics.tabs, isBriefing || isCareer ? 6 : 12);
-        assert.deepEqual(await page.locator('.mode-picker button').allTextContents(), ['브리핑','스터디','진로']);
-        assert.equal(await page.locator('.mode-picker [aria-current]').innerText(),isCareer ? '진로' : isBriefing ? '브리핑' : '스터디');
+        assert.equal(metrics.tabs, isSchool || isBriefing || isCareer ? 6 : 12);
+        assert.deepEqual(await page.locator('.mode-picker button').allTextContents(), ['브리핑','스터디','진로&생활','학교']);
+        assert.equal(await page.locator('.mode-picker [aria-current]').innerText(),isSchool ? '학교' : isCareer ? '진로&생활' : isBriefing ? '브리핑' : '스터디');
         assert.equal(metrics.current, 1);
         assert.ok(await current.evaluate(tab => {
           const item = tab.getBoundingClientRect(), bar = tab.parentElement.getBoundingClientRect();
           return item.left >= bar.left-1 && item.right <= bar.right+1;
         }), 'selected tab not visible: ' + rt.hash);
+        if (isSchool) assert.deepEqual(await page.getByRole('tab').allTextContents(), ['일정&캘린더','학교전체공지','강의공지','파일정리','과제','장학금']);
         if (isCareer) {
           assert.deepEqual(await page.getByRole('tab').allTextContents(),['전체','자격증','대외활동','국가지원금','국가사업','저장함']);
           const rows = page.locator('.cr-list li');
@@ -215,7 +218,7 @@ async function main() {
       throw new Error(`Console/page errors detected:\n${errors.join('\n')}`);
     }
 
-    console.log('[e2e-responsive] PASS: 5 viewports x 24 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
+    console.log('[e2e-responsive] PASS: 5 viewports x 30 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
   } finally {
     await server.close();
   }

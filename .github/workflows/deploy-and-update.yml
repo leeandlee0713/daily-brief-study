@@ -85,6 +85,10 @@ jobs:
           node scripts/pipeline/industries.mjs
           node scripts/pipeline/fundamentals.mjs
 
+      - name: 충남대 학사일정과 공지 갱신
+        continue-on-error: true
+        run: node scripts/pipeline/school.mjs
+
       - name: 진로 · 기업마당 지원사업 공고 수집
         continue-on-error: true
         run: node scripts/pipeline/career-notices.mjs

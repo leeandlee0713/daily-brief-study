@@ -58,7 +58,7 @@ export default function CareerView({ tab, onNavigate }: { tab: CareerTab; onNavi
   const tag = fields.includes(field) ? field : '';
   const results = list.filter(row => matchesCareer(row, query, tag));
   const selected = results.find(row => row.id === current) ?? results[0];
-  const title = tab === 'explore' ? '진로 탐색' : tab === 'saved' ? '진로 저장함' : tabName(tab);
+  const title = tab === 'explore' ? '진로&생활' : tab === 'saved' ? '진로 저장함' : tabName(tab);
 
   useEffect(() => {
     const media = window.matchMedia(narrow);

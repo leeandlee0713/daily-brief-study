@@ -1,6 +1,6 @@
-import { useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw, Settings as SettingsIcon } from 'lucide-react';
-import { CategoryTabs, briefingTabs, studyTabs, subjectNames } from './components/CategoryTabs';
+import { CategoryTabs, briefingTabs, studyTabs, careerTabs, subjectNames, type CareerTab } from './components/CategoryTabs';
 import type { BriefingBundle, SubjectId } from './types/app';
 import { fetchBriefingBundle } from './lib/dataLoader';
 import { StoreProvider, useAppStore } from './lib/storeContext';
@@ -8,8 +8,11 @@ import { BriefingView, type BriefingSubTab } from './components/BriefingView';
 import { StudyView } from './components/StudyView';
 import { SettingsModal } from './components/SettingsModal';
 
+const CareerView = lazy(() => import('./components/CareerView'));
+
 interface ParsedRoute {
-  tab: 'briefing' | 'study';
+  tab: 'briefing' | 'study' | 'career';
+  careerTab?: CareerTab;
   briefingSub: BriefingSubTab;
   studyMode: 'hub' | 'mine' | 'review' | 'subject';
   subject: SubjectId | null;
@@ -24,6 +27,10 @@ function parseHash(rawHash: string): ParsedRoute {
   const params = new URLSearchParams(queryPart || '');
   const segs = pathPart.split('/').filter(Boolean);
 
+  if (segs[0] === 'career') {
+    const careerTab = careerTabs.find(t => t.id === segs[1])?.id ?? 'explore';
+    return { tab: 'career', careerTab, briefingSub: 'overview', studyMode: 'hub', subject: null, cardId: null };
+  }
   if (segs[0] === 'study') {
     if (segs[1] === 'mine') {
       return { tab: 'study', briefingSub: 'overview', studyMode: 'mine', subject: null, cardId: null };
@@ -78,17 +85,19 @@ function AppShell() {
   }, []);
 
   const isBriefing = route.tab === 'briefing';
+  const isCareer = route.tab === 'career';
+  const careerTab = route.careerTab ?? 'explore';
   useLayoutEffect(() => {
     document.documentElement.dataset.mode = route.tab;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isBriefing ? '#000000' : '#ffffff');
   }, [route.tab, isBriefing]);
-  const tabs = isBriefing ? briefingTabs : studyTabs;
-  const active = isBriefing ? route.briefingSub : route.subject ?? (route.studyMode === 'mine' ? 'mine' : 'hub');
-  const inReview = !isBriefing && route.studyMode === 'review';
+  const tabs = isBriefing ? briefingTabs : isCareer ? careerTabs : studyTabs;
+  const active = isBriefing ? route.briefingSub : isCareer ? careerTab : route.subject ?? (route.studyMode === 'mine' ? 'mine' : 'hub');
+  const inReview = route.studyMode === 'review';
   const activeIndex = tabs.findIndex(t => t.id === active);
 
   useEffect(() => {
-    const name = inReview ? '오늘의 복습' : tabs[activeIndex]?.name;
+    const name = inReview ? '오늘의 복습' : active === 'explore' ? '진로 탐색' : tabs[activeIndex]?.name;
     document.title = name + ' | Daily Brief × Study';
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (document.activeElement?.getAttribute('role') !== 'tab') {
@@ -117,8 +126,9 @@ function AppShell() {
     if (next) navigate(next.href);
   }
 
-  // Fetch atomic briefing bundle once (zero study JSON requests on Briefing tab!)
+  // Career has no dependency on either the briefing feed or study JSON.
   useEffect(() => {
+    if (isCareer || bundle || briefingError) return;
     let cancelled = false;
     fetchBriefingBundle()
       .then((b) => {
@@ -136,7 +146,7 @@ function AppShell() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isCareer, bundle, briefingError]);
 
   const handleOpenStudyCard = useCallback(
     (subject: SubjectId, cardId: string) => {
@@ -151,7 +161,7 @@ function AppShell() {
       <button type="button" className="skip-btn" onClick={() => mainRef.current?.focus()}>본문으로 바로가기</button>
       <header className="masthead">
         <div className="shell top-line">
-          <button type="button" className="brand" aria-label="Daily Brief × Study 홈" onClick={() => navigate(isBriefing ? '#/briefing' : '#/study')}>
+          <button type="button" className="brand" aria-label="Daily Brief × Study 홈" onClick={() => navigate('#/' + route.tab)}>
             <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <rect x="1" y="1" width="30" height="30" rx="10" fill="var(--ink-primary)"/>
               <path d="M8 10c3.9-.6 6.1.2 8 1.9V24c-1.8-1.6-4.8-2.1-8-1.7Z" fill="var(--ink-muted)"/>
@@ -161,7 +171,8 @@ function AppShell() {
           </button>
           <nav className="mode-picker" aria-label="주 메뉴">
             <button type="button" aria-current={isBriefing ? 'page' : undefined} onClick={() => navigate('#/briefing')}>브리핑</button>
-            <button type="button" aria-current={!isBriefing ? 'page' : undefined} onClick={() => navigate('#/study')}>스터디</button>
+            <button type="button" aria-current={route.tab === 'study' ? 'page' : undefined} onClick={() => navigate('#/study')}>스터디</button>
+            <button type="button" aria-current={isCareer ? 'page' : undefined} onClick={() => navigate('#/career')}>진로</button>
           </nav>
           <div className="header-tools">
             <button type="button" className="reviews-link" aria-label={'복습 ' + dueQueue.length + '건'}
@@ -171,7 +182,7 @@ function AppShell() {
             <button type="button" aria-label="설정 및 백업" onClick={() => setSettingsOpen(true)}><SettingsIcon size={21} /></button>
           </div>
         </div>
-        {!inReview && <CategoryTabs tabs={tabs} active={active} label={isBriefing ? '브리핑 카테고리' : '스터디 과목'}
+        {!inReview && <CategoryTabs tabs={tabs} active={active} label={isBriefing ? '브리핑 카테고리' : isCareer ? '진로 카테고리' : '스터디 과목'}
           onNavigate={href => {
             if (href === location.hash) window.scrollTo({ top: 0 });
             navigate(href);
@@ -182,7 +193,11 @@ function AppShell() {
         onTouchCancel={() => { start.current = null; }}>
         <div ref={mainRef} role={inReview ? undefined : 'tabpanel'} id="main-content"
           aria-labelledby={inReview ? undefined : 'tab-' + active} tabIndex={-1}>
-        {isBriefing ? (
+        {isCareer ? (
+          <Suspense fallback={<p role="status">진로 정보를 불러오고 있어요.</p>}>
+            <CareerView key={careerTab + visit} tab={careerTab} onNavigate={navigate} />
+          </Suspense>
+        ) : isBriefing ? (
           <BriefingView
             bundle={bundle}
             loading={briefingLoading}
@@ -205,7 +220,7 @@ function AppShell() {
       </main>
       <footer className="shell site-footer">
         <span>Daily Brief × Study</span>
-        <span>{isBriefing ? '시세는 실제 거래 시각보다 늦게 표시될 수 있어요.' : '학습 기록은 이 브라우저에 저장돼요. 설정에서 백업할 수 있어요.'}</span>
+        <span>{isBriefing ? '시세는 실제 거래 시각보다 늦게 표시될 수 있어요.' : isCareer ? '진로 저장함은 이 브라우저에 보관되며 설정에서 백업할 수 있어요.' : '학습 기록은 이 브라우저에 저장돼요. 설정에서 백업할 수 있어요.'}</span>
       </footer>
 
       {/* Toast Notification */}

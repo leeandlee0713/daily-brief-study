@@ -302,4 +302,5 @@ export interface DbsState {
   lastSubject?: SubjectId;
   vocabulary?: {term:string; meaning:string}[];
   readings?: {label:string; url:string; date:string}[];
+  savedCareers?: string[];
 }

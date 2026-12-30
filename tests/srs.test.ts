@@ -149,8 +149,10 @@ test('personal study records survive backup and malformed lists do not replace t
   const data = JSON.parse(exportBackupJson(storage));
   data.state.vocabulary = [{term:'hello', meaning:'안녕'}];
   data.state.readings = [{url:'https://example.org', label:'글', date:'2026-01-01'}];
+  data.state.savedCareers = ['sports-coach'];
   const before = importBackupJson(JSON.stringify(data), storage);
-  for (const key of ['vocabulary','readings']) {
+  assert.deepEqual(before.state.savedCareers, ['sports-coach']);
+  for (const key of ['vocabulary','readings','savedCareers']) {
     const invalid = JSON.parse(exportBackupJson(storage));
     invalid.state[key] = [null];
     assert.throws(() => importBackupJson(JSON.stringify(invalid), storage));

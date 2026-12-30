@@ -15,6 +15,9 @@ import {
 } from './srs';
 import type { DbsState, GroupStat, SrsItem, SrsRating, StudyKey, SubjectId } from '../types/app';
 
+type SettingsPatch = Partial<Pick<DbsState,
+  'dailyGoal' | 'dailyReviewCap' | 'lastSubject' | 'vocabulary' | 'readings' | 'savedCareers'>>;
+
 interface StoreContextValue {
   snap: StoreSnapshot;
   dueQueue: SrsItem[];
@@ -38,7 +41,7 @@ interface StoreContextValue {
   }) => void;
   toggleBookmark: (key: StudyKey) => void;
   toggleCompleted: (key: StudyKey) => void;
-  updateSettings: (patch: { dailyGoal?: number; dailyReviewCap?: number; lastSubject?: SubjectId; vocabulary?: DbsState['vocabulary']; readings?: DbsState['readings'] }) => void;
+  updateSettings: (patch: SettingsPatch) => void;
   exportBackup: () => string;
   importBackup: (raw: string) => void;
 }
@@ -228,7 +231,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateSettings = useCallback(
-    (patch: { dailyGoal?: number; dailyReviewCap?: number; lastSubject?: SubjectId; vocabulary?: DbsState['vocabulary']; readings?: DbsState['readings'] }) => {
+    (patch: SettingsPatch) => {
       const latest = readStore();
       setSnap(writeStore({ state: { ...latest.state, ...patch } }));
     },

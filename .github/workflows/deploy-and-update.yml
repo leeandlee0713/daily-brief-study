@@ -85,6 +85,10 @@ jobs:
           node scripts/pipeline/industries.mjs
           node scripts/pipeline/fundamentals.mjs
 
+      - name: 진로 · 기업마당 지원사업 공고 수집
+        continue-on-error: true
+        run: node scripts/pipeline/career-notices.mjs
+
       - name: 브리핑 시세-헤드라인 정합성 검증 및 원자적 번들 생성
         run: npm run build:briefing
 

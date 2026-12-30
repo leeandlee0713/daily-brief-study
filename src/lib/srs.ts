@@ -289,6 +289,8 @@ export function importBackupJson(rawJson: string, storage: Storage = window.loca
         !parsed.state.vocabulary.every((w:unknown) => record(w) && typeof w.term === 'string' && typeof w.meaning === 'string'))) ||
       (parsed.state.readings !== undefined && (!Array.isArray(parsed.state.readings) ||
         !parsed.state.readings.every((r:unknown) => record(r) && typeof r.url === 'string' && typeof r.label === 'string' && typeof r.date === 'string'))) ||
+      (parsed.state.savedCareers !== undefined && (!Array.isArray(parsed.state.savedCareers) ||
+        !parsed.state.savedCareers.every((id:unknown) => typeof id === 'string'))) ||
       !Array.isArray(parsed.state.completed) || !Array.isArray(parsed.state.bookmarks) ||
       ![...parsed.state.completed, ...parsed.state.bookmarks].every(k => typeof k === 'string') ||
       !Object.values(parsed.srs).every(item => record(item) && typeof item.id === 'string' && typeof item.subject === 'string' && typeof item.dueDay === 'number') ||

@@ -31,6 +31,7 @@ async function main() {
     const subjects = ['korean','english','history','philosophy','business','science','music','art','film','architecture'];
     const routes = [
       ...['overview','market','business','policy','ai','science'].map(id => ({id, hash: '#/briefing' + (id === 'overview' ? '' : '/' + id)})),
+      ...['explore','certificates','activities','grants','programs','saved'].map(id => ({id, hash: '#/career' + (id === 'explore' ? '' : '/' + id)})),
       {id:'hub',hash:'#/study'},
       {id:'mine',hash:'#/study/mine'},
       ...subjects.map(id => ({id,hash:'#/study/' + id})),
@@ -45,6 +46,7 @@ async function main() {
 
       for (const rt of routes) {
         const isBriefing = rt.hash.startsWith('#/briefing');
+        const isCareer = rt.hash.startsWith('#/career');
         const reqListener = (req) => {
           if (isBriefing && req.url().includes('/study/')) {
             studyRequestsOnBriefing.push(`${vp.width}px ${rt.hash}: ${req.url()}`);
@@ -55,7 +57,7 @@ async function main() {
         await page.goto(BASE_URL + rt.hash, { waitUntil: 'domcontentloaded' });
         const current = page.locator('#tab-' + rt.id + '[aria-selected=true]');
         await current.waitFor({ timeout: 6000 });
-        await page.locator(isBriefing ? 'main h1' : rt.id === 'hub' ? '.library-grid' : rt.id === 'mine' ? '.mine-page' : '.desk-panel').first().waitFor();
+        await page.locator(isCareer ? '.career h1' : isBriefing ? 'main h1' : rt.id === 'hub' ? '.library-grid' : rt.id === 'mine' ? '.mine-page' : '.desk-panel').first().waitFor();
         await page.waitForTimeout(120);
 
         const metrics = await page.evaluate(() => ({
@@ -72,12 +74,55 @@ async function main() {
 
         assert.equal(metrics.theme, isBriefing ? 'dark' : 'light');
         assert.equal(metrics.canvas, isBriefing ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
-        assert.equal(metrics.tabs, isBriefing ? 6 : 12);
+        assert.equal(metrics.tabs, isBriefing || isCareer ? 6 : 12);
+        assert.deepEqual(await page.locator('.mode-picker button').allTextContents(), ['브리핑','스터디','진로']);
+        assert.equal(await page.locator('.mode-picker [aria-current]').innerText(),isCareer ? '진로' : isBriefing ? '브리핑' : '스터디');
         assert.equal(metrics.current, 1);
         assert.ok(await current.evaluate(tab => {
           const item = tab.getBoundingClientRect(), bar = tab.parentElement.getBoundingClientRect();
           return item.left >= bar.left-1 && item.right <= bar.right+1;
         }), 'selected tab not visible: ' + rt.hash);
+        if (isCareer) {
+          assert.deepEqual(await page.getByRole('tab').allTextContents(),['전체','자격증','대외활동','국가지원금','국가사업','저장함']);
+          const rows = page.locator('.cr-list li');
+          assert.equal(await rows.count(), rt.id === 'explore' ? 24 : rt.id === 'saved' ? 1 : 6);
+          if (rt.id === 'explore') {
+            const search = page.getByRole('searchbox');
+            await page.getByRole('button',{name:'스포츠',exact:true}).click();
+            await search.fill('축구');
+            assert.equal(await rows.count(),1);
+            await search.fill('존재하지 않는 항목');
+            await page.getByRole('button',{name:'필터 초기화'}).click();
+            assert.equal(await rows.count(),24);
+            await page.locator('.cr-list .cr-save').first().click();
+          }
+          if (rt.id === 'programs') {
+            await page.locator('.cr-notices').waitFor();
+            if (await page.locator('details.cr-notices').count()) {
+              await page.locator('.cr-notices summary').click();
+              assert.ok((await page.locator('.cr-notices li a').count()) > 0);
+              assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+              await page.locator('.cr-notices summary').click();
+            }
+          }
+          if (rt.id === 'saved') {
+            await page.reload();
+            await page.locator('.cr-pick').waitFor();
+            assert.equal(await rows.count(),1);
+            await page.locator('.cr-save').first().click();
+            await page.locator('.cr-empty').waitFor();
+          } else {
+            const pick = rows.last().locator('.cr-pick');
+            const title = await pick.locator('strong').innerText();
+            await pick.click();
+            const detail = page.locator(vp.width <= 800 ? '.cr-dialog[open]' : '.cr-detail');
+            await detail.waitFor();
+            assert.equal(await detail.locator('h2').innerText(), title);
+            assert.match(await detail.locator('.cr-actions a').last().getAttribute('href'),/^https:\/\//);
+            assert.ok(await detail.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().bottom > 120));
+            if (vp.width <= 800) await page.keyboard.press('Escape');
+          }
+        }
         if (isBriefing) {
           assert.deepEqual(await page.getByRole('tab').allTextContents(),
             ['오늘 브리핑','시장·시세','경영동향','정치·사회','AI 트렌드','과학동향']);
@@ -165,7 +210,7 @@ async function main() {
       throw new Error(`Console/page errors detected:\n${errors.join('\n')}`);
     }
 
-    console.log('[e2e-responsive] PASS: 5 viewports x 18 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
+    console.log('[e2e-responsive] PASS: 5 viewports x 24 routes — 0 iframes, 0 horizontal overflow, 0 study requests on Briefing, 0 console errors.');
   } finally {
     await server.close();
   }

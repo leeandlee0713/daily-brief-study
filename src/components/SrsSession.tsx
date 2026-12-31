@@ -229,7 +229,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
                     }`,
                   }}
                 >
-                  <span className="font-semibold mr-2">{idx + 1}.</span>
+                  {!current.question?.exam && <span className="font-semibold mr-2">{idx + 1}.</span>}
                   {opt}
                 </li>
               ))}
@@ -289,7 +289,7 @@ export function SrsSession({ items, onClose }: SrsSessionProps) {
             {current.question && (
               <div className="surface-sunk p-4 text-sm leading-relaxed space-y-2">
                 <div className="font-bold" style={{ color: 'var(--ok)' }}>
-                  정답: {current.question.answer + 1}번 · {current.question.options[current.question.answer]}
+                  정답: {!current.question.exam && (current.question.answer + 1)+'번 · '}{current.question.options[current.question.answer]}
                 </div>
                 <p style={{ color: 'var(--ink-secondary)' }}>{current.question.explanation}</p>
               </div>

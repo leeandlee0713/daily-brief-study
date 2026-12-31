@@ -70,13 +70,19 @@ export function StudyView({
   const [quizError, setQuizError] = useState('');
   const [selectedCard, setSelectedCard] = useState<StudyTopic | null>(null);
 
-  // Active quiz state (subject quiz or weakness clinic)
-  const [quizState, setQuizState] = useState<{
-    subject: SubjectId;
-    section: string;
-    title: string;
-    questions: StudyQuestion[];
-  } | null>(null);
+  // The picker and active quiz have distinct history entries, even at the same hash.
+  type Run = { subject:SubjectId; section:string; title:string; questions:StudyQuestion[] };
+  const readRun = ():Run|null => history.state?.runHash === location.hash ? history.state.studyRun : null;
+  const [quizState,setQuizState] = useState<Run|null>(readRun);
+  useEffect(() => {
+    const restore = () => setQuizState(readRun());
+    window.addEventListener('popstate',restore);
+    return () => window.removeEventListener('popstate',restore);
+  },[]);
+  function beginQuiz(run:Run) {
+    history.pushState({studyRun:run,runHash:location.hash},'');
+    setQuizState(run);
+  }
 
   // Load lightweight study manifest (~5KB) once Study tab opens
   useEffect(() => {
@@ -163,7 +169,7 @@ export function StudyView({
       const specific = group ? inSection.filter(q => q.group === group) : inSection;
       const pool = specific.length ? specific : inSection;
       if (!pool.length) throw new Error();
-      setQuizState({
+      beginQuiz({
         subject, section: actual,
         title: group && specific.length ? group + ' 복습' : actual,
         questions: [...pool].sort(() => Math.random() - 0.5).slice(0, 5),
@@ -205,7 +211,7 @@ export function StudyView({
         section={quizState.section}
         title={quizState.title}
         questions={quizState.questions}
-        onFinish={() => setQuizState(null)}
+        onFinish={() => history.back()}
       />
     );
   }
@@ -300,7 +306,7 @@ export function StudyView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => onNavigate(sectionPath)}
+              onClick={() => history.state?.fromDesk ? history.back() : onNavigate(sectionPath)}
               className="inline-flex items-center gap-1.5 text-sm font-semibold border-0 bg-transparent cursor-pointer"
               style={{ color: 'var(--accent)' }}
             >
@@ -447,6 +453,6 @@ export function StudyView({
   return (
     <SubjectDesk subject={currentSub} topics={topics} questions={questions}
       selected={selectedCard} detail={detail} navigate={onNavigate}
-      start={(section, list) => setQuizState({ subject:currentSub.id, section, title:currentSub.name + ' · ' + section, questions:list })} />
+      start={(section, list) => beginQuiz({ subject:currentSub.id, section, title:currentSub.name + ' · ' + section, questions:list })} />
   );
 }

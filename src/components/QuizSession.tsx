@@ -1,5 +1,5 @@
 import { QuestionMedia } from './QuestionMedia';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import type { StudyQuestion, SubjectId } from '../types/app';
 import { useAppStore } from '../lib/storeContext';
@@ -14,10 +14,15 @@ interface QuizSessionProps {
 
 export function QuizSession({ subject, section, title, questions, onFinish }: QuizSessionProps) {
   const { recordQuizSession, notify } = useAppStore();
-  const [idx, setIdx] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [answers, setAnswers] = useState<{ questionId: string; group: string; title: string; ok: boolean }[]>([]);
-  const [done, setDone] = useState(false);
+  const [progress] = useState(()=>history.state?.progress);
+  const [idx, setIdx] = useState<number>(progress?.idx ?? 0);
+  const [selected, setSelected] = useState<number | null>(progress?.selected ?? null);
+  const [answers, setAnswers] = useState<{ questionId: string; group: string; title: string; ok: boolean }[]>(progress?.answers ?? []);
+  const [done, setDone] = useState<boolean>(progress?.done ?? false);
+
+  useEffect(()=>{
+    if (history.state?.studyRun) history.replaceState({...history.state,progress:{idx,selected,answers,done}},'');
+  },[idx,selected,answers,done]);
 
   const q = questions[idx];
 
@@ -38,6 +43,7 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
         ok,
       },
     ];
+    if (q.exam) window.scrollTo({top:0,behavior:'instant'});
     setAnswers(nextAnswers);
     setSelected(null);
 
@@ -99,7 +105,7 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4 panel-enter">
+    <div className={(q.exam?'exam-quiz':'max-w-2xl')+' mx-auto space-y-4 panel-enter'}>
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -121,14 +127,16 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
         />
       </div>
 
-      <article className="surface-card p-5 sm:p-6 space-y-4">
+      <article className={'surface-card p-5 sm:p-6 space-y-4'+(q.exam?' exam-layout':'')}>
+        {q.exam && <QuestionMedia key={q.exam.url+q.exam.pages.join()+q.exam.audio} question={q}/>}
+        <div className="space-y-4 exam-response">
         <div className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
           {title} · {q.group || section}
         </div>
         <h2 className="text-lg sm:text-xl font-bold leading-relaxed">{q.prompt}</h2>
 
-        <QuestionMedia key={q.id} question={q} />
-        <div className="space-y-2.5">
+        {!q.exam && <QuestionMedia key={q.id} question={q} />}
+        <div className={q.exam?'exam-choices':'space-y-2.5'}>
           {q.options.map((opt, i) => {
             const isPicked = selected === i;
             const isRight = i === q.answer;
@@ -152,7 +160,7 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
                 className="w-full text-left rounded-lg px-4 py-3 text-sm cursor-pointer flex items-start gap-2.5 min-h-[46px]"
                 style={{ backgroundColor: bg, border: `1px solid ${border}` }}
               >
-                <span className="font-bold tnum shrink-0">{i + 1}.</span>
+                {!q.exam && <span className="font-bold tnum shrink-0">{i + 1}.</span>}
                 <span className="flex-1">{opt}</span>
                 {selected !== null && isRight && <CheckCircle2 size={16} className="shrink-0 mt-0.5" style={{ color: 'var(--ok)' }} />}
                 {selected !== null && isPicked && !isRight && (
@@ -167,9 +175,11 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
           <div className="space-y-3 pt-3" style={{ borderTop: '1px solid var(--border-hairline)' }}>
             <div className="surface-sunk p-4 text-sm leading-relaxed space-y-1.5">
               <div className="font-bold" style={{ color: selected === q.answer ? 'var(--ok)' : 'var(--danger)' }}>
-                {selected === q.answer ? '정답입니다.' : `오답입니다. 정답은 ${q.answer + 1}번입니다.`}
+                {selected === q.answer ? '정답입니다.' : `오답입니다. 정답은 ${q.exam ? q.options[q.answer] : (q.answer+1)+'번'}입니다.`}
               </div>
               <p style={{ color: 'var(--ink-secondary)' }}>{q.explanation}</p>
+              {q.exam?.scriptPage && <a className="underline" href={q.exam.url+'#page='+q.exam.scriptPage}
+                target="_blank" rel="noreferrer">듣기 대본 · {q.exam.scriptPage}쪽</a>}
             </div>
             <button
               type="button"
@@ -181,6 +191,7 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
             </button>
           </div>
         )}
+        </div>
       </article>
     </div>
   );

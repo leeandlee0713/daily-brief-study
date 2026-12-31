@@ -1,3 +1,4 @@
+import { MaskControls, MaskedWord, clearMask } from './WordMask';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import type { StudyManifest, StudyTopic, SubjectId } from '../types/app';
@@ -105,6 +106,7 @@ export function ReadingDesk({ subject }: { subject:SubjectId }) {
 }
 
 export function WordBook() {
+  const [mask,setMask] = useState(clearMask);
   const {snap,updateSettings} = useAppStore();
   const words = snap.state.vocabulary ?? [];
   const [editing,setEditing] = useState('');
@@ -123,7 +125,10 @@ export function WordBook() {
       <button className="primary-action">{editing?'수정':'저장'}</button>
       {editing && <button type="button" onClick={()=>{setEditing('');setTerm('');setMeaning('');}}>취소</button>}
     </form>
-    {words.map(w => <div key={w.term} className="line-action"><b>{w.term}</b><span>{w.meaning}</span>
+    <MaskControls mask={mask} change={setMask}/>
+    {words.map(w => <div key={w.term} className="line-action book-word">
+      {mask.en||mask.ko ? <MaskedWord key={Number(mask.en)+2*Number(mask.ko)} mask={mask} term={w.term} meaning={w.meaning}/> :
+        <><b>{w.term}</b><span>{w.meaning}</span></>}
       <button className="ml-auto" onClick={() => {setEditing(w.term);setTerm(w.term);setMeaning(w.meaning);}}>편집</button>
       <button onClick={() => { if(confirm('단어장에서 삭제할까요?')) updateSettings({vocabulary:words.filter(i => i.term!==w.term)}); }}>삭제</button>
     </div>)}

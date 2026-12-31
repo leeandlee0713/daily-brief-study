@@ -1,3 +1,4 @@
+import { ExamPages } from './ExamPages';
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, Square } from 'lucide-react';
 import type { StudyQuestion } from '../types/app';
@@ -38,6 +39,7 @@ export function QuestionMedia({ question }: { question: StudyQuestion }) {
     window.speechSynthesis.speak(utterance);
   }
 
+  if (question.exam) return <ExamPages exam={question.exam}/>;
   if (question.passages?.length) return <div lang="en" className="space-y-4 text-sm">
     {question.passages.map(p => <div key={p.id} className="surface-sunk p-4 whitespace-pre-line">
       <strong>{p.title}</strong><p>{p.text}</p>

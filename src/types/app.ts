@@ -209,6 +209,14 @@ export interface StudyTopic {
 }
 
 export interface StudyQuestion {
+  exam?: {
+    url: string;
+    pages: number[];
+    audio?: string;
+    source?: string;
+    scriptPage?: number;
+    focus?: [number, number, number, number];
+  };
   id: string;
   subject: SubjectId;
   section: string;

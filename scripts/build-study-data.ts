@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { topics, questions } from '../study-src/data/index.ts';
+import { officialQuestions } from '../study-src/data/english/official.ts';
 import { toeicRCBank } from '../study-src/data/english/toeicRC.ts';
 import { articlesKo } from '../study-src/data/articlesKo.ts';
 import { articlesEn } from '../study-src/data/articlesEn.ts';
@@ -48,7 +49,7 @@ async function main() {
   }
 
   const readingQuestions = toeicRCBank.flatMap(set => set.questions.map(q => ({ ...q, passages:set.passages })));
-  const allQuestions = [...questions, ...readingQuestions];
+  const allQuestions = [...questions, ...readingQuestions, ...officialQuestions];
   for (const q of allQuestions) {
     const composite = `${q.subject}:${q.id}`;
     if (seenQuestionKeys.has(composite)) {

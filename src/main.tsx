@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/app.css';
 import './styles/desk.css';
+import './styles/english.css';
 import App from './App';
 
 // One-time reload guard on stale chunk load after fresh GitHub Pages deploy

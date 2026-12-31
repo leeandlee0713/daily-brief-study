@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Brain, Check, ChevronRight, Search, Plus } from 'lucide-react';
 import type { StudyTopic, StudyQuestion, SubjectManifest } from '../types/app';
 import { useAppStore } from '../lib/storeContext';
 import { makeStudyKey } from '../lib/srs';
 import { resolveAssetUrl, wordPractice } from '../lib/dataLoader';
+import { MaskControls, MaskedWord, clearMask } from './WordMask';
 import { ReadingDesk, WordBook } from './PersonalStudy';
 
 const levels = ['전체 단계','기초','핵심','심화','응용'];
@@ -22,23 +23,39 @@ interface DeskProps {
 
 export function SubjectDesk({ subject, topics, questions, selected, detail, navigate, start }: DeskProps) {
   const {snap, toggleCompleted,toggleBookmark,addCardToSrs} = useAppStore();
-  const [practice,setPractice] = useState(false);
-  const [section,setSection] = useState(subject.sections[0]);
-  const [group,setGroup] = useState('');
-  const [level,setLevel] = useState(0);
-  const [search,setSearch] = useState('');
-  const [saved,setSaved] = useState(false);
-  const [page,setPage] = useState(1);
-  const [size,setSize] = useState(10);
-  const [expanded,setExpanded] = useState('');
+  const initial = { subject:subject.id, practice:false, section:subject.sections[0], group:'', level:0,
+    search:'', saved:false, page:1, size:10, expanded:'', extra:false, mask:clearMask, offset:0 };
+  type Desk = typeof initial;
+  const restore = ():Desk => history.state?.desk?.subject===subject.id ? {...initial,...history.state.desk} : initial;
+  // Keep filters on the current entry. Only switching screens creates a new Back step.
+  const [desk,setDesk] = useState(restore);
+  const {practice,section,group,level,search,saved,page,size,expanded,extra,mask,offset} = desk;
+  const patch = (values:Partial<Desk>) => setDesk(prev=>({...prev,...values}));
+  const route = '#/study/'+subject.id;
+  useLayoutEffect(() => {
+    if (!selected && location.hash===route && !history.state?.studyRun) {
+      history.replaceState({...history.state,desk},'');
+    }
+  },[route,selected,desk]);
+  useEffect(() => {
+    function back() {
+      if (location.hash===route && history.state?.desk) setDesk(restore());
+    }
+    window.addEventListener('popstate',back);
+    return () => window.removeEventListener('popstate',back);
+  },[route]);
+
   const head = useRef<HTMLDivElement>(null);
   const filters = useRef<HTMLDivElement>(null);
   const cards = useMemo(() => topics.filter(t => t.section === section),[section,topics]);
   const words = useMemo(() => wordPractice(topics), [topics]);
   const bank = useMemo(() => [...questions,...words], [questions,words]);
-  const questionList = bank.filter(q => q.section === section);
-  const learningSections = subject.sections.filter(s => s !== '토익 RC');
+  const toeic = section==='토익 LC' || section==='토익 RC';
+  const official = practice && (section==='독해' || (toeic && !extra)) && subject.id==='english';
+  const questionList = bank.filter(q => q.section===section && Boolean(q.exam)===official);
+  const learningSections = subject.sections.filter(s => subject.id!=='english' || !['토익 RC','토익 LC','독해'].includes(s));
   const quizSections = subject.sections.filter(s => bank.some(q => q.section===s));
+  const masking = !practice && section==='영단어' && (mask.en||mask.ko);
   const sections = practice ? quizSections : learningSections;
   const isReading = section === '기사·글 읽기' || section === '기사 읽기';
   const timeline = cards[0]?.kind === 'timeline';
@@ -55,53 +72,57 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
   const current = Math.min(page,pages);
   const rows = visible.slice((current-1)*perPage,current*perPage);
   const pool = questionList.filter(t=>(!group || t.group===group) && (!level || level===t.level));
+  const available = pool.length-offset;
+  const sizes = [...new Set((official?[5,10,20,available]:[5,10,20]).map(n=>Math.min(n,available)))];
+  const count = sizes.includes(Math.min(size,available)) ? Math.min(size,available) : Math.min(10,available);
   const pageRange = (n:number) => {
     const start = (n-1)*perPage, end = Math.min(start+perPage,visible.length)-1;
     if (!timeline) return (start+1)+'–'+(end+1);
     return [...new Set([visible[start]?.year,visible[end]?.year])].join(' – ');
   };
 
-  const reset = () => {setSearch('');setGroup('');setLevel(0);setSaved(false);setPage(1);setExpanded('');};
+  const reset = () => patch({search:'',group:'',level:0,saved:false,page:1,expanded:'',offset:0});
   const pick = (next:string, quiz=practice) => {
+    if (!selected && next===section && quiz===practice) return;
+    if (selected) navigate(route);
+    else history.pushState({desk},'');
     reset();
-    setPractice(quiz);
-    setSection(next);
-    if (selected) navigate('#/study/'+subject.id);
+    patch({practice:quiz,section:next,extra:false});
     if (filters.current) filters.current.scrollLeft = 0;
   };
   const turn = (n:number) => {
-    setPage(n);
-    setExpanded('');
+    patch({page:n,expanded:''});
     requestAnimationFrame(() => head.current?.scrollIntoView({block:'start'}));
   };
 
   useEffect(() => {
     if (!selected) return;
-    setPractice(false);
+    patch({practice:false});
     if (selected.kind === 'timeline') {
       reset();
-      setSection(selected.section);
+      patch({section:selected.section});
       const list = topics.filter(t=>t.section===selected.section).sort((a,b)=>(a.sortYear ?? 0)-(b.sortYear ?? 0));
-      setPage(1+Math.floor(Math.max(0,list.findIndex(t=>t.id===selected.id))/perPage));
-      setExpanded(selected.id);
+      patch({page:1+Math.floor(Math.max(0,list.findIndex(t=>t.id===selected.id))/perPage)});
+      patch({expanded:selected.id});
       const frame = requestAnimationFrame(()=>head.current?.querySelector('.event-button[aria-expanded=true]')?.scrollIntoView({block:'center'}));
       return () => cancelAnimationFrame(frame);
     }
     if (selected.section !== section) {
       reset();
-      setSection(selected.section);
+      patch({section:selected.section});
       const index = topics.filter(t=>t.section===selected.section).findIndex(t=>t.id===selected.id);
-      setPage(1+Math.floor(Math.max(0,index)/perPage));
+      patch({page:1+Math.floor(Math.max(0,index)/perPage)});
     }
   },[selected,topics]);
 
   function controls(t:StudyTopic) {
+    const name = masking && mask.en ? '단어 '+(rows.indexOf(t)+1) : t.title;
     const k = key(t);
     return <div className="item-actions">
-      <button aria-label={t.title+' 북마크'} aria-pressed={bookmarks.has(k)} onClick={() => toggleBookmark(k)}>
+      <button aria-label={name+' 북마크'} aria-pressed={bookmarks.has(k)} onClick={() => toggleBookmark(k)}>
         <Bookmark size={17} fill={bookmarks.has(k)?'currentColor':'none'}/>
       </button>
-      <button aria-label={t.title+' 완료'} aria-pressed={completed.has(k)} onClick={() => toggleCompleted(k)}>
+      <button aria-label={name+' 완료'} aria-pressed={completed.has(k)} onClick={() => toggleCompleted(k)}>
         <Check size={18} strokeWidth={completed.has(k)?3:1.7}/>
       </button>
     </div>;
@@ -149,29 +170,43 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
             <h2>{section}{practice?' 퀴즈':''}</h2>
             <span>{practice ? pool.length.toLocaleString()+'문항' : '완료 '+cards.filter(t=>completed.has(key(t))).length+' / '+cards.length.toLocaleString()}</span>
           </div>
-          {groups.length>1 && <div className="desk-groups no-scrollbar" ref={filters}>
-            {['',...groups].map(g => <button key={g} aria-pressed={group===g}
-              onClick={e=>{setGroup(g);setPage(1);setExpanded('');e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>{g||'전체'}</button>)}
+          {practice && toeic && <div className="desk-actions exam-sources" role="group" aria-label="문제 출처">
+            {['공식 샘플','추가 연습'].map((label,i)=><button key={label} aria-pressed={extra===Boolean(i)}
+              onClick={()=>{reset();patch({extra:Boolean(i)});}}>{label}</button>)}
           </div>}
-          <div className="desk-tools">
+          {groups.length>1 && <div className={'desk-groups no-scrollbar'+(official?' exam-groups':'')} ref={filters}>
+            {['',...groups].map(g => <button key={g} aria-pressed={group===g}
+              onClick={e=>{patch({group:g,page:1,expanded:'',offset:0});e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>{g||'전체'}</button>)}
+          </div>}
+          {!official && <div className="desk-tools">
             {!practice && <label><Search size={17}/><input type="search" value={search} placeholder={timeline?'사건, 연도, 시대 검색':'개념, 단어 검색'}
-              aria-label={subject.name+' 검색'} onChange={e=>{setSearch(e.target.value);setPage(1);}}/></label>}
-            <select aria-label="학습 단계" value={level} onChange={e=>{setLevel(Number(e.target.value));setPage(1);}}>
+              aria-label={subject.name+' 검색'} onChange={e=>{patch({search:e.target.value,page:1});}}/></label>}
+            <select aria-label="학습 단계" value={level} onChange={e=>{patch({level:Number(e.target.value),page:1});}}>
               {levels.map((s,i)=><option key={i} value={i}>{s}</option>)}
             </select>
-            {!practice && <button aria-label="북마크만 보기" aria-pressed={saved} onClick={()=>{setSaved(!saved);setPage(1);}}>
+            {!practice && <button aria-label="북마크만 보기" aria-pressed={saved} onClick={()=>{patch({saved:!saved,page:1});}}>
               <Bookmark size={16}/><span>북마크</span>
             </button>}
-          </div>
+          </div>}
+          {!practice && section==='영단어' && <MaskControls mask={mask} change={mask=>patch({mask})}/>}
           {practice ? <section className="quiz-pick">
-            <span className="eyebrow">KNOWLEDGE CHECK</span>
+            {official ? <div className="exam-info">
+              <strong>{toeic?'ETS TOEIC® Listening & Reading':'EBS 수능특강 영어독해연습'}</strong>
+              <p>{toeic ? (section==='토익 LC'?'공식 샘플 · IIBC 듣기 음원':'공식 샘플 · ETS 정답표') : '2020–2026학년도 공개 미리보기 · 자체 풀이'}</p>
+              <label>시작 문항
+                <select value={offset} onChange={e=>patch({offset:Number(e.target.value)})}>
+                  {pool.map((q,i)=><option key={q.id} value={i}>{q.group} · {q.prompt.replace('ETS 공식 샘플 · ','')}</option>)}
+                </select>
+              </label>
+            </div> : <span className="eyebrow">KNOWLEDGE CHECK</span>}
             <h3>{pool.length?'문항 수 선택':'이 조건의 문제가 없어요.'}</h3>
-            {pool.length>0 && <div className="desk-actions">{[...new Set([5,10,20].map(n=>Math.min(n,pool.length)))].map(n=>
-              <button key={n} aria-pressed={n===Math.min(size,pool.length)} onClick={()=>setSize(n)}>{n}문항</button>)}</div>}
+            {pool.length>0 && <div className="desk-actions">{sizes.map(n=>
+              <button key={n} aria-pressed={n===count} onClick={()=>patch({size:n})}>{n}문항</button>)}</div>}
             <button className="primary-action" disabled={!pool.length} onClick={()=>{
+              if (official) { start(section,pool.slice(offset,offset+count)); return; }
               const copy=[...pool];
               for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [copy[i],copy[j]]=[copy[j],copy[i]];}
-              start(section,copy.slice(0,size));
+              start(section,copy.slice(0,count));
             }}>퀴즈 시작 <ArrowRight size={16}/></button>
             <button className="more-link" onClick={()=>navigate('#/study/review')}>오늘의 복습</button>
           </section> : !rows.length ? <div className="empty-result">
@@ -186,7 +221,7 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
               <ol start={(current-1)*perPage+1}>
                 {rows.map(t => <li key={t.id} data-year={t.sortYear}>
                   <div className="timeline-line">
-                    <button className="event-button" aria-expanded={expanded===t.id} onClick={()=>setExpanded(expanded===t.id?'':t.id)}>
+                    <button className="event-button" aria-expanded={expanded===t.id} onClick={()=>patch({expanded:expanded===t.id?'':t.id})}>
                       <span className="event-year">{t.year}</span><span className="event-dot"/>
                       <span className="event-name"><strong>{t.title}</strong><small>{groups.length>1 && !group ? t.group+' · ' : ''}{t.era}</small></span>
                     </button>
@@ -204,7 +239,11 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
                 {t.image?.url && <img src={resolveAssetUrl(t.image.url)} alt={t.image.title || t.title} loading="lazy"/>}
                 <div>
                   <div className="entry-meta"><small>{levels[t.level]}</small>{[t.group,t.era].filter(Boolean).join(' · ')}</div>
-                  <button className="tile-open" onClick={()=>navigate('#/study/'+subject.id+'?card='+encodeURIComponent(t.id))}>
+                  {masking ? <MaskedWord key={String(mask.en)+String(mask.ko)} mask={mask} term={t.title} meaning={t.summary}/> : <>
+                  <button className="tile-open" onClick={()=>{
+                    navigate(route+'?card='+encodeURIComponent(t.id));
+                    history.replaceState({fromDesk:true,desk},'');
+                  }}>
                     <h3>{t.title}</h3><p>{t.summary}</p>
                   </button>
                   <details>
@@ -212,7 +251,7 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
                     {t.explanation.filter(line=>line!==t.summary).map((line,i)=><p key={i}>{line}</p>)}
                     {t.examples?.map((v,i)=><p key={i}>{v.text} {v.translation}</p>)}
                     <button className="more-link" onClick={()=>addCardToSrs(t)}>복습에 추가</button>
-                  </details>
+                  </details></>}
                 </div>
                 {controls(t)}
               </article>)}

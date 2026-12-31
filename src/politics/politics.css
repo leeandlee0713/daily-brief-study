@@ -81,7 +81,6 @@
 .po-legend,
 .po-search,
 .po-more,
-.po-focus,
 .po-globe-bottom,
 .po-back,
 .po-kicker,
@@ -249,8 +248,7 @@
 }
 .po-panel,
 .po-tile,
-.po-catalog,
-.po-focus {
+.po-catalog {
   background: var(--panel);
   border-radius: 24px;
   padding: 24px;
@@ -274,12 +272,10 @@
 }
 .po-tile svg:first-child,
 .po-heading h2 svg,
-.po-focus svg:first-child,
 .po-kicker {
   color: var(--blue);
 }
 .po-tile svg:last-child,
-.po-focus svg:last-child,
 .po-row svg,
 .po-heading > svg,
 .po-news svg,
@@ -381,20 +377,6 @@
 }
 .po-globe-bottom small {
   font-size: 12px;
-}
-.po-focus {
-  gap: 12px;
-  color: #cfdef0;
-  background: #111c2c;
-  border-radius: 17px;
-  padding: 17px 22px;
-}
-.po-focus b {
-  color: #87c2ff;
-  flex: none;
-}
-.po-focus span {
-  font-size: 15px;
 }
 .po-news a {
   display: flex;
@@ -920,9 +902,6 @@
     display: contents;
   }
   .po-feature > .po-globe {
-    order: -3;
-  }
-  .po-stack > .po-focus {
     order: -2;
   }
   .po-stack > .po-feature ~ .po-duo {
@@ -1054,21 +1033,6 @@
   }
   .po-globe-bottom small {
     display: none;
-  }
-  .po-focus {
-    display: grid;
-    grid-template-columns: 20px 1fr auto;
-    gap: 6px 9px;
-    padding: 15px 17px;
-  }
-  .po-focus span {
-    grid-column: 1/4;
-    grid-row: 2;
-    font-size: 14px;
-  }
-  .po-focus svg:last-child {
-    grid-column: 3;
-    grid-row: 1;
   }
   .po-stack {
     gap: 13px;

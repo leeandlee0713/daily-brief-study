@@ -56,7 +56,62 @@ export type Nation = {
   parties?: string;
   metrics: Record<string, number[]>;
 };
-export const nations: Record<string, Nation> = countries;
+// Profile coverage also controls map links, story links, comparisons and IFES election names.
+const coverage = {
+  KOR: ['South Korea', 'Korea, South', 'Republic of Korea'],
+  PRK: ['North Korea', 'Korea, North'],
+  CHN: ['China'],
+  JPN: ['Japan'],
+  TWN: ['Taiwan'],
+  IND: ['India'],
+  PAK: ['Pakistan'],
+  IDN: ['Indonesia'],
+  VNM: ['Vietnam', 'Viet Nam'],
+  PHL: ['Philippines'],
+  THA: ['Thailand'],
+  MYS: ['Malaysia'],
+  SGP: ['Singapore'],
+  MMR: ['Myanmar', 'Burma'],
+  AUS: ['Australia'],
+  NZL: ['New Zealand'],
+  USA: ['United States', 'United States of America'],
+  CAN: ['Canada'],
+  MEX: ['Mexico'],
+  BRA: ['Brazil'],
+  ARG: ['Argentina'],
+  CHL: ['Chile'],
+  CUB: ['Cuba'],
+  RUS: ['Russia', 'Russian Federation'],
+  UKR: ['Ukraine'],
+  GBR: ['United Kingdom'],
+  DEU: ['Germany'],
+  FRA: ['France'],
+  ITA: ['Italy'],
+  ESP: ['Spain'],
+  NLD: ['Netherlands'],
+  BEL: ['Belgium'],
+  CHE: ['Switzerland'],
+  POL: ['Poland'],
+  SWE: ['Sweden'],
+  FIN: ['Finland'],
+  NOR: ['Norway'],
+  DNK: ['Denmark'],
+  TUR: ['Turkey', 'Türkiye'],
+  IRN: ['Iran'],
+  IRQ: ['Iraq'],
+  SAU: ['Saudi Arabia'],
+  ARE: ['United Arab Emirates'],
+  ISR: ['Israel'],
+  PSE: ['Palestine', 'Palestinian Territories'],
+  YEM: ['Yemen'],
+  EGY: ['Egypt'],
+  SDN: ['Sudan'],
+  NGA: ['Nigeria'],
+  ZAF: ['South Africa'],
+} satisfies Partial<Record<keyof typeof countries, string[]>>;
+export const nations: Record<string, Nation> = Object.fromEntries(
+  Object.entries(countries).filter(([code]) => Object.hasOwn(coverage, code)),
+);
 export const codes = Object.keys(nations).sort((a, b) =>
   nations[a].name.localeCompare(nations[b].name, 'ko'),
 );
@@ -159,9 +214,6 @@ const names: Record<string, RegExp> = {
   IRN: /(?<![가-힣])이란(?:이|과|의|에|은|,| |$)|테헤란|호르무즈|Iran/i,
   ISR: /이스라엘|네타냐후|Israel/i,
   PSE: /가자지구|팔레스타인|하마스/,
-  GHA: /(?<![가-힣])가나(?=[,· ]|$)|아크라/,
-  MLI: /말리 정부|말리군|바마코/,
-  GIN: /(?<![가-힣])기니(?!피그)/,
   SDN: /(?<![가-힣])수단(?:군| 내전| 정부|,|의|에서|$)|하르툼/,
   TWN: /대만|타이완|타이베이/,
   ARE: /UAE|아랍에미리트/,
@@ -176,8 +228,8 @@ const names: Record<string, RegExp> = {
 export function matches(title: string, code: string) {
   return names[code]?.test(title) ?? (nations[code]?.name.length > 1 && title.includes(nations[code].name));
 }
-export const linked = (title: string) =>
-  [...Object.keys(names), ...codes.filter((c) => !names[c])].filter((c) => matches(title, c));
+const linkOrder = [...Object.keys(names).filter((c) => nations[c]), ...codes.filter((c) => !names[c])];
+export const linked = (title: string) => linkOrder.filter((c) => matches(title, c));
 export const topicRules: [string, RegExp, string, string][] = [
   [
     '국회·입법',
@@ -360,6 +412,11 @@ export function rank(feed: Feed, scope: Scope) {
     }
   return top;
 }
+const electionCountries = new Map(
+  Object.entries(coverage).flatMap(([code, aliases]) =>
+    [code, nations[code].name, ...aliases].map((key) => [normal(key), nations[code].name] as const),
+  ),
+);
 export function agenda(feed: Feed) {
   const dates = feed.schedule.map((s) => ({ ...s, kind: '국내' }));
   const meetings = [
@@ -378,23 +435,14 @@ export function agenda(feed: Feed) {
       kind: '외교',
     },
   ];
-  const elections = feed.elections.map((e) => ({
-    date: e.date,
-    title: electionName(e),
-    source: 'IFES',
-    url: e.url,
-    kind: '선거',
-  }));
+  const elections = feed.elections.flatMap((e) => {
+    const name = electionCountries.get(normal(e.country));
+    if (!name) return [];
+    return [{ date: e.date, title: electionName(e, name), source: 'IFES', url: e.url, kind: '선거' }];
+  });
   return [...dates, ...meetings, ...elections].sort((a, b) => a.date.localeCompare(b.date));
 }
-export function electionName(e: Feed['elections'][number]) {
-  const names: Record<string, string> = {
-    Nigeria: '나이지리아',
-    Kyrgyzstan: '키르기스스탄',
-    Fiji: '피지',
-    Cameroon: '카메룬',
-    'South Sudan': '남수단',
-  };
+function electionName(e: Feed['elections'][number], name: string) {
   const type = /Presiden/.test(e.title)
     ? '대통령 선거'
     : /Referendum/.test(e.title)
@@ -406,5 +454,5 @@ export function electionName(e: Feed['elections'][number]) {
           : /Parliament|Assembly/.test(e.title)
             ? '의회 선거'
             : e.title;
-  return (names[e.country] || e.country) + ' ' + type + (e.tentative ? ' (잠정)' : '');
+  return name + ' ' + type + (e.tentative ? ' (잠정)' : '');
 }

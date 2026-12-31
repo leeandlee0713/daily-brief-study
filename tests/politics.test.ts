@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ago,
+  agenda,
   codes,
   dateKey,
   keyOf,
@@ -46,6 +47,26 @@ test('politics distinguishes governments and links country profiles', () => {
   assert.equal(topics(sample('국내 총선 후보'))[0][2], 'elections');
   assert.ok(!rank({ ...feed, top: [], items: [sample('정부 우수기관 국무총리 표창 수상')] }, 'dom').length);
 });
+test('politics limits profiles, article links and election events to the same major countries', () => {
+  const economy = JSON.parse(readFileSync('public/data/economies.json', 'utf8'));
+  assert.equal(codes.length, 50);
+  for (const k of [...Object.keys(economy.countries), 'RUS', 'UKR', 'TWN', 'PRK', 'IRN', 'PSE', 'ARG'])
+    assert.ok(codes.includes(k) && label('country/' + k), k);
+  for (const k of ['GNB', 'FJI', 'GIN', 'GHA', 'MLI', 'TUV', 'PLW']) {
+    assert.equal(nations[k], undefined);
+    assert.equal(label('country/' + k), undefined);
+  }
+  assert.deepEqual(linked('기니비사우 · 피지 · 가나 · 말리 정부와 일본의 협상'), ['JPN']);
+  const elections = ['Guinea-Bissau', 'Fiji', 'Nigeria', 'South Korea', 'Japan'].map((country) => ({
+    country,
+    title: 'Parliament',
+    date: '2027-01-01',
+    url: 'https://example.org/',
+    tentative: false,
+  }));
+  const titles = agenda({ ...feed, elections }).filter((e) => e.kind === '선거').map((e) => e.title);
+  assert.deepEqual(titles, ['나이지리아 의회 선거', '대한민국 의회 선거', '일본 의회 선거']);
+});
 test('politics ranks different stories, uses KST dates and supports Unicode bookmarks', () => {
   assert.equal(dateKey(new Date('2026-12-31T15:00:00Z')), '2027-01-01');
   assert.equal(ago('2027-01-01', 30), '2026-12-02');
@@ -61,7 +82,7 @@ test('politics ranks different stories, uses KST dates and supports Unicode book
 test('politics profiles and published observations have sources and valid ranges', () => {
   assert.ok(roll.members.length >= 260 && roll.members.length <= 300);
   assert.equal(roll.members.length, new Set(roll.members.map((m) => m.name + '-' + m.district)).size);
-  assert.ok(codes.length > 190 && nations.JPN.people.length >= 2);
+  assert.ok(nations.JPN.people.length >= 2);
   for (const code of codes)
     for (const [year, v] of Object.values(nations[code].metrics)) {
       assert.ok(year >= 2000 && Number.isFinite(v) && v >= 0, code);

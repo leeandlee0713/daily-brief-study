@@ -32,6 +32,14 @@ try {
     await page.goto(base, { waitUntil: 'domcontentloaded' });
     await page.locator('.po-feature').waitFor();
     const stack = page.locator('.po-stack');
+    assert.equal(await stack.locator('.po-focus').count(), 0);
+    assert.equal(await stack.getByText(/주목할 변수/).count(), 0);
+    const mapCodes = () => stack.locator('.po-atlas a').evaluateAll((links) =>
+      links.map((l) => l.getAttribute('href').split('/')[4]).sort(),
+    );
+    const permitted = await mapCodes();
+    assert.equal(new Set(permitted).size, 50);
+    assert.ok(permitted.includes('SGP') && !permitted.includes('FJI') && !permitted.includes('GNB'));
     const go = async (path) => {
       const old = await stack.elementHandle();
       current = path;
@@ -68,6 +76,12 @@ try {
     for (const path of [...stories, ...routes]) {
       await go(path);
       await check();
+      if (await stack.locator('.po-atlas').count()) assert.deepEqual(await mapCodes(), permitted);
+      const options = stack.locator('select[aria-label="국가 선택"] option');
+      if (await options.count())
+        assert.deepEqual(await options.evaluateAll((ns) => ns.map((n) => n.value).sort()), permitted);
+      assert.equal(await stack.locator('a[href*="/country/FJI"],a[href*="/country/GNB"]').count(), 0);
+      assert.equal(await stack.locator('.po-calendar').getByText(/기니비사우|피지/).count(), 0);
       if (path.startsWith('story/')) {
         assert.equal(await stack.locator('.analysis h3').count(), 5);
         const url = await stack.locator('a.an-original:last-child').getAttribute('href');
@@ -77,6 +91,19 @@ try {
         console.log('No matching articles:', path);
     }
     const search = page.getByRole('searchbox', { name: '정치 통합 검색' });
+    for (const name of ['기니비사우', '피지']) {
+      await search.fill(name);
+      await page.locator('.po-results').waitFor();
+      assert.equal(await page.locator('.po-results a[href*="/country/"]').count(), 0);
+    }
+    await go('country/GNB');
+    await stack.getByText('주요 국가 보기', { exact: true }).click();
+    const countrySearch = page.getByRole('searchbox', { name: '국가 검색', exact: true });
+    for (const name of ['기니비사우', '피지']) {
+      await countrySearch.fill(name);
+      await stack.getByText('검색 결과 0곳', { exact: true }).waitFor();
+      assert.equal(await stack.locator('select[aria-label="국가 선택"]').count(), 0);
+    }
     await search.fill('일본');
     await search.press('Enter');
     await page.waitForURL('**/country/JPN');

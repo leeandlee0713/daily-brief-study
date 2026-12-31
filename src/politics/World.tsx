@@ -92,6 +92,8 @@ const conflicts: Record<string, string> = {
   MMR: '미얀마 · 군부와 저항세력, 소수민족 무장단체 사이의 충돌을 살펴보세요.',
   YEM: '예멘 · 정부 측과 후티 세력의 대립은 홍해 해상 운송에도 영향을 줍니다.',
 };
+// Singapore is too small for the simplified coastlines. Add a point at the same map scale.
+const regions = [...shapes, ['SGP', 'M849,251a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0']];
 export function WorldMap({
   values,
   code = '',
@@ -112,7 +114,7 @@ export function WorldMap({
     <div className={'po-map' + (mini ? ' mini' : '')}>
       {!mini && (
         <div className="po-zoom">
-          <span aria-live="polite">{nations[hover]?.name || '국가를 선택해 보세요'}</span>
+          <span aria-live="polite">{nations[hover]?.name || `주요 국가·지역 ${codes.length}곳`}</span>
           <button disabled={zoom === 1} aria-label="지도 축소" onClick={() => setZoom(zoom - 1)}>
             <Minus size={16} />
           </button>
@@ -126,9 +128,10 @@ export function WorldMap({
           viewBox="0 0 1080 432"
           style={{ width: zoom * 100 + '%' }}
           aria-label="세계 지도"
-          onMouseLeave={() => show('')}
         >
-          {shapes.map(([k, path]) => {
+          {regions.map(([k, path]) => {
+            if (!nations[k])
+              return <path key={k} d={path} fill="#232f40" stroke="#101c30" fillRule="evenodd" aria-hidden />;
             const intensity = values[k] ? Math.max(0.25, Math.pow(values[k] / max, 0.42)) : 0;
             const fill =
               k === hover || code === k
@@ -138,29 +141,25 @@ export function WorldMap({
                     ? '#ff876e'
                     : '#4c9bff'
                   : '#354459';
-            const country = (
-              <path
-                d={path}
-                fill={fill}
-                fillOpacity={k === hover || k === code ? 1 : intensity || 0.77}
-                stroke="#101c30"
-                strokeWidth="1.1"
-                fillRule="evenodd"
-              />
-            );
-            return nations[k] ? (
+            return (
               <a
                 href={uri('country/' + k + (parties ? '/power' : ''))}
                 key={k}
                 aria-label={nations[k].name}
                 tabIndex={-1}
                 onMouseEnter={() => show(k)}
+                onMouseLeave={() => show('')}
               >
                 <title>{nations[k].name}</title>
-                {country}
+                <path
+                  d={path}
+                  fill={fill}
+                  fillOpacity={k === hover || k === code ? 1 : intensity || 0.77}
+                  stroke="#101c30"
+                  strokeWidth="1.1"
+                  fillRule="evenodd"
+                />
               </a>
-            ) : (
-              <g key={k}>{country}</g>
             );
           })}
         </svg>
@@ -183,7 +182,7 @@ export function WorldMap({
               )}
             </>
           )}
-          <span>회색 · 비교 자료 없음</span>
+          <span>진회색 · 선택 범위 밖</span>
           <Source url="https://www.naturalearthdata.com/">Natural Earth</Source>
         </div>
       )}
@@ -219,7 +218,7 @@ function MapPanel({ conflict = false }: { conflict?: boolean }) {
       ) : (
         <>
           <p className="po-caption">
-            국제 기사 제목에서 국가명과 주요 인물을 찾은 횟수입니다. 한 기사가 여러 국가에 포함될 수 있습니다.
+            주요 국가·지역 {codes.length}곳의 이름이나 주요 인물이 기사 제목에 나온 횟수입니다. 한 기사가 여러 곳에 포함될 수 있습니다.
           </p>
           <CountrySelect value={selected} change={select} />
         </>
@@ -299,9 +298,9 @@ export function Compare({ kind = 'general' }: { kind?: string }) {
           : k === 'vdem'
             ? '선거와 결사·표현의 자유 등 선거민주주의 수준을 0~1로 표시합니다.'
             : kind === 'resource'
-              ? '2025년 생산량 기준입니다. 석유·가스는 에너지량, 광물은 채굴량 추정치입니다. 주요 생산국과 수출국의 순위는 다를 수 있습니다.'
+              ? '선정한 국가·지역의 2025년 생산량 기준입니다. 석유·가스는 에너지량, 광물은 채굴량 추정치입니다. 주요 생산국과 수출국의 순위는 다를 수 있습니다.'
               : kind === 'mil'
-                ? '공개 자료가 있는 국가 중 상위 8곳입니다. 병력은 2020년 자료이며 군사비·병력만으로 전투력을 판단할 수 없습니다.'
+                ? '선정한 국가·지역 중 공개 수치가 높은 8곳입니다. 병력은 2020년 자료이며 군사비·병력만으로 전투력을 판단할 수 없습니다.'
                 : '국가명 옆 연도는 관측 연도입니다. 국가를 누르면 프로필이 열려요.'}
       </p>
       <Source url={url}>{source}</Source>
@@ -331,7 +330,7 @@ const highlights: Record<string, string[]> = {
   ],
 };
 export function Country({ code, person, section }: { code: string; person?: string; section?: string }) {
-  const country = nations[code] || nations.JPN;
+  const country = nations[code];
   const { feed } = useDesk();
   const [tab, set] = useState(section || '개요');
   const { name, people, history, system, chamber, parties, metrics } = country;
@@ -580,8 +579,8 @@ export function Directory({ i }: { i: number }) {
         </select>
       </div>
       <div className="po-links">
-        <small>{found.length}곳</small>
-        {[...new Set(['JPN', 'USA', 'CHN', 'KOR', 'GBR', 'FRA', 'DEU', 'IND', ...found])]
+        <small>{q || region !== '전체' ? '검색 결과' : '주요 국가·지역'} {found.length}곳</small>
+        {[...new Set(['JPN', 'USA', 'CHN', 'KOR', 'RUS', 'GBR', 'FRA', 'DEU', 'IND', ...found])]
           .filter((k) => found.includes(k))
           .slice(0, 9)
           .map((k) => (
@@ -598,7 +597,7 @@ export function Directory({ i }: { i: number }) {
         />
       ) : (
         <p>
-          이 항목에서 찾을 수 없습니다. <Jump to="world/6" name="전체 국가 검색" />
+          이 항목에서 찾을 수 없습니다. <Jump to="world/6" name="주요 국가 보기" />
         </p>
       )}
     </>

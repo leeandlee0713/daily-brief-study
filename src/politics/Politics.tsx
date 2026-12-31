@@ -12,7 +12,6 @@ import {
   Vote,
   X,
   ArrowLeft,
-  Lightbulb,
 } from 'lucide-react';
 import {
   byCount,
@@ -253,7 +252,6 @@ function Today() {
     .sort((a, b) => b[1] - a[1]);
   const [code, n] = most[0] || ['JPN', 0];
   const country = nations[code];
-  const top = rank(feed, 'dom')[0];
   return (
     <>
       <div className="po-feature">
@@ -269,7 +267,7 @@ function Today() {
                 {country.name} <b>{n}건</b>
               </h2>
             </Link>
-            <p>국제 기사에서 가장 많이 언급된 해외 국가</p>
+            <p>국제 기사에서 가장 많이 언급된 주요국</p>
             <div className="po-links">
               {most.slice(1, 4).map(([k, num]) => (
                 <Link key={k} to={'country/' + k}>
@@ -293,14 +291,6 @@ function Today() {
           </Link>
         </section>
       </div>
-      {top && (
-        <Link to={'story/' + keyOf(top)} cls="po-focus">
-          <Lightbulb size={21} />
-          <b>주목할 변수 · {tag(top)}</b>
-          <span>{top.brief?.question || topics(top)[0]?.[3] || top.title}</span>
-          <ChevronRight size={16} />
-        </Link>
-      )}
       <div className="po-duo">
         {(['dom', 'world'] as const).map((scope) => (
           <section className="po-panel" key={scope}>
@@ -517,13 +507,18 @@ function Main() {
   }
   if (part === 'member') content = <Person id={decode(id)} />;
   else if (part === 'party') content = <Party name={decode(id)} />;
-  else if (part === 'country' && nations[id])
-    content = (
+  else if (part === 'country')
+    content = Object.hasOwn(nations, id) ? (
       <Country
         code={id}
         person={mode === 'person' ? p : undefined}
         section={mode === 'power' ? '정당·권력' : undefined}
       />
+    ) : (
+      <div className="po-summary">
+        <p>현재 제공하는 국가별 정치 프로필에 포함되지 않은 곳입니다.</p>
+        <Jump to="world/6" name="주요 국가 보기" />
+      </div>
     );
   else if (part === 'elections') content = <ElectionData />;
   else if (part === 'agenda') content = <Calendar />;
@@ -580,14 +575,17 @@ export default function Politics() {
   const [path, set] = useState(readHash);
   const [data, apply] = useState<[Feed, Roll]>();
   const [error, fail] = useState(false);
-  const [saved, update] = useState<Saved[]>(() => {
+  const [bookmarks, update] = useState<Saved[]>(() => {
     try {
       const items = JSON.parse(localStorage.getItem(storage) || '[]');
-      return Array.isArray(items) ? items : [];
+      return Array.isArray(items) ? items.filter((item) => typeof item?.path === 'string') : [];
     } catch {
       return [];
     }
   });
+  const saved = bookmarks.filter(
+    ({ path }) => !path.startsWith('country/') || Object.hasOwn(nations, path.split('/')[1]),
+  );
   const [warn, warning] = useState(false);
   useEffect(() => {
     function change() {
@@ -636,8 +634,8 @@ export default function Politics() {
   }, [title]);
   function save(x: Saved) {
     const list = saved.some((i) => i.path === x.path)
-      ? saved.filter((i) => i.path !== x.path)
-      : [x, ...saved];
+      ? bookmarks.filter((i) => i.path !== x.path)
+      : [x, ...bookmarks];
     try {
       localStorage.setItem(storage, JSON.stringify(list));
       update(list);

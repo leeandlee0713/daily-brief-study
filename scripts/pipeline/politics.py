@@ -165,7 +165,7 @@ def collect():
     past=str(today-dt.timedelta(days=30))
     jobs=[(tag,0) for tag in queries]
     history=old.get('history',{})
-    if not history.get(past): jobs.extend([('dom',30),('world',30)])
+
     rows=run(jobs,news,3)
     fresh=current_items(rows,old.get('items',[]))
     for date in {past,day,*[r['at'][:10] for r in fresh]}:
@@ -174,6 +174,19 @@ def collect():
     history={k:v for k,v in sorted(history.items()) if past<=k<=day}
     first=run([('경향신문','032'),('동아일보','020'),('중앙일보','025'),('한겨레','028'),('조선일보','023'),('한국일보','469')],papers,2)
     data=dict(updated=now.isoformat(timespec='minutes') if fresh and fresh!=old.get('items') else old.get('updated'),items=fresh,history=history,papers=first or old.get('papers',[]))
+    data['top']=old.get('top',[])
+    data['topDate']=old.get('topDate','')
+    data['priorBriefs']=old.get('priorBriefs',[])
+    if data['topDate']!=day:
+        try:
+            from top_news import update
+            edition=update(data['top'],now,fetch)
+            if len(edition)==10 and any(n['url'] not in {o['url'] for o in data['top']} for n in edition):
+                data['priorBriefs']=data['top']
+                data['top']=edition
+                data['topDate']=day
+        except Exception as err:
+            print('Keeping previous analysis',type(err).__name__)
     data['schedule']=[]
     for source,func in [('청와대',schedules),('연합뉴스',parliament)]:
         data['schedule'].extend(run([source],func) or [e for e in old.get('schedule',[]) if e['source']==source and e['date']>=day])

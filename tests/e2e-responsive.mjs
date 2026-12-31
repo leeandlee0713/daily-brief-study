@@ -133,7 +133,7 @@ async function main() {
         }
         if (isBriefing) {
           assert.deepEqual(await page.getByRole('tab').allTextContents(),
-            ['오늘 브리핑','시장·시세','경영동향','정치·사회','AI 트렌드','과학동향']);
+            ['오늘 브리핑','경제동향','경영동향','정치·사회','AI 트렌드','과학동향']);
           if(rt.id==='overview') assert.doesNotMatch(await page.locator('main').innerText(), /함께 공부할 개념|오늘의 질문/);
           if(rt.id==='ai'){
             const article=page.locator('.ai-top .headlines details').first();
@@ -186,9 +186,8 @@ async function main() {
           await page.locator('.po-nav').getByRole('link',{name:'국제정치'}).click();
           await page.getByRole('heading',{name:'세계 정치 이슈 TOP 5'}).waitFor();
           assert.equal(await page.locator('.po-news.ranked li').count(),5);
-          await page.getByRole('link',{name:'지난 쟁점 기록'}).click();
-          await page.locator('.po-reading details').first().waitFor();
-          assert.ok(await page.locator('.po-reading details').count() > 0);
+          assert.equal(await page.getByText('지난 쟁점 기록').count(),0);
+          assert.equal(await page.locator('.po-menu a').count(),24);
         }
         if (rt.id === 'ai') assert.ok(await page.locator('.fold-list .fold').count() > 0);
         if (metrics.iframeCount !== 0) {

@@ -1,5 +1,5 @@
 import { inflateRawSync } from "node:zlib";
-import { array, number, text } from "../assets/data-model.mjs";
+import { array, number, text } from "./assets/data-model.mjs";
 
 export function plainText(input) {
   return String(input || "")

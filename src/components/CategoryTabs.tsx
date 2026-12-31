@@ -9,7 +9,7 @@ export const subjectNames: Record<SubjectId, string> = {
 
 export const briefingTabs = [
   { id: 'overview', name: '오늘 브리핑', href: '#/briefing' },
-  { id: 'market', name: '시장·시세', href: '#/briefing/market' },
+  { id: 'market', name: '경제동향', href: '#/briefing/market' },
   { id: 'business', name: '경영동향', href: '#/briefing/business' },
   { id: 'policy', name: '정치·사회', href: '#/briefing/policy' },
   { id: 'ai', name: 'AI 트렌드', href: '#/briefing/ai' },

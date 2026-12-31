@@ -1,11 +1,33 @@
 import countries from './countries.json';
 
-export type Story = { title: string; url: string; source: string; at: string; tags: string[]; scope: string };
+export type Brief = {
+  head: string;
+  summary: string;
+  figures: [string, string][];
+  history: string[];
+  people: [string, string][];
+  question: string;
+  issue: string;
+  next: string;
+  mode: 'edition' | 'auto';
+};
+export type Story = {
+  brief?: Brief;
+  title: string;
+  url: string;
+  source: string;
+  at: string;
+  tags: string[];
+  scope: string;
+};
 export type Member = { name: string; party: string; district: string; committee: string; won: string };
 export type Roll = { date: string; url: string; members: Member[] };
 export type Feed = {
   updated: string;
   checked?: Partial<Record<'polls' | 'bills' | 'elections', string>>;
+  top?: Story[];
+  topDate?: string;
+  priorBriefs?: Story[];
   items: Story[];
   history: Record<string, Story[]>;
   polls: {
@@ -120,27 +142,11 @@ export const lists = {
   ],
 };
 export type Scope = keyof typeof lists;
-export const specials = [
-  '오늘의 정치인 3인',
-  '오늘의 국가 1개국',
-  '정치권 인물 관계망',
-  '30일 전과 오늘',
-  '언론이 놓친 이슈',
-  '정치 시그널',
-  '외신이 바라본 한국',
-  '오늘의 정치 용어',
-  '역사 속 유사 사례',
-  '오늘의 핵심 질문',
-];
 export const label = (path: string) => {
   const [s, i] = path.split('/');
   if (s === 'elections') return '선거 데이터';
   if (s === 'weekly') return '주간 정세보고';
-  return s === 'extra'
-    ? specials[+i]
-    : s === 'country'
-      ? nations[i]?.name
-      : lists[s as Scope]?.[+i] || pages[s];
+  return s === 'country' ? nations[i]?.name : lists[s as Scope]?.[+i] || pages[s];
 };
 const names: Record<string, RegExp> = {
   KOR: /대한민국|한국(?!당)|한미|한일|한중|국회|여야|더불어민주당|국민의힘|이재명|청와대|Seoul|South Korea/i,
@@ -251,6 +257,7 @@ export function topics(s: Story) {
 }
 export const tag = (s: Story) => topics(s)[0]?.[0] || (scopeOf(s) === 'dom' ? '국내정치' : '국제정치');
 export function scopeOf(s: Story): Scope {
+  if (s.brief) return s.scope === 'world' ? 'world' : 'dom';
   if (
     /미중|미·중|한일 정상|한미 정상|프랑스|영국 |독일 |가자지구|시진핑|북미 |대북제재|쿠데타|해외 정상|유럽연합|對中/.test(
       s.title,
@@ -297,6 +304,7 @@ export function diverse(rows: Story[], limit = 10) {
   return result;
 }
 export function rank(feed: Feed, scope: Scope) {
+  if (feed.top?.length) return feed.top.filter((s) => s.scope === scope && s.brief).slice(0, 5);
   const rows = feed.items.filter(
     (n) =>
       scopeOf(n) === scope &&

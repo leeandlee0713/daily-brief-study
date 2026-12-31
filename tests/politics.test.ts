@@ -12,7 +12,6 @@ import {
   nations,
   rank,
   scopeOf,
-  specials,
   topics,
   type Feed,
   type Roll,
@@ -30,12 +29,11 @@ const sample = (title: string, scope = 'dom'): Story => ({
   url: 'https://example.org/' + encodeURIComponent(title),
 });
 
-test('politics navigation has two sets of 24 topics and ten connected notes', () => {
+test('politics navigation has two sets of 24 topics', () => {
   for (const scope of ['dom', 'world'] as const) {
     assert.equal(new Set(lists[scope]).size, 24);
     lists[scope].forEach((s, i) => assert.equal(label(scope + '/' + i), s));
   }
-  assert.equal(new Set(specials).size, 10);
   for (const s of feed.items) for (const [, , path] of topics(s)) assert.ok(label(path), path);
 });
 test('politics distinguishes governments and links country profiles', () => {
@@ -46,7 +44,7 @@ test('politics distinguishes governments and links country profiles', () => {
   assert.ok(!linked('추가 협상 가능한가나').includes('GHA'));
   assert.ok(!topics(sample('국무총리 간담회')).some((t) => t[0] === '외교·정상'));
   assert.equal(topics(sample('국내 총선 후보'))[0][2], 'elections');
-  assert.ok(!rank({ ...feed, items: [sample('정부 우수기관 국무총리 표창 수상')] }, 'dom').length);
+  assert.ok(!rank({ ...feed, top: [], items: [sample('정부 우수기관 국무총리 표창 수상')] }, 'dom').length);
 });
 test('politics ranks different stories, uses KST dates and supports Unicode bookmarks', () => {
   assert.equal(dateKey(new Date('2026-12-31T15:00:00Z')), '2027-01-01');

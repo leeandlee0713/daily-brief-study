@@ -1,0 +1,341 @@
+{
+ "countries": {
+  "KOR": [
+   "한국",
+   "동아시아",
+   "반도체·자동차·정유",
+   "https://companiesmarketcap.com/south-korea/largest-companies-in-south-korea-by-market-cap/"
+  ],
+  "USA": [
+   "미국",
+   "북미",
+   "소프트웨어·에너지·반도체",
+   "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/"
+  ],
+  "CHN": [
+   "중국",
+   "동아시아",
+   "전자기기·배터리·금융",
+   "https://companiesmarketcap.com/china/largest-companies-in-china-by-market-cap/"
+  ],
+  "JPN": [
+   "일본",
+   "동아시아",
+   "자동차·전자부품·산업기계",
+   "https://companiesmarketcap.com/japan/largest-companies-in-japan-by-market-cap/"
+  ],
+  "DEU": [
+   "독일",
+   "유럽",
+   "자동차·제약·산업 소프트웨어",
+   "https://companiesmarketcap.com/germany/largest-companies-in-germany-by-market-cap/"
+  ],
+  "GBR": [
+   "영국",
+   "유럽",
+   "금융·에너지·항공기 엔진",
+   "https://companiesmarketcap.com/united-kingdom/largest-companies-in-the-uk-by-market-cap/"
+  ],
+  "IND": [
+   "인도",
+   "남아시아·동남아",
+   "정유·제약·정보통신",
+   "https://companiesmarketcap.com/india/largest-companies-in-india-by-market-cap/"
+  ],
+  "FRA": [
+   "프랑스",
+   "유럽",
+   "항공기·명품·제약",
+   "https://companiesmarketcap.com/france/largest-companies-in-france-by-market-cap/"
+  ],
+  "ITA": [
+   "이탈리아",
+   "유럽",
+   "의약품·주얼리·자동차",
+   "https://companiesmarketcap.com/italy/largest-companies-in-italy-by-market-cap/"
+  ],
+  "BRA": [
+   "브라질",
+   "중남미",
+   "원유·대두·철광석",
+   "https://companiesmarketcap.com/brazil/largest-companies-in-brazil-by-market-cap/"
+  ],
+  "CAN": [
+   "캐나다",
+   "북미",
+   "에너지·은행·자동차",
+   "https://companiesmarketcap.com/canada/largest-companies-in-canada-by-market-cap/"
+  ],
+  "AUS": [
+   "호주",
+   "오세아니아",
+   "광업·천연가스·금융",
+   "https://companiesmarketcap.com/australia/largest-companies-in-australia-by-market-cap/"
+  ],
+  "ESP": [
+   "스페인",
+   "유럽",
+   "정유·자동차·패션 유통",
+   "https://companiesmarketcap.com/spain/largest-companies-in-spain-by-market-cap/"
+  ],
+  "MEX": [
+   "멕시코",
+   "북미",
+   "자동차·원유·통신",
+   "https://companiesmarketcap.com/mexico/largest-companies-in-mexico-by-market-cap/"
+  ],
+  "IDN": [
+   "인도네시아",
+   "남아시아·동남아",
+   "석탄·팜유·니켈",
+   "https://companiesmarketcap.com/indonesia/largest-companies-in-indonesia-by-market-cap/"
+  ],
+  "NLD": [
+   "네덜란드",
+   "유럽",
+   "반도체 장비·기계·정유",
+   "https://companiesmarketcap.com/netherlands/largest-companies-in-the-netherlands-by-market-cap/"
+  ],
+  "TUR": [
+   "튀르키예",
+   "중동·아프리카",
+   "자동차·정유·귀금속",
+   "https://companiesmarketcap.com/turkey/largest-companies-in-turkey-by-market-cap/"
+  ],
+  "SAU": [
+   "사우디아라비아",
+   "중동·아프리카",
+   "원유·정유·석유화학",
+   "https://companiesmarketcap.com/saudi-arabia/largest-companies-in-saudi-arabia-by-market-cap/"
+  ],
+  "CHE": [
+   "스위스",
+   "유럽",
+   "제약·귀금속·식품",
+   "https://companiesmarketcap.com/switzerland/largest-companies-in-switzerland-by-market-cap/"
+  ],
+  "POL": [
+   "폴란드",
+   "유럽",
+   "배터리·자동차·에너지",
+   "https://companiesmarketcap.com/poland/largest-companies-in-poland-by-market-cap/"
+  ],
+  "SWE": [
+   "스웨덴",
+   "유럽",
+   "산업기계·자동차·바이오",
+   "https://companiesmarketcap.com/sweden/largest-companies-in-sweden-by-market-cap/"
+  ],
+  "SGP": [
+   "싱가포르",
+   "남아시아·동남아",
+   "금융·반도체·정유",
+   "https://companiesmarketcap.com/singapore/largest-companies-in-singapore-by-market-cap/"
+  ],
+  "ISR": [
+   "이스라엘",
+   "중동·아프리카",
+   "의약품·전자부품·방산",
+   "https://companiesmarketcap.com/israel/largest-companies-in-israel-by-market-cap/"
+  ],
+  "THA": [
+   "태국",
+   "남아시아·동남아",
+   "컴퓨터 부품·반도체·자동차",
+   "https://companiesmarketcap.com/thailand/largest-companies-in-thailand-by-market-cap/"
+  ],
+  "VNM": [
+   "베트남",
+   "남아시아·동남아",
+   "전자기기·컴퓨터 부품·태양광",
+   "https://companiesmarketcap.com/vietnam/largest-companies-in-vietnam-by-market-cap/"
+  ],
+  "MYS": [
+   "말레이시아",
+   "남아시아·동남아",
+   "반도체·정유·천연가스",
+   "https://companiesmarketcap.com/malaysia/largest-companies-in-malaysia-by-market-cap/"
+  ],
+  "ZAF": [
+   "남아프리카공화국",
+   "중동·아프리카",
+   "광업·귀금속·자동차",
+   "https://companiesmarketcap.com/south-africa/largest-companies-in-south-africa-by-market-cap/"
+  ],
+  "NZL": [
+   "뉴질랜드",
+   "오세아니아",
+   "유제품·축산·목재",
+   "https://companiesmarketcap.com/new-zealand/largest-companies-in-new-zealand-by-market-cap/"
+  ],
+  "FIN": [
+   "핀란드",
+   "유럽",
+   "산림·펄프·통신 장비",
+   "https://companiesmarketcap.com/finland/largest-companies-in-finland-by-market-cap/"
+  ],
+  "CHL": [
+   "칠레",
+   "중남미",
+   "구리·리튬·과일",
+   "https://companiesmarketcap.com/chile/largest-companies-in-chile-by-market-cap/"
+  ],
+  "DNK": [
+   "덴마크",
+   "유럽",
+   "제약·해운·식품",
+   "https://companiesmarketcap.com/denmark/largest-companies-in-denmark-by-market-cap/"
+  ],
+  "NOR": [
+   "노르웨이",
+   "유럽",
+   "원유·천연가스·수산",
+   "https://companiesmarketcap.com/norway/largest-companies-in-norway-by-market-cap/"
+  ],
+  "BEL": [
+   "벨기에",
+   "유럽",
+   "제약·정유·음료",
+   "https://companiesmarketcap.com/belgium/largest-companies-in-belgium-by-market-cap/"
+  ]
+ },
+ "products": {
+  "Aircraft nes of an unladen weight exceeding 15,": "대형 항공기",
+  "Aluminium unwrought, alloyed": "알루미늄 합금",
+  "Art. of jewellery and pts thereof of/o prec mtl": "귀금속 장신구",
+  "Automobiles nes including gas turbine powered": "기타 승용차",
+  "Automobiles with reciprocating piston engine di": "가솔린 승용차",
+  "Bituminous coal, not agglomerated": "유연탄",
+  "Butter and other fats and oils derived from mil": "버터·유지방",
+  "Cherries, fresh": "생체리",
+  "Cigarettes containing tobacco": "담배",
+  "Coniferous wood sawn or chipped lengthwise, sli": "침엽수 제재목",
+  "Copper cathodes and sections of cathodes unwrou": "정제 구리",
+  "Copper ores and concentrates": "구리 광석",
+  "Copper unrefined, copper anodes for electrolyti": "비정제 구리",
+  "Cruise ships, excursion boats etc principally d": "여객선",
+  "Diamonds non-industrial nes excluding mounted o": "가공 다이아몬드",
+  "Diamonds non-industrial unworked or simply sawn": "다이아몬드 원석",
+  "Diesel powered trucks with a GVW not exceeding": "디젤 화물차",
+  "Digital process units whether or not presented": "디지털 처리 장치",
+  "Electric accumulators, nes": "기타 축전지",
+  "Electric generating sets, nes": "발전기 세트",
+  "Ferro-chromium containing by weight more than 4": "페로크롬",
+  "Ferro-nickel": "페로니켈",
+  "Ferrous waste and scrap, iron or steel, nes": "철강 스크랩",
+  "Fresh or chilled Pacific, Atlantic and Danube s": "신선·냉장 연어",
+  "Frozen boneless bovine meat": "냉동 쇠고기",
+  "Frozen unboned meat of sheep": "냉동 양고기",
+  "Gas powered trucks with a GVW not exceeding fiv": "가솔린 화물차",
+  "Gold in oth semi-manufactured forms,non-monetar": "비화폐용 금 반제품",
+  "Gold in unwrought forms non-monetary": "비화폐용 금 원재료",
+  "Heterocyclic compounds with nitrogen hetero-ato": "질소 헤테로고리 화합물",
+  "Human and animal blood; microbial cultures; tox": "혈액·미생물 배양체 등",
+  "Instruments and appliances used in medical or v": "의료·수의용 기기",
+  "Lithium carbonates": "탄산리튬",
+  "Live swine weighing <50kg (excl. pure-bred bree": "생돈",
+  "Machines & mechanical appliances nes having ind": "기타 기계류",
+  "Maize (excl. seed)": "옥수수",
+  "Milk and cream in solid forms of >1.5% fat, uns": "분유·크림 분말",
+  "Monolithic integrated circuits, digital": "디지털 집적회로",
+  "Multi-ply paper and paperboard, coated...": "도포 판지",
+  "Natural gas in gaseous state": "기체 천연가스",
+  "Natural gas, liquefied": "액화천연가스",
+  "New stamps; stamp-impressed paper; banknotes; c": "우표·은행권 등",
+  "Nickel mattes": "니켈 매트",
+  "Non-agglomerated iron ores and concentrates": "철광석",
+  "Oil-cake and other solid residues, of soya-bean": "대두박",
+  "Other coal, not agglomerated, nes": "기타 석탄",
+  "Other fertilizers, nes": "기타 비료",
+  "Other hormones and derivatives, nes; other ster": "호르몬·유도체",
+  "Other medicaments of mixed or unmixed products,": "의약품",
+  "Other mineral substances, nes": "기타 광물",
+  "Palm oil (excl. crude) and liquid fractions": "정제 팜유",
+  "Parts and accessories of automatic data process": "컴퓨터 부품",
+  "Parts and accessories of bodies nes for motor v": "자동차 차체 부품",
+  "Parts of electrical apparatus for line telephon": "유선 통신기기 부품",
+  "Parts of electronic integrated circuits and mic": "집적회로 부품",
+  "Parts of turbo-jets or turbo-propellers": "항공기 엔진 부품",
+  "Petroleum oils and oils obtained from bituminou": "원유",
+  "Petroleum oils, etc, (excl. crude); preparation": "석유 정제품",
+  "Photosensitive semiconductor devices,photovolta": "광전지·감광 반도체",
+  "Polyethylene having a specific gravity <0.94, i": "저밀도 폴리에틸렌",
+  "Polypropylene, in primary forms": "폴리프로필렌",
+  "Potassium chloride": "염화칼륨",
+  "Propane, liquefied": "액화 프로판",
+  "Raw cane sugar, in solid form": "사탕수수 원당",
+  "Semi-bleached or bleached coniferous chemical w": "침엽수 화학펄프",
+  "Soya beans": "대두",
+  "Spelt, common wheat and meslin": "밀·메슬린",
+  "Storage units, whether or not presented with th": "저장장치",
+  "Tansmissions for motor vehicles": "자동차 변속기",
+  "Television receivers including video monitors a": "TV·모니터",
+  "Transmission apparatus, for radioteleph incorpo": "무선 송수신기",
+  "Turbo-jets of a thrust exceeding 25 KN": "터보제트 엔진",
+  "Untreated coniferous wood in the rough...": "침엽수 원목",
+  "Vaccines for human medicine": "인체용 백신",
+  "Wrist-watches with automatic winding nes": "자동식 손목시계"
+ },
+ "partners": {
+  "Argentina": "아르헨티나",
+  "Australia": "호주",
+  "Belgium": "벨기에",
+  "Brazil": "브라질",
+  "Bunkers": "선박용품",
+  "Canada": "캐나다",
+  "China": "중국",
+  "Czech Republic": "체코",
+  "Denmark": "덴마크",
+  "Finland": "핀란드",
+  "France": "프랑스",
+  "Germany": "독일",
+  "Hong Kong, China": "홍콩",
+  "India": "인도",
+  "Indonesia": "인도네시아",
+  "Iraq": "이라크",
+  "Ireland": "아일랜드",
+  "Italy": "이탈리아",
+  "Japan": "일본",
+  "Korea, Rep.": "한국",
+  "Malaysia": "말레이시아",
+  "Mexico": "멕시코",
+  "Mozambique": "모잠비크",
+  "Netherlands": "네덜란드",
+  "Norway": "노르웨이",
+  "Other Asia, nes": "기타아시아",
+  "Poland": "폴란드",
+  "Portugal": "포르투갈",
+  "Russian Federation": "러시아",
+  "Saudi Arabia": "사우디아라비아",
+  "Singapore": "싱가포르",
+  "Spain": "스페인",
+  "Special Categories": "특수분류",
+  "Sweden": "스웨덴",
+  "Switzerland": "스위스",
+  "Thailand": "태국",
+  "Turkey": "튀르키예",
+  "United Arab Emirates": "아랍에미리트",
+  "United Kingdom": "영국",
+  "United States": "미국",
+  "Unspecified": "미분류",
+  "Vietnam": "베트남"
+ },
+ "wb": {
+  "pop": "SP.POP.TOTL",
+  "gdp": "NY.GDP.MKTP.CD",
+  "real": "NY.GDP.MKTP.KD",
+  "growth": "NY.GDP.MKTP.KD.ZG",
+  "pp": "NY.GDP.PCAP.CD",
+  "inflation": "FP.CPI.TOTL.ZG",
+  "jobs": "SL.UEM.TOTL.ZS",
+  "exports": "NE.EXP.GNFS.CD",
+  "imports": "NE.IMP.GNFS.CD",
+  "manufacturing": "NV.IND.MANF.ZS",
+  "services": "NV.SRV.TOTL.ZS",
+  "farm": "NV.AGR.TOTL.ZS",
+  "industry": "NV.IND.TOTL.ZS",
+  "account": "BN.CAB.XOKA.GD.ZS",
+  "exGoods": "TX.VAL.MRCH.CD.WT",
+  "imGoods": "TM.VAL.MRCH.CD.WT"
+ }
+}

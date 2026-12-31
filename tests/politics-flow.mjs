@@ -8,25 +8,20 @@ const base = (live || server.resolvedUrls.local[0]) + '#/briefing/policy';
 const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
 const routes = ['dom', 'world']
   .flatMap((scope) => Array.from({ length: 24 }, (_, i) => scope + '/' + i))
-  .concat(
-    Array.from({ length: 10 }, (_, i) => 'extra/' + i),
-    [
-      'weekly',
-      'risks',
-      'agenda',
-      'data',
-      'lab',
-      'saved',
-      'elections',
-      'country/USA/person/0',
-      'country/CHN/person/0',
-      'country/JPN',
-      'country/JPN/power',
-      'archive/dom',
-      'archive/world',
-      'today',
-    ],
-  );
+  .concat([
+    'weekly',
+    'risks',
+    'agenda',
+    'data',
+    'lab',
+    'saved',
+    'elections',
+    'country/USA/person/0',
+    'country/CHN/person/0',
+    'country/JPN',
+    'country/JPN/power',
+    'today',
+  ]);
 const errors = [];
 try {
   for (const width of [320, 390, 1280]) {
@@ -73,7 +68,11 @@ try {
     for (const path of [...stories, ...routes]) {
       await go(path);
       await check();
-      if (path.startsWith('story/')) assert.equal(await stack.locator('.po-source').count(), 1);
+      if (path.startsWith('story/')) {
+        assert.equal(await stack.locator('.analysis h3').count(), 5);
+        const url = await stack.locator('a.an-original:last-child').getAttribute('href');
+        assert.ok(url.startsWith('https://') && !url.includes('news.google.com'));
+      }
       if (width === 390 && (await stack.getByText('최근 수집한 기사 중', { exact: false }).count()))
         console.log('No matching articles:', path);
     }

@@ -6,6 +6,7 @@ import { formatKst, formatSignedPct } from '../lib/dataLoader';
 import { IndustryView, ScienceView, AINews } from './Trends';
 import { Sparkline } from './Sparkline';
 
+const Economy = lazy(()=>import('../economy/Economy'));
 const Politics = lazy(()=>import('../politics/Politics'));
 
 export type BriefingSubTab = 'overview' | 'market' | 'business' | 'policy' | 'ai' | 'science';
@@ -19,25 +20,6 @@ interface BriefingViewProps {
   onOpenStudyCard: (subject: SubjectId, cardId: string) => void;
 }
 const CORE_SYMBOLS = ['^KS11', '^KQ11', '^GSPC', '^IXIC', 'KRW=X', '^TNX'];
-
-function DeltaBadge({ pct }: { pct: number | null | undefined }) {
-  const f = formatSignedPct(pct);
-  const color = f.tone === 'up' ? 'var(--up)' : f.tone === 'down' ? 'var(--down)' : 'var(--flat)';
-  const bg = f.tone === 'up' ? 'var(--up-soft)' : f.tone === 'down' ? 'var(--down-soft)' : 'var(--bg-sunk)';
-  return (
-    <span
-      className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold tnum"
-      style={{ color, backgroundColor: bg }}
-    >
-      <span aria-hidden="true">{f.arrow}</span>
-      <span>{f.text}</span>
-      <span className="sr-only">{f.sr}</span>
-    </span>
-  );
-}
-
-const marketNames: Record<string,string> = {all:'전체',equities:'주식',rates:'금리',fx:'환율',commodities:'원자재',risk:'위험 지표',sector:'업종'};
-const zones: Record<string,string> = { 'extreme fear':'극심한 공포', fear:'공포', neutral:'중립', greed:'탐욕', 'extreme greed':'극심한 탐욕' };
 
 function price(q: NormalizedQuote) {
   if (q.price == null) return '—';
@@ -90,8 +72,6 @@ export function BriefingView({
   onOpenStudyCard,
 }: BriefingViewProps) {
   const [expandedTopic, setExpandedTopic] = useState<string | null>(null);
-  const [marketGroup, setMarketGroup] = useState<string>('all');
-
   const coreQuotes = useMemo(() => {
     if (!bundle) return [];
     return CORE_SYMBOLS.map((sym) => bundle.market.quotes.find((q) => q.symbol === sym)).filter(
@@ -99,20 +79,8 @@ export function BriefingView({
     );
   }, [bundle]);
 
-  const marketGroups = useMemo(() => {
-    if (!bundle) return ['all'];
-    const set = new Set(bundle.market.quotes.map((q) => q.group).filter(Boolean));
-    return ['all', ...Array.from(set)];
-  }, [bundle]);
-
-  const filteredQuotes = useMemo(() => {
-    if (!bundle) return [];
-    if (marketGroup === 'all') return bundle.market.quotes;
-    return bundle.market.quotes.filter((q) => q.group === marketGroup);
-  }, [bundle, marketGroup]);
-
   if (subTab === 'policy') return <Suspense fallback={<p role="status">정세보고를 불러오고 있어요.</p>}>
-    <Politics issues={bundle?.issues}/>
+    <Politics/>
   </Suspense>;
 
   if (loading) {
@@ -141,7 +109,7 @@ export function BriefingView({
     );
   }
 
-  const { today, desk, fearGreed, aiTrends } = bundle;
+  const { today, desk, aiTrends } = bundle;
 
 
   const lead = bundle.market.quotes.find(q => q.symbol === today.instrumentId);
@@ -153,78 +121,9 @@ export function BriefingView({
     })),
   })) ?? aiTrends?.categories?.map(c => ({ ...c, unit:'', models:c.models ?? [] }));
 
-  if (subTab === 'market') {
-    return (
-      <div className="page-stack panel-enter">
-        <section className="surface-card">
-          <div className="block-heading"><h1>시장·시세</h1><span>{formatKst(bundle.market.updatedAtIso)}</span></div>
-          {fearGreed && (
-            <details className="fold">
-              <summary>공포·탐욕 지수 <b>{fearGreed.score.toFixed(1)} · {zones[fearGreed.zone] ?? fearGreed.zone}</b><ChevronDown size={18}/></summary>
-              <div className="detail-copy">
-                <p>CNN · {formatKst(fearGreed.as_of)} KST</p>
-                {fearGreed.previous && <p>전일 {fearGreed.previous.close} · 1주 전 {fearGreed.previous.week} · 한 달 전 {fearGreed.previous.month} · 1년 전 {fearGreed.previous.year}</p>}
-                {fearGreed.parts?.map(item => <p key={item.key}>{item.name} · {item.score.toFixed(1)}</p>)}
-              </div>
-            </details>
-          )}
-        </section>
-        <section className="surface-card quotes-table">
-          <div className="course-filters" role="group" aria-label="지표 분류">
-            {marketGroups.map(g => (
-              <button key={g} type="button" aria-pressed={marketGroup===g} onClick={() => setMarketGroup(g)}>{marketNames[g] ?? g}</button>
-            ))}
-          </div>
-            <div className="table-scroll">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border-strong)', color: 'var(--ink-muted)' }}>
-                    <th className="py-2.5 px-2 text-left font-semibold">종목 / 지표</th>
-                    <th className="py-2.5 px-2 text-right font-semibold">현재가</th>
-                    <th className="py-2.5 px-2 text-right font-semibold">전일 대비</th>
-                    <th className="py-2.5 px-2 text-right font-semibold hidden sm:table-cell">52주 고점 대비</th>
-                    <th className="py-2.5 px-2 text-right font-semibold hidden md:table-cell">추이</th>
-                    <th className="py-2.5 px-2 text-right font-semibold">거래일</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredQuotes.map((q) => {
-                    const f = formatSignedPct(q.changePct);
-                    return (
-                      <tr key={q.symbol} style={{ borderBottom: '1px solid var(--border-hairline)' }}>
-                        <td className="py-2.5 px-2">
-                          <div className="font-semibold">{q.label}</div>
-                          <div className="text-[11px] tnum" style={{ color: 'var(--ink-muted)' }}>
-                            {q.symbol}
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-2 text-right font-semibold tnum whitespace-nowrap">
-                          {price(q)}
-                        </td>
-                        <td className="py-2.5 px-2 text-right whitespace-nowrap">
-                          <DeltaBadge pct={q.changePct} />
-                        </td>
-                        <td className="py-2.5 px-2 text-right tnum hidden sm:table-cell whitespace-nowrap" style={{ color: 'var(--ink-secondary)' }}>
-                          {q.drawdownPct !== null ? `${q.drawdownPct.toFixed(1)}%` : '—'}
-                        </td>
-                        <td className="py-2.5 px-2 hidden md:table-cell">
-                          <div className="flex justify-end">
-                            <Sparkline series={q.series} tone={f.tone} width={68} height={22} />
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-2 text-right text-xs tnum whitespace-nowrap" style={{ color: 'var(--ink-muted)' }}>
-                          {q.tradingDate}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-    );
-  }
+  if (subTab === 'market') return <Suspense fallback={<p role="status">경제동향을 불러오고 있어요.</p>}>
+    <Economy bundle={bundle}/>
+  </Suspense>;
 
   if (subTab === 'business') return <IndustryView/>;
   if (subTab === 'science') return <ScienceView/>;

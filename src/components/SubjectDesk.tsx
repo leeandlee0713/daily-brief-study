@@ -1,3 +1,4 @@
+import { ReadingLibrary } from './ReadingLibrary';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Brain, Check, ChevronRight, Search, Plus } from 'lucide-react';
 import type { StudyTopic, StudyQuestion, SubjectManifest } from '../types/app';
@@ -24,12 +25,12 @@ interface DeskProps {
 export function SubjectDesk({ subject, topics, questions, selected, detail, navigate, start }: DeskProps) {
   const {snap, toggleCompleted,toggleBookmark,addCardToSrs} = useAppStore();
   const initial = { subject:subject.id, practice:false, section:subject.sections[0], group:'', level:0,
-    search:'', saved:false, page:1, size:10, expanded:'', extra:false, mask:clearMask, offset:0 };
+    search:'', saved:false, page:1, size:10, expanded:'', extra:false, mask:clearMask, offset:0, unit:'', previewsOnly:false };
   type Desk = typeof initial;
   const restore = ():Desk => history.state?.desk?.subject===subject.id ? {...initial,...history.state.desk} : initial;
   // Keep filters on the current entry. Only switching screens creates a new Back step.
   const [desk,setDesk] = useState(restore);
-  const {practice,section,group,level,search,saved,page,size,expanded,extra,mask,offset} = desk;
+  const {practice,section,group,level,search,saved,page,size,expanded,extra,mask,unit,previewsOnly} = desk;
   const patch = (values:Partial<Desk>) => setDesk(prev=>({...prev,...values}));
   const route = '#/study/'+subject.id;
   useLayoutEffect(() => {
@@ -52,6 +53,7 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
   const bank = useMemo(() => [...questions,...words], [questions,words]);
   const toeic = section==='토익 LC' || section==='토익 RC';
   const official = practice && (section==='독해' || (toeic && !extra)) && subject.id==='english';
+  const readingQuiz = official && section==='독해';
   const questionList = bank.filter(q => q.section===section && Boolean(q.exam)===official);
   const learningSections = subject.sections.filter(s => subject.id!=='english' || !['토익 RC','토익 LC','독해'].includes(s));
   const quizSections = subject.sections.filter(s => bank.some(q => q.section===s));
@@ -71,9 +73,13 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
   const pages = Math.max(1, Math.ceil(visible.length/perPage));
   const current = Math.min(page,pages);
   const rows = visible.slice((current-1)*perPage,current*perPage);
-  const pool = questionList.filter(t=>(!group || t.group===group) && (!level || level===t.level));
+  const byYear = questionList.filter(t=>(!group || t.group===group) && (!level || level===t.level)
+    && (!readingQuiz || !previewsOnly || t.exam?.preview));
+  const units = readingQuiz ? [...new Set(byYear.map(q=>q.exam?.unit))] : [];
+  const pool = readingQuiz && unit ? byYear.filter(q=>q.exam?.unit===unit) : byYear;
+  const offset = desk.offset<pool.length ? desk.offset : 0;
   const available = pool.length-offset;
-  const sizes = [...new Set((official?[5,10,20,available]:[5,10,20]).map(n=>Math.min(n,available)))];
+  const sizes = [...new Set((official && available<=236?[5,10,20,available]:[5,10,20]).map(n=>Math.min(n,available)))];
   const count = sizes.includes(Math.min(size,available)) ? Math.min(size,available) : Math.min(10,available);
   const pageRange = (n:number) => {
     const start = (n-1)*perPage, end = Math.min(start+perPage,visible.length)-1;
@@ -81,7 +87,7 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
     return [...new Set([visible[start]?.year,visible[end]?.year])].join(' – ');
   };
 
-  const reset = () => patch({search:'',group:'',level:0,saved:false,page:1,expanded:'',offset:0});
+  const reset = () => patch({search:'',group:'',level:0,saved:false,page:1,expanded:'',offset:0,unit:'',previewsOnly:false});
   const pick = (next:string, quiz=practice) => {
     if (!selected && next===section && quiz===practice) return;
     if (selected) navigate(route);
@@ -170,14 +176,19 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
             <h2>{section}{practice?' 퀴즈':''}</h2>
             <span>{practice ? pool.length.toLocaleString()+'문항' : '완료 '+cards.filter(t=>completed.has(key(t))).length+' / '+cards.length.toLocaleString()}</span>
           </div>
+          {readingQuiz && <div className="desk-actions exam-sources" role="group" aria-label="독해 범위">
+            <button aria-pressed={!previewsOnly} onClick={()=>patch({previewsOnly:false,unit:'',offset:0})}>전 문항</button>
+            <button aria-pressed={previewsOnly} onClick={()=>patch({previewsOnly:true,unit:'',offset:0})}>미리보기</button>
+          </div>}
           {practice && toeic && <div className="desk-actions exam-sources" role="group" aria-label="문제 출처">
             {['공식 샘플','추가 연습'].map((label,i)=><button key={label} aria-pressed={extra===Boolean(i)}
               onClick={()=>{reset();patch({extra:Boolean(i)});}}>{label}</button>)}
           </div>}
           {groups.length>1 && <div className={'desk-groups no-scrollbar'+(official?' exam-groups':'')} ref={filters}>
             {['',...groups].map(g => <button key={g} aria-pressed={group===g}
-              onClick={e=>{patch({group:g,page:1,expanded:'',offset:0});e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>{g||'전체'}</button>)}
+              onClick={e=>{patch({group:g,page:1,expanded:'',offset:0,unit:''});e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>{g||'전체'}</button>)}
           </div>}
+          {readingQuiz && !previewsOnly && <ReadingLibrary group={group}/>}
           {!official && <div className="desk-tools">
             {!practice && <label><Search size={17}/><input type="search" value={search} placeholder={timeline?'사건, 연도, 시대 검색':'개념, 단어 검색'}
               aria-label={subject.name+' 검색'} onChange={e=>{patch({search:e.target.value,page:1});}}/></label>}
@@ -192,7 +203,13 @@ export function SubjectDesk({ subject, topics, questions, selected, detail, navi
           {practice ? <section className="quiz-pick">
             {official ? <div className="exam-info">
               <strong>{toeic?'ETS TOEIC® Listening & Reading':'EBS 수능특강 영어독해연습'}</strong>
-              <p>{toeic ? (section==='토익 LC'?'공식 샘플 · IIBC 듣기 음원':'공식 샘플 · ETS 정답표') : '2020–2026학년도 공개 미리보기 · 자체 풀이'}</p>
+              <p>{toeic ? (section==='토익 LC'?'공식 샘플 · IIBC 듣기 음원':'공식 샘플 · ETS 정답표') : previewsOnly ? '2020–2026학년도 공개 미리보기' : '01~12강 · Mini Test 1~3'}</p>
+              {readingQuiz && !previewsOnly && <label>단원 선택
+                <select value={unit} onChange={e=>patch({unit:e.target.value,offset:0})}>
+                  <option value="">전체 단원</option>
+                  {units.map(name=><option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>}
               <label>시작 문항
                 <select value={offset} onChange={e=>patch({offset:Number(e.target.value)})}>
                   {pool.map((q,i)=><option key={q.id} value={i}>{q.group} · {q.prompt.replace('ETS 공식 샘플 · ','')}</option>)}

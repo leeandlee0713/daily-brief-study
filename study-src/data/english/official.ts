@@ -1,3 +1,4 @@
+import { answerRows } from './readingIndex.ts';
 import type { StudyQuestion } from '../../../src/types/app';
 
 // Public preview page numbers (PDF index, starting at 1). Solutions are our own.
@@ -49,14 +50,41 @@ const previews: Preview[] = [
   ]],
 ];
 
+// Map printed pages to question numbers. A shared passage belongs to every question
+// in the set, including when a session starts in the middle of that set.
+export function readingPages(year:number, unit:number): number[][] {
+  if (unit>12) {
+    const p=150+26*(unit-13);
+    return Array.from({length:28},(_,i)=>i<23?[p+i]:i<25?[p+23]:[p+24,p+25]);
+  }
+  const start=6+12*(unit-1);
+  const shared = year===2026 ? (unit>8?2:0) : (unit>8?3:unit>4?2:0);
+  if (!shared) return Array.from({length:12},(_,i)=>[start+i]);
+  return [start,start+6].flatMap(p=>[
+    [p],[p+1],[p+2],[p+3],...Array.from({length:shared},()=>[p+4,p+5]),
+  ]);
+}
+
 const reading = previews.flatMap(([year,file,exercises,answers,notes]) => {
-  const url = 'https://lwdw.ebsi.co.kr/UpDown/LZ/bookimages/preview/' + encodeURIComponent(file);
-  return Array.from(answers, (key,i): StudyQuestion => ({
-    id: 'ebs-reading-' + year + '-' + (i+1), subject:'english', section:'독해', group:year+'학년도',
-    prompt: i < exercises ? '01강 · Exercise ' + (i+1) : 'Mini Test 1 · ' + (i+1-exercises) + '번',
-    options:['①','②','③','④','⑤'], answer:Number(key)-1, explanation:notes[i],
-    exam:{url,pages:[(year===2020 ? 7 : 6)+i]},
-  }));
+  const previewURL = 'https://lwdw.ebsi.co.kr/UpDown/LZ/bookimages/preview/' + encodeURIComponent(file);
+  return answerRows[year].flatMap((row,u)=>{
+    const unit = u<12 ? String(u+1).padStart(2,'0')+'강' : 'Mini Test '+(u-11);
+    const pages = readingPages(year,u+1);
+    if (row.length!==pages.length) throw new Error(year+' '+unit+' 문항 수 불일치');
+    return Array.from(row, (key,i):StudyQuestion=>{
+      const prev = u===0 && i<exercises ? i : u===12 && i+exercises<answers.length ? i+exercises : -1;
+      const preview = prev>=0 ? {url:previewURL,page:(year===2020?7:6)+prev} : undefined;
+      if (preview && answers[prev]!==key) throw new Error(year+' '+unit+' 미리보기 정답 불일치');
+      const prompt = unit+' · '+(u<12?'Exercise '+(i+1):(i+1)+'번');
+      return {
+        id:'ebs-reading-'+year+'-'+(preview ? prev+1 : 'u'+(u+1)+'-'+(i+1)),
+        subject:'english', section:'독해', group:year+'학년도', prompt,
+        options:['①','②','③','④','⑤'], answer:Number(key)-1,
+        explanation:notes[prev] ?? year+'학년도 · '+prompt+' · 정답 '+'①②③④⑤'[Number(key)-1],
+        exam:{year,unit,url:'book:'+year,pages:pages[i],preview},
+      };
+    });
+  });
 });
 
 // ETS TOEIC Listening & Reading Sample Test, answer key p. 33.

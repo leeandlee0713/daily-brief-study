@@ -1,3 +1,5 @@
+import { AddBooks, useBooks } from './ReadingLibrary';
+import { readBook } from '../lib/readingBooks';
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, ZoomIn, ZoomOut } from 'lucide-react';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
@@ -26,7 +28,7 @@ function openPdf(url:string) {
   return pdf;
 }
 
-function Sheet({url,page,focus}:{url:string;page:number;focus?:Material['focus']}) {
+function Sheet({url,page,focus,rotation}:{url:string;page:number;focus?:Material['focus'];rotation:number}) {
   const ref=useRef<HTMLCanvasElement>(null);
   const [status,setStatus]=useState<'loading'|'ready'|'error'>('loading');
   const [attempt,retry]=useState(0);
@@ -39,7 +41,9 @@ function Sheet({url,page,focus}:{url:string;page:number;focus?:Material['focus']
       const sheet = await doc.getPage(page);
       const canvas=ref.current;
       if (!canvas || disposed) return;
-      const viewport=sheet.getViewport({scale:1560/sheet.getViewport({scale:1}).width});
+      const angle=(sheet.rotate+rotation+360)%360;
+      const width=sheet.getViewport({scale:1,rotation:angle}).width;
+      const viewport=sheet.getViewport({scale:1560/width,rotation:angle});
       canvas.width=Math.ceil(viewport.width);
       canvas.height=Math.ceil(viewport.height);
       task=sheet.render({canvas,viewport});
@@ -51,7 +55,7 @@ function Sheet({url,page,focus}:{url:string;page:number;focus?:Material['focus']
       setStatus('error');
     }});
     return ()=>{disposed=true;task?.cancel();};
-  },[url,page,attempt]);
+  },[url,page,attempt,rotation]);
   return <>
     {status==='loading' && <p role="status">문제 원문을 불러오는 중…</p>}
     {status==='error' && <p role="alert">원문을 불러오지 못했어요. 위의 PDF에서 {page}쪽을 열어 주세요.{' '}
@@ -64,14 +68,41 @@ function Sheet({url,page,focus}:{url:string;page:number;focus?:Material['focus']
   </>;
 }
 
+function ReadingPages({exam,year}:{exam:Material;year:number}) {
+  const years=useBooks();
+  const [local,setLocal]=useState<{url:string;offset:number;rotation:number}|null>();
+  useEffect(()=>{
+    let stale=false, url='';
+    readBook(year).then(book=>{
+      if (stale) return;
+      if (!book) {setLocal(null);return;}
+      url=URL.createObjectURL(book.file);
+      setLocal({url,offset:book.offset,rotation:book.rotation});
+    }).catch(()=>{if (!stale) setLocal(null);});
+    return ()=>{stale=true;if (url) URL.revokeObjectURL(url);};
+  },[year,years]);
+  if (local===undefined) return <p role="status">교재 확인 중…</p>;
+  if (local) return <PdfView key={local.url} exam={{...exam,url:local.url}} offset={local.offset} rotation={local.rotation}/>;
+  if (exam.preview) return <PdfView key={exam.preview.page} exam={{url:exam.preview.url,pages:[exam.preview.page]}}/>;
+  return <div className="paper-book">
+    <strong>{year}학년도 영어독해연습 · {exam.pages.join('–')}쪽</strong>
+    <p>교재를 펴고 답을 선택해 주세요. 본문 PDF를 연결하면 이곳에 문제도 표시돼요.</p>
+    <AddBooks/>
+  </div>;
+}
+
 export function ExamPages({exam}:{exam:Material}) {
+  return exam.year ? <ReadingPages exam={exam} year={exam.year}/> : <PdfView exam={exam}/>;
+}
+
+function PdfView({exam,offset=0,rotation=0}:{exam:Material;offset?:number;rotation?:number}) {
   const [zoom,setZoom]=useState(false);
   const [full,setFull]=useState(false);
   const [failed,setFailed]=useState(false);
   return <div className="exam-material" data-no-swipe="">
     <div className="exam-links">
-      <a href={exam.url+'#page='+exam.pages[0]} target="_blank" rel="noreferrer">
-        {exam.url.includes('ebsi.co.kr')?'EBSi':'ETS'} 원문 PDF · {exam.pages.join('–')}쪽 <ExternalLink size={14}/>
+      <a href={exam.url+'#page='+(exam.pages[0]+offset)} target="_blank" rel="noreferrer">
+        {exam.year?exam.year+'학년도':exam.url.includes('ebsi.co.kr')?'EBSi':'ETS'} 원문 PDF · {exam.pages.join('–')}쪽 <ExternalLink size={14}/>
       </a>
       {exam.focus && <button onClick={()=>{setFull(!full);setZoom(false);}} aria-pressed={full}>
         {full?'문항 보기':'전체 보기'}
@@ -88,7 +119,7 @@ export function ExamPages({exam}:{exam:Material}) {
       </div>
     </>}
     <div className={'exam-sheets'+(zoom?' enlarged':'')} tabIndex={zoom?0:undefined}>
-      {exam.pages.map(page=><Sheet key={page} url={exam.url} page={page} focus={full?undefined:exam.focus}/>)}
+      {exam.pages.map(page=><Sheet key={page} url={exam.url} page={page+offset} rotation={rotation} focus={full?undefined:exam.focus}/>)}
     </div>
   </div>;
 }

@@ -49,3 +49,18 @@
   .exam-response>div:first-child { order:-2; margin:0; }
   .exam-choices { margin:0; }
 }
+
+.reading-library,.reading-library details>div,.add-books label { display:flex; align-items:center; gap:10px; }
+.reading-library { justify-content:space-between; margin:0 0 20px; padding:18px; background:var(--bg-sunk); border-radius:12px; flex-wrap:wrap; font-size:14px; }
+.reading-library>div:first-child { flex:1; min-width:155px; }
+.reading-library summary { color:var(--ink-secondary); margin-top:7px; cursor:pointer; font-size:13px; }
+.reading-library details>div { justify-content:space-between; min-height:42px; font-size:13px; border-top:1px solid var(--border-strong); }
+.reading-library details p,.paper-book p { margin:12px 0; color:var(--ink-secondary); line-height:1.6; }
+.add-books { max-width:100%; }
+.add-books label { width:fit-content; background:var(--ink-primary); color:var(--bg-canvas); border-radius:9px; padding:12px; position:relative; font-size:14px; font-weight:600; }
+.add-books input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.add-books label:focus-within { outline:2px solid var(--accent); outline-offset:3px; }
+.add-books small { display:block; margin-top:6px; overflow-wrap:anywhere; }
+.paper-book { padding:24px; background:var(--bg-sunk); border-radius:10px; font-size:15px; }
+.exam-info label+label { margin-top:10px; }
+@media(max-width:460px) { .reading-library { padding:12px; } .reading-library>div:first-child { min-width:130px; } }

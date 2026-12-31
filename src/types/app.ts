@@ -212,6 +212,9 @@ export interface StudyQuestion {
   exam?: {
     url: string;
     pages: number[];
+    year?: number;
+    unit?: string;
+    preview?: {url:string;page:number};
     audio?: string;
     source?: string;
     scriptPage?: number;

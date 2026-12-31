@@ -3,26 +3,34 @@ import assert from 'node:assert/strict';
 import { officialQuestions } from '../study-src/data/english/official.ts';
 
 test('public English questions have stable IDs, valid pages and scorable choices',()=>{
-  assert.equal(new Set(officialQuestions.map(q=>q.id)).size,89);
+  assert.equal(new Set(officialQuestions.map(q=>q.id)).size,1704);
   for (const q of officialQuestions) {
     assert.ok(q.exam && q.exam.pages.length && q.exam.pages.every(n=>Number.isInteger(n) && n>0));
     assert.ok(q.options[q.answer] && q.explanation, q.id);
-    assert.equal(new URL(q.exam.url).protocol,'https:');
+    assert.equal(new URL(q.exam.url).protocol,q.exam.year?'book:':'https:');
     assert.equal(q.subject,'english');
   }
 });
 
 test('reading includes each available exercise once across seven EBS editions',()=>{
   const reading = officialQuestions.filter(q=>q.section==='독해');
-  assert.equal(reading.length,29);
-  assert.equal(new Set(reading.map(q=>q.exam!.url+'#'+q.exam!.pages[0])).size,29);
-  const counts=[5,6,6,5,1,4,2];
-  counts.forEach((count,index)=>{
-    const year=reading.filter(q=>q.group===String(2020+index)+'학년도');
-    assert.equal(year.length,count);
-    assert.equal(new Set(year.map(q=>q.exam!.url)).size,1);
-    assert.ok(year.every(q=>q.options.length===5 && q.exam!.url.startsWith('https://lwdw.ebsi.co.kr/')));
-  });
+  assert.equal(reading.length,1644);
+  assert.equal(reading.filter(q=>q.exam?.preview).length,29);
+  for (let year=2020;year<=2026;year++) {
+    const questions=reading.filter(q=>q.exam?.year===year);
+    assert.equal(questions.length,year===2026?228:236);
+    assert.equal(new Set(questions.map(q=>q.exam?.unit)).size,15);
+    const pages=new Set(questions.flatMap(q=>q.exam?.pages));
+    assert.deepEqual([...pages],Array.from({length:222},(_,i)=>6+i));
+    assert.ok(questions.every(q=>q.options.length===5));
+    for (const test of [1,2,3]) {
+      const mini=questions.filter(q=>q.exam?.unit==='Mini Test '+test);
+      assert.equal(mini.length,28);
+      assert.deepEqual(mini[25].exam?.pages,[174+26*(test-1),175+26*(test-1)]);
+      assert.deepEqual(mini[25].exam?.pages,mini[27].exam?.pages);
+    }
+    assert.deepEqual(questions[52].exam?.pages,year===2026?[58]:[58,59]);
+  }
 });
 
 test('ETS samples cover all parts, with official recordings and script pages for LC only',()=>{

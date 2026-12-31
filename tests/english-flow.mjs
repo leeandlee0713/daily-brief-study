@@ -62,6 +62,8 @@ try {
   await page.locator('.desk-sections [aria-pressed=true]').filter({hasText:'영단어'}).waitFor();
   console.log('Word masking / details / quiz history OK');
   await click('독해');
+  assert.equal(await page.locator('.desk-title span').innerText(),'1,644문항');
+  await click('미리보기');
   assert.equal(await page.locator('.desk-title span').innerText(),'29문항');
   await snap('eng-pick');
   for(const year of [2026,2025,2024,2023,2022,2021,2020]) {

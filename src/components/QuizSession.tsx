@@ -128,7 +128,7 @@ export function QuizSession({ subject, section, title, questions, onFinish }: Qu
       </div>
 
       <article className={'surface-card p-5 sm:p-6 space-y-4'+(q.exam?' exam-layout':'')}>
-        {q.exam && <QuestionMedia key={q.exam.url+q.exam.pages.join()+q.exam.audio} question={q}/>}
+        {q.exam && <QuestionMedia key={q.exam.year ?? q.exam.url+q.exam.pages.join()+q.exam.audio} question={q}/>}
         <div className="space-y-4 exam-response">
         <div className="text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
           {title} · {q.group || section}

@@ -1,9 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { blank, inMonth, issue, move, shift, summary, validDate } from '../src/planner/records';
-import { ingest, won } from '../src/planner/imports';
+import { blank, chatChanges, inMonth, issue, move, shift, summary, validDate } from '../src/planner/records';
+import { ingest, parseChat, won } from '../src/planner/imports';
 
 const date = '2027-01-02';
+test('Chat ignores supplied IDs and notes, validates and reconciles balances', () => {
+  const row = { kind: 'asset', date, title: '예금', id: 'injected', amount: 42000, note: 'private' };
+  const read = (r: object) => parseChat(JSON.stringify({ items: [r] }));
+  const saved = read(row);
+  assert.notEqual(saved[0].id, row.id);
+  assert.equal(saved[0].source, '채팅');
+  assert.equal(saved[0].note, '');
+  assert.deepEqual(chatChanges(read(row), saved), []);
+  assert.throws(() => read({ ...row, amount: null }));
+  assert.throws(() => read({ ...row, date: '2027-02-30' }));
+  const latest = read({ ...row, date: '2027-01-03', amount: 99000 });
+  assert.equal(chatChanges(latest, saved)[0].id, saved[0].id);
+  assert.throws(() => chatChanges(saved, latest));
+  assert.throws(() => chatChanges(latest, [...saved, ...read(row)]));
+});
 test('Planner dates use calendar days and recurring weekday rules', () => {
   assert.equal(move('2026-12', 1), '2027-01');
   assert.equal(shift('2028-02-28', 1), '2028-02-29');

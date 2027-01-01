@@ -5,7 +5,15 @@ import { won, ingest } from './imports';
 import { picker, linkFile, checkLink, type LinkedFile } from './link';
 
 type Actions = { close: () => void; commit: (added: Item[], deleted?: string[]) => Promise<boolean> };
-function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+export function Dialog({
+  title,
+  children,
+  close,
+}: {
+  title: string;
+  children: ReactNode;
+  close: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dlg = ref.current!;
@@ -237,6 +245,7 @@ export function Editor({ row, editing, close, commit }: Actions & { row: Item; e
 type Preview = Awaited<ReturnType<typeof ingest>>;
 type LinkInfo = Awaited<ReturnType<typeof checkLink>>;
 export function Transfer({
+  reset,
   items,
   close,
   commit,
@@ -248,6 +257,7 @@ export function Transfer({
   items: Item[];
   base: string;
   finance: boolean;
+  reset: () => void;
   linked: LinkInfo;
   refreshLink: (info: LinkInfo) => void;
 }) {
@@ -338,8 +348,8 @@ export function Transfer({
       {!preview ? (
         <div className="pl-forms">
           <p className="pl-caption">
-            <LockKeyhole size={15} />
-            선택한 자료는 이 브라우저에서만 읽어요. 다른 앱과 채팅을 자동으로 열람하지 않아요.
+            <LockKeyhole size={15} />이 브라우저에만 저장해요. 채팅에서 보내온 기록과 직접 선택한 자료만
+            가져와요.
           </p>
           <label>
             {finance ? '지출·수입·자산·부채 붙여넣기' : '일정이 담긴 문장 붙여넣기'}
@@ -426,6 +436,11 @@ export function Transfer({
           <small>
             백업 파일은 암호화되지 않아요. 다른 사람과 공유하지 마세요. 학교·복습 원본은 제외돼요.
           </small>
+          {!finance && (
+            <button type="button" className="pl-clear" onClick={reset}>
+              캘린더 비우기
+            </button>
+          )}
         </div>
       ) : (
         <div className="pl-forms">

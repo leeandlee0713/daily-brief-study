@@ -138,8 +138,36 @@ export function additions(incoming: Item[], saved: Item[]) {
   });
 }
 
-// Keep planner records out of the study backup, public build and network requests.
-export async function dbReadWrite(add: Item[] = [], remove: string[] = []): Promise<Item[]> {
+export function chatChanges(incoming: Item[], saved: Item[]) {
+  const seen = new Set(saved.map(fingerprint));
+  const changed: Item[] = [];
+  const balances = new Set<string>();
+  for (const item of incoming) {
+    const key = fingerprint(item);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (!isBalance(item.kind)) {
+      changed.push(item);
+      continue;
+    }
+    const name = item.title.replace(/\s/g, '');
+    const matches = saved.filter((i) => i.kind === item.kind && i.title.replace(/\s/g, '') === name);
+    if (matches.length > 1 || matches[0]?.date > item.date || balances.has(item.kind + name))
+      throw Error('balance');
+    balances.add(item.kind + name);
+    changed.push(
+      matches.length ? { ...matches[0], date: item.date, end: item.date, amount: item.amount } : item,
+    );
+  }
+  return changed;
+}
+
+// Read, deduplicate and write within one transaction, even if two tabs submit at once.
+export async function dbReadWrite(
+  add: Item[] = [],
+  remove: string[] = [],
+  mode: 'edit' | 'reset' | 'undo' | 'chat' = 'edit',
+): Promise<Item[]> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const r = indexedDB.open('daily-brief-study:planner', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('records', { keyPath: 'id' });
@@ -148,12 +176,41 @@ export async function dbReadWrite(add: Item[] = [], remove: string[] = []): Prom
   });
   try {
     return await new Promise<Item[]>((resolve, reject) => {
-      const tx = db.transaction('records', add.length || remove.length ? 'readwrite' : 'readonly');
+      const tx = db.transaction(
+        'records',
+        add.length || remove.length || mode !== 'edit' ? 'readwrite' : 'readonly',
+      );
       const store = tx.objectStore('records');
-      for (const id of remove) store.delete(id);
-      for (const i of add) store.put(i);
-      const items = store.getAll();
-      tx.oncomplete = () => resolve(items.result);
+      let result: Item[] = [];
+      function write(saved: Item[]) {
+        try {
+          if (mode === 'chat') {
+            result = chatChanges(add, saved);
+            for (const i of result) store.put(i);
+            return;
+          }
+          if (mode === 'reset') {
+            const events = new Set(saved.filter((i) => i.kind === 'event').map((i) => i.id));
+            if (events.size !== remove.length || remove.some((id) => !events.has(id))) throw Error('changed');
+          }
+          if (mode === 'undo' && additions(add, saved).length !== add.length) throw Error('changed');
+          for (const id of remove) store.delete(id);
+          for (const i of add) store.put(i);
+          const items = store.getAll();
+          items.onsuccess = () => {
+            result = items.result;
+          };
+        } catch (err) {
+          tx.abort();
+          reject(err);
+        }
+      }
+      if (mode === 'edit') write([]);
+      else {
+        const current = store.getAll();
+        current.onsuccess = () => write(current.result);
+      }
+      tx.oncomplete = () => resolve(result);
       tx.onabort = () => reject(tx.error);
     });
   } finally {

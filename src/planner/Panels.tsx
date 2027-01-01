@@ -42,6 +42,8 @@ const colors = [
   '#8394ac',
 ];
 const legend = ['내 일정', '학교', '복습', '금융'];
+export const layerKey = 'dbs:planner:layers';
+export const hiddenByDefault = legend.slice(1);
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
 const category = (i: DisplayItem) => i.tag || (i.kind === 'event' ? '내 일정' : '금융');
 function dates(i: Item) {
@@ -64,11 +66,11 @@ export function Schedule({
 }) {
   const [hidden, hide] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('dbs:planner:layers') || '[]').filter((k: string) =>
+      return JSON.parse(localStorage.getItem(layerKey) || JSON.stringify(hiddenByDefault)).filter((k: string) =>
         legend.includes(k),
       );
     } catch {
-      return [];
+      return hiddenByDefault;
     }
   });
   const first = month + '-01',
@@ -111,7 +113,7 @@ export function Schedule({
                 const next = hidden.includes(k) ? hidden.filter((x) => x !== k) : [...hidden, k];
                 hide(next);
                 try {
-                  localStorage.setItem('dbs:planner:layers', JSON.stringify(next));
+                  localStorage.setItem(layerKey, JSON.stringify(next));
                 } catch {}
               }}
             >

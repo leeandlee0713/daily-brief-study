@@ -571,6 +571,23 @@ body:has(.pl-dialog[open]) {
 .pl-dialog textarea {
   resize: vertical;
 }
+.pl-inbox {
+  max-width: 560px;
+  margin: 24px auto;
+}
+.pl-inbox textarea {
+  resize: vertical;
+}
+.pl-inbox h1 {
+  font-size: 22px;
+}
+.pl-inbox .pl-caption {
+  margin: 0;
+}
+.pl-inbox [role='status'] {
+  font-weight: 650;
+  color: var(--blue);
+}
 .pl-dialog .pl-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -595,6 +612,15 @@ body:has(.pl-dialog[open]) {
 .pl-confirm {
   text-align: center;
   margin-top: 4px;
+}
+.planner .pl-clear {
+  color: #e65366;
+  padding: 12px;
+}
+.planner .pl-undo {
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
 }
 .planner .pl-danger {
   background: #df435b !important;

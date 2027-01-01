@@ -15,6 +15,7 @@ const CareerView = lazy(() => import('./components/CareerView'));
 interface ParsedRoute {
   tab: 'planner' | 'briefing' | 'study' | 'career' | 'school';
   plannerTab?: PlannerTab;
+  plannerInbox?: boolean;
   schoolTab?: SchoolTab;
   careerTab?: CareerTab;
   briefingSub: BriefingSubTab;
@@ -33,7 +34,7 @@ function parseHash(rawHash: string): ParsedRoute {
 
   if (segs[0] === 'planner') {
     const plannerTab = segs[1] === 'finance' ? 'finance' : 'schedule';
-    return { tab: 'planner', plannerTab, briefingSub: 'overview', studyMode: 'hub', subject: null, cardId: null };
+    return { tab: 'planner', plannerTab, plannerInbox: segs[1] === 'inbox', briefingSub: 'overview', studyMode: 'hub', subject: null, cardId: null };
   }
   if (segs[0] === 'school') {
     const schoolTab = schoolTabs.find(t => t.id === segs[1])?.id ?? 'calendar';
@@ -213,7 +214,7 @@ function AppShell() {
           aria-labelledby={inReview ? undefined : 'tab-' + active} tabIndex={-1}>
         {isPlanner ? (
           <Suspense fallback={<p role="status">개인 기록을 열고 있어요.</p>}>
-            <Planner tab={route.plannerTab ?? 'schedule'} />
+            <Planner tab={route.plannerTab ?? 'schedule'} inbox={route.plannerInbox} />
           </Suspense>
         ) : isSchool ? (
           <Suspense fallback={<p role="status">학교 정보를 불러오고 있어요.</p>}>

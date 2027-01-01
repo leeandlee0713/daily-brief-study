@@ -157,6 +157,32 @@ function restore(x: Partial<Item>): Item | null {
     id: typeof x.id === 'string' && /^[a-z0-9-]{1,80}$/i.test(x.id) ? x.id : b.id,
   };
 }
+export function parseChat(raw: string): Item[] {
+  const rows = JSON.parse(raw)?.items;
+  if (!Array.isArray(rows) || !rows.length || rows.length > 100) throw Error('format');
+  return rows.map((row) => {
+    if (typeof row?.title !== 'string' || (row.kind !== 'event' && typeof row.amount !== 'number'))
+      throw Error('format');
+    const item = restore({
+      ...row,
+      id: undefined,
+      source: '채팅',
+      note: '',
+      category: row.category || '기타',
+    });
+    if (
+      !item ||
+      issue(item) ||
+      (item.kind !== 'event' &&
+        (item.end !== item.date ||
+          item.until ||
+          item.repeat !== 'once' ||
+          (item.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time))))
+    )
+      throw Error('format');
+    return item;
+  });
+}
 async function ics(raw: string, base: string) {
   const { default: ICAL } = await import('ical.js');
   const cal = new ICAL.Component(ICAL.parse(raw));

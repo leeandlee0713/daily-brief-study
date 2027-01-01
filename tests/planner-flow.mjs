@@ -7,11 +7,16 @@ const base = live || server.resolvedUrls.local[0];
 const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
 const errors = [];
 try {
-  const p = await browser.newPage({ timezoneId: 'Asia/Seoul', locale: 'ko-KR' });
+  const context = await browser.newContext({ timezoneId: 'Asia/Seoul', locale: 'ko-KR' });
+  const p = await context.newPage();
   p.setDefaultTimeout(6000);
   p.on('pageerror', (e) => errors.push(e.message));
-  p.on('request', (r) => {
-    if (r.method() !== 'GET' || new URL(r.url()).origin !== new URL(base).origin || decodeURIComponent(r.url()).includes('검증일정'))
+  context.on('request', (r) => {
+    if (
+      r.method() !== 'GET' ||
+      new URL(r.url()).origin !== new URL(base).origin ||
+      decodeURIComponent(r.url()).includes('검증일정')
+    )
       errors.push('unexpected request');
   });
   const btn = (name) => p.getByRole('button', { name, exact: true });
@@ -107,22 +112,56 @@ try {
   assert.equal(await p.getByText('+2,474,500원').count(), 0);
   await tab('일정');
   await transfer();
-  await p
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'agenda.ics',
-      mimeType: 'text/calendar',
-      buffer: Buffer.from(
-        'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:sample\r\nDTSTART:20270301T040000Z\r\nDTEND:20270301T050000Z\r\nSUMMARY:가져오기 확인\r\nEND:VEVENT\r\nEND:VCALENDAR',
-      ),
-    });
+  await p.locator('input[type=file]').setInputFiles({
+    name: 'agenda.ics',
+    mimeType: 'text/calendar',
+    buffer: Buffer.from(
+      'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:sample\r\nDTSTART:20270301T040000Z\r\nDTEND:20270301T050000Z\r\nSUMMARY:가져오기 확인\r\nEND:VEVENT\r\nEND:VCALENDAR',
+    ),
+  });
   await btn('1건 저장').click();
   await p.locator('.pl-entry').filter({ hasText: '가져오기 확인' }).waitFor();
   await p.getByText('13:00 – 14:00').first().waitFor();
+  await p.locator('.pl-layer[aria-pressed=false]').first().click();
+  const reset = async () => {
+    await transfer();
+    await btn('캘린더 비우기').click();
+    await btn('일정 2건 비우기').click();
+    await btn('이달 전체 일정 0건').waitFor();
+    await btn('되돌리기').waitFor();
+  };
+  await reset();
+  await btn('되돌리기').click();
+  await btn('되돌리기').waitFor({ state: 'detached' });
+  await reset();
+  await p.reload({ waitUntil: 'domcontentloaded' });
+  await btn('이달 전체 일정 0건').waitFor();
+  assert.deepEqual(await p.locator('.pl-layer[aria-pressed=true]').allTextContents(), ['내 일정']);
+  const date = (await p.locator('input[type=month]').inputValue()) + '-03';
+  const chat = await p.context().newPage();
+  chat.setDefaultTimeout(6500);
+  await chat.goto(base + '#/planner/inbox', { waitUntil: 'domcontentloaded' });
+  const pasteChat = async (items, receipt) => {
+    await chat.getByLabel('채팅 기록 입력').fill(JSON.stringify({ items }));
+    await chat.getByRole('button', { name: '내 기록에 저장' }).click();
+    await chat.getByText(receipt).waitFor();
+  };
+  const entry = [
+    { kind: 'event', date, title: '검증일정 채팅', time: '15:00', repeat: 'weekly' },
+    { kind: 'expense', date, title: '테스트 영수증', amount: 1000, category: '기타' },
+  ];
+  await pasteChat(entry, '저장 완료 · 일정 1건 · 금융 1건 · 중복 제외 0건');
+  await p.getByRole('button', { name: /이달 전체 일정 [45]건/ }).waitFor();
+  await pasteChat(entry, '저장 완료 · 일정 0건 · 금융 0건 · 중복 제외 2건');
+  await pasteChat([{ kind: 'expense', date, amount: -1, title: 'invalid' }], /저장하지 못했어요/);
+  await chat.close();
+  await tab('금융');
+  await p.getByText('4,700,000원', { exact: true }).waitFor();
+  await p.getByText('+2,473,500원', { exact: true }).waitFor();
   await btn('브리핑').click();
   await p.locator('#tab-overview[aria-selected=true]').waitFor();
   console.log(
-    'Checked main tabs, responsive header, local persistence, CRUD, paste, duplicate imports, balances, ICS and tab switching.',
+    'Checked main tabs, responsive header, persistence, CRUD, imports, balances, ICS, calendar reset, undo, mixed chat intake, duplicate suppression and cross-tab refresh.',
   );
   assert.deepEqual(errors, []);
 } finally {

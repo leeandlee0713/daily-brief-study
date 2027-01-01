@@ -14,12 +14,17 @@ import {
   type Item,
   type Kind,
 } from './records';
-import { Editor, Transfer } from './Dialogs';
-import { Schedule, Finance } from './Panels';
+import { Dialog, Editor, Transfer } from './Dialogs';
+import { Schedule, Finance, layerKey, hiddenByDefault } from './Panels';
+import Inbox from './Inbox';
 import { checkLink } from './link';
 import './planner.css';
 
-export default function Planner({ tab }: { tab: PlannerTab }) {
+export default function Planner({ tab, inbox }: { tab: PlannerTab; inbox?: boolean }) {
+  return inbox ? <Inbox /> : <Dashboard tab={tab} />;
+}
+
+function Dashboard({ tab }: { tab: PlannerTab }) {
   const { snap, notify } = useAppStore();
   const [today, now] = useState(todayKey);
   const [selected, select] = useState(today);
@@ -27,7 +32,11 @@ export default function Planner({ tab }: { tab: PlannerTab }) {
   const [records, set] = useState<Item[]>([]);
   const [school, update] = useState<Entry[]>([]);
   const [problem, warn] = useState('');
-  const [dialog, open] = useState<Item | 'import'>();
+  const [dialog, open] = useState<Item | 'import' | 'reset'>();
+  const [undo, remember] = useState<Item[]>([]);
+  const [busy, working] = useState(false);
+  const [resetError, showError] = useState('');
+  const events = records.filter((i) => i.kind === 'event');
   const [ready, loaded] = useState(false);
   const [linked, refreshLink] = useState<Awaited<ReturnType<typeof checkLink>>>();
   const month = selected.slice(0, 7);
@@ -63,11 +72,16 @@ export default function Planner({ tab }: { tab: PlannerTab }) {
     const timer = setInterval(tick, 60000);
     void refresh();
     window.addEventListener('focus', refresh);
+    const layersChanged = (e: StorageEvent) => {
+      if (e.key === layerKey) reveal((n) => n + 1);
+    };
+    window.addEventListener('storage', layersChanged);
     const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('dbs-planner') : null;
     channel?.addEventListener('message', refresh);
     return () => {
       alive = false;
       window.removeEventListener('focus', refresh);
+      window.removeEventListener('storage', layersChanged);
       clearInterval(timer);
       channel?.close();
     };
@@ -139,22 +153,42 @@ export default function Planner({ tab }: { tab: PlannerTab }) {
   function jump(value: string) {
     if (validDate(value + '-01')) select(value === today.slice(0, 7) ? today : value + '-01');
   }
-  async function save(added: Item[], deleted: string[] = []) {
+  async function save(added: Item[], deleted: string[] = [], mode: 'edit' | 'reset' | 'undo' = 'edit') {
     try {
-      set(await dbReadWrite(added, deleted));
+      set(await dbReadWrite(added, deleted, mode));
     } catch {
       return false;
     }
     if (added.length === 1 && added[0].kind !== 'asset' && added[0].kind !== 'debt') select(added[0].date);
     if (added.length === 1) reveal((n) => n + 1);
     open(undefined);
-    notify(deleted.length ? '삭제했어요.' : added.length + '건을 이 브라우저에 저장했어요.');
+    if (mode !== 'reset')
+      notify(deleted.length ? '삭제했어요.' : added.length + '건을 이 브라우저에 저장했어요.');
     if (typeof BroadcastChannel === 'function') {
       const channel = new BroadcastChannel('dbs-planner');
       channel.postMessage('reload');
       channel.close();
     }
     return true;
+  }
+  async function reset() {
+    working(true);
+    if (
+      await save(
+        [],
+        events.map((i) => i.id),
+        'reset',
+      )
+    ) {
+      try {
+        localStorage.setItem(layerKey, JSON.stringify(hiddenByDefault));
+      } catch {}
+      remember(events);
+      select(today);
+      reveal((n) => n + 1);
+      notify('캘린더를 비웠어요.');
+    } else showError('일정을 비우지 못했어요. 새로고침한 후 다시 시도해 주세요.');
+    working(false);
   }
   const actions = { close: () => open(undefined), commit: save };
   const props = { month, add, edit: (i: Item) => open(i) };
@@ -203,6 +237,23 @@ export default function Planner({ tab }: { tab: PlannerTab }) {
           가져오기<span>·백업</span>
         </button>
       </div>
+      {!finance && undo.length > 0 && (
+        <div className="pl-row pl-undo" role="status">
+          <span>일정 {undo.length}건을 비웠어요.</span>
+          <button
+            className="pl-soft"
+            disabled={busy}
+            onClick={async () => {
+              working(true);
+              if (await save(undo, [], 'undo')) remember([]);
+              else notify('일부 기록이 변경되어 복원하지 못했어요.');
+              working(false);
+            }}
+          >
+            되돌리기
+          </button>
+        </div>
+      )}
       {problem && (
         <p role="alert" className="pl-error">
           {problem}
@@ -230,9 +281,33 @@ export default function Planner({ tab }: { tab: PlannerTab }) {
           />
         ))
       )}
-      {dialog === 'import' ? (
+      {dialog === 'reset' ? (
+        <Dialog title="캘린더를 비울까요?" close={actions.close}>
+          <div className="pl-forms">
+            <p>전체 기간의 내 일정 {events.length}건을 삭제해요. 반복 일정도 포함돼요.</p>
+            <p className="pl-caption">
+              학교·복습·금융 기록은 달력에서만 숨겨요. 원본과 외부 캘린더는 그대로 유지돼요.
+            </p>
+            {resetError && (
+              <p role="alert" className="pl-error">
+                {resetError}
+              </p>
+            )}
+            <button className="pl-soft" disabled={busy} onClick={actions.close}>
+              취소
+            </button>
+            <button className="pl-primary pl-danger" disabled={busy || !ready} onClick={reset}>
+              {events.length ? '일정 ' + events.length + '건 비우기' : '다른 기록 숨기기'}
+            </button>
+          </div>
+        </Dialog>
+      ) : dialog === 'import' ? (
         <Transfer
           {...actions}
+          reset={() => {
+            showError('');
+            open('reset');
+          }}
           items={records}
           finance={finance}
           base={today}

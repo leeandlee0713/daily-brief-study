@@ -4,6 +4,64 @@ import { blank, chatChanges, inMonth, issue, move, shift, summary, validDate } f
 import { ingest, parseChat, won } from '../src/planner/imports';
 
 const date = '2027-01-02';
+test('Two independent income axes survive imports, reclassification, and backup without changing totals', async () => {
+  const raw = JSON.stringify({
+    items: [
+      { kind: 'income', title: '정기 용돈', date, amount: 200 },
+      { kind: 'income', title: '기타 원고료', date, amount: 400, frequency: '변동', incomeType: '자체수입' },
+      { kind: 'income', title: '정산', date, amount: 40 },
+      { kind: 'income', title: '기타 용돈', date, amount: 100, frequency: '변동', incomeType: '용돈' },
+      { kind: 'income', title: '월급', date, amount: 300 },
+    ],
+  });
+  const rows = chatChanges(parseChat(raw), []);
+  const stats = summary(rows, '2027-01');
+  assert.equal(stats.income, 1040);
+  assert.equal(stats.net, 0);
+  assert.deepEqual(stats.incomeBreakdown.frequency, { 고정: 500, 변동: 500, 미지정: 40 });
+  assert.deepEqual(stats.incomeBreakdown.incomeType, { 용돈: 300, 자체수입: 700, 미지정: 40 });
+  const restored = await ingest(JSON.stringify({ backupVersion: 1, items: rows }), date, true, []);
+  assert.deepEqual(summary(restored.items, '2027-01').incomeBreakdown, stats.incomeBreakdown);
+  assert.equal(chatChanges(parseChat(raw), rows).length, 0);
+  const old = { ...blank('income', date), title: '정산', category: '용돈', amount: 1400 };
+  assert.equal(summary([old], '2027-01').incomeBreakdown.incomeType.용돈, 1400);
+  assert.equal(summary([old], '2027-01').incomeBreakdown.frequency.미지정, 1400);
+  const csv = '날짜,구분,항목,금액,지급주기,수입출처\n2027-01-02,수입,테스트,5000,고정,용돈';
+  const imported = await ingest(csv, date, true, [], 'entries.csv');
+  const next = chatChanges(
+    parseChat(
+      JSON.stringify({ items: [{ title: '테스트', kind: 'income', date: '2027-02-01', amount: 5000 }] }),
+    ),
+    imported.items,
+  );
+  assert.equal(next[0].frequency, '고정');
+  assert.equal(next[0].incomeType, '용돈');
+});
+test('Expenses reuse personal categories, classify familiar purposes and add new purposes when distinct', async () => {
+  const previous = { ...blank('expense', date), amount: 2000, title: '테스트 카페', category: '모임비' };
+  const { items } = await ingest(
+    '테스트카페 5100원\n아메리카노 4700원\n웹툰 600원\n축의금 10000원\n도시락 7500원',
+    date,
+    true,
+    [previous],
+  );
+  assert.deepEqual(
+    items.map((i) => i.category),
+    ['모임비', '카페', '문화·여가', '경조사', '식비'],
+  );
+  const chat = parseChat(
+    JSON.stringify({
+      items: [
+        { kind: 'expense', date, title: '동물병원', amount: 15000 },
+        { kind: 'expense', date, title: '아메리카노', category: '개인 취향', amount: 6000 },
+      ],
+    }),
+  );
+  assert.deepEqual(
+    chatChanges(chat, []).map((i) => i.category),
+    ['반려동물', '개인 취향'],
+  );
+});
 test('Chat ignores supplied IDs and notes, validates and reconciles balances', () => {
   const row = { kind: 'asset', date, title: '예금', id: 'injected', amount: 42000, note: 'private' };
   const read = (r: object) => parseChat(JSON.stringify({ items: [r] }));

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { dbReadWrite } from './records';
 import { parseChat } from './imports';
+import { classifier, flowLabel } from './classification';
 
 // Intake is intentionally separate from the calendar. Never consume URL data or messages from other origins.
 export default function Inbox() {
@@ -9,6 +10,16 @@ export default function Inbox() {
   const [busy, set] = useState(false);
   const [error, warn] = useState('');
   const [receipt, show] = useState('');
+  const [labels, setLabels] = useState('');
+  const [applied, setApplied] = useState('');
+  async function loadLabels() {
+    try {
+      const labels = classifier(await dbReadWrite()).categories;
+      setLabels(labels.length ? labels.join(' / ') : '등록한 지출 분류가 없어요.');
+    } catch {
+      setLabels('분류를 불러오지 못했어요.');
+    }
+  }
   async function register() {
     show('');
     warn('');
@@ -17,6 +28,12 @@ export default function Inbox() {
       const input = parseChat(raw);
       const changed = await dbReadWrite(input, [], 'chat');
       const events = changed.filter((i) => i.kind === 'event').length;
+      setApplied(
+        [...new Set(changed.filter((i) => i.kind === 'expense' || i.kind === 'income').map(flowLabel))].join(
+          ' / ',
+        ),
+      );
+      if (labels) void loadLabels();
       write('');
       show(
         '저장 완료 · 일정 ' +
@@ -65,12 +82,22 @@ export default function Inbox() {
             write(e.target.value);
             warn('');
             show('');
+            setApplied('');
           }}
         />
         <button className="pl-primary" disabled={busy || !raw.trim()} onClick={register}>
           내 기록에 저장
         </button>
         {receipt && <p role="status">{receipt}</p>}
+        {receipt && applied && <p className="pl-caption">적용한 분류 · {applied}</p>}
+        <details
+          onToggle={(e) => {
+            if (e.currentTarget.open) void loadLabels();
+          }}
+        >
+          <summary>사용 중인 지출 분류</summary>
+          <p className="pl-caption">{labels}</p>
+        </details>
         {error && (
           <p role="alert" className="pl-error">
             {error}

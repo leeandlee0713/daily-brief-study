@@ -315,7 +315,14 @@ function Dashboard({ tab }: { tab: PlannerTab }) {
           refreshLink={refreshLink}
         />
       ) : (
-        dialog && <Editor {...actions} row={dialog} editing={records.some((i) => i.id === dialog.id)} />
+        dialog && (
+          <Editor
+            {...actions}
+            row={dialog}
+            history={records}
+            editing={records.some((i) => i.id === dialog.id)}
+          />
+        )
       )}
     </div>
   );

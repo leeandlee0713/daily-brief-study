@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef, type ReactNode } from 'react';
+import { useEffect, useState, useRef, useMemo, type ReactNode } from 'react';
+import { classifier, flowLabel, frequencies, incomeTypes } from './classification';
 import { X, Download, FileUp, Trash2, Check, LockKeyhole } from 'lucide-react';
 import { groups, issue, isBalance, types, krw, repeats, type Item, type Kind } from './records';
 import { won, ingest } from './imports';
@@ -32,8 +33,22 @@ export function Dialog({
     </dialog>
   );
 }
-export function Editor({ row, editing, close, commit }: Actions & { row: Item; editing: boolean }) {
+export function Editor({
+  row,
+  editing,
+  close,
+  commit,
+  history,
+}: Actions & { row: Item; editing: boolean; history: Item[] }) {
   const [item, set] = useState(row);
+  const suggestions = useMemo(() => classifier(history), [history]);
+  const [automatic, auto] = useState(!editing);
+  const [custom, create] = useState(false);
+  const [customName, rename] = useState('');
+  const classified =
+    item.kind === 'income' || (item.kind === 'expense' && automatic) ? suggestions.apply(item) : item;
+  const extraCategories = item.kind === 'expense' ? suggestions.categories : [];
+  const options = [...new Set([...groups[item.kind], ...extraCategories, classified.category])];
   const [amount, money] = useState(row.amount || (isBalance(row.kind) && editing) ? String(row.amount) : '');
   const [error, warn] = useState('');
   const [removing, remove] = useState(false);
@@ -46,7 +61,22 @@ export function Editor({ row, editing, close, commit }: Actions & { row: Item; e
     remove(false);
   }
   async function submit(del: boolean) {
-    const i = { ...item, title: item.title.trim(), note: item.note.trim(), amount: event ? 0 : won(amount) };
+    const i = {
+      ...classified,
+      title: item.title.trim(),
+      note: item.note.trim(),
+      amount: event ? 0 : won(amount),
+    };
+    if (item.kind === 'expense' && custom) {
+      const name = customName.trim().replace(/\s+/g, ' ');
+      if (!name && !del) {
+        warn('새 분류 이름을 입력해 주세요.');
+        return;
+      }
+      i.category =
+        options.find((c) => c.replace(/\s/g, '').toLowerCase() === name.replace(/\s/g, '').toLowerCase()) ||
+        name;
+    }
     const invalid = !event && !amount.trim() ? '금액을 입력해 주세요.' : issue(i);
     if (!del && invalid) {
       warn(invalid);
@@ -78,7 +108,18 @@ export function Editor({ row, editing, close, commit }: Actions & { row: Item; e
                 key={k}
                 type="button"
                 aria-pressed={k === item.kind}
-                onClick={() => patch({ kind: k, category: groups[k][0] })}
+                onClick={() => {
+                  if (k === item.kind) return;
+                  create(false);
+                  auto(true);
+                  rename('');
+                  patch({
+                    kind: k,
+                    category: k === 'income' || k === 'expense' ? '기타' : groups[k][0],
+                    frequency: undefined,
+                    incomeType: undefined,
+                  });
+                }}
               >
                 {types[k]}
               </button>
@@ -164,18 +205,40 @@ export function Editor({ row, editing, close, commit }: Actions & { row: Item; e
               </label>
             </>
           )}
-          <label>
-            분류
-            <select
-              aria-label="분류"
-              value={item.category}
-              onChange={(e) => patch({ category: e.target.value })}
-            >
-              {[...new Set([...groups[item.kind], item.category])].map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-          </label>
+          {item.kind !== 'income' && (
+            <label>
+              {item.kind === 'expense' && automatic ? '분류 · 자동 추천' : '분류'}
+              <select
+                aria-label="분류"
+                value={custom ? '' : classified.category}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  create(!value);
+                  auto(false);
+                  if (value) patch({ category: value });
+                }}
+              >
+                {options.map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+                {item.kind === 'expense' && <option value="">＋ 새 분류 만들기</option>}
+              </select>
+            </label>
+          )}
+          {item.kind === 'income' && (
+            <label>
+              지급 주기
+              <select
+                aria-label="지급 주기"
+                value={classified.frequency}
+                onChange={(e) => patch({ frequency: e.target.value as Item['frequency'] })}
+              >
+                {frequencies.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {event && (
             <label>
               반복
@@ -193,6 +256,40 @@ export function Editor({ row, editing, close, commit }: Actions & { row: Item; e
             </label>
           )}
         </div>
+        {item.kind === 'income' && (
+          <div className="pl-forms">
+            <div role="group" aria-label="수입 출처" className="pl-origin">
+              <b>수입 출처</b>
+              <div className="pl-switch">
+                {incomeTypes.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={classified.incomeType === v}
+                    onClick={() => patch({ incomeType: v })}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <small>지급 주기와 출처를 함께 선택해도 수입은 한 번만 더해요.</small>
+          </div>
+        )}
+        {item.kind === 'expense' && custom && (
+          <label>
+            새 분류 이름
+            <input
+              aria-label="새 분류 이름"
+              required
+              maxLength={24}
+              value={customName}
+              placeholder="예) 경조사"
+              onChange={(e) => rename(e.target.value)}
+            />
+            <small>저장하면 다음 지출에서도 이 분류를 선택할 수 있어요.</small>
+          </label>
+        )}
         {event && item.repeat && item.repeat !== 'once' && (
           <small>반복 일정의 수정과 삭제는 모든 날짜에 적용돼요.</small>
         )}
@@ -423,9 +520,11 @@ export function Transfer({
             <details>
               <summary>CSV 형식 보기</summary>
               <p>
-                날짜,구분,항목,금액,분류,메모
+                날짜,구분,항목,금액,분류,메모,지급주기,수입출처
                 <br />
-                2027-01-01,지출,점심,9000,식비,
+                2027-01-01,지출,점심,9000,식비,,,
+                <br />
+                2027-01-02,수입,원고료,50000,,,변동,자체수입
               </p>
             </details>
           </div>
@@ -482,6 +581,7 @@ export function Transfer({
                       <small>
                         {i.date} {i.time} · {i.source} · {types[i.kind]}{' '}
                         {i.kind === 'event' ? '' : krw(i.amount)}
+                        {(i.kind === 'income' || i.kind === 'expense') && ' · ' + flowLabel(i)}
                       </small>
                       <b>{i.title}</b>
                     </span>

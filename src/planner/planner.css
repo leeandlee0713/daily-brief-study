@@ -147,6 +147,7 @@
   margin-left: -5px;
 }
 .pl-columns,
+.pl-breakdown,
 .pl-money {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(342px, 1fr);
@@ -348,6 +349,7 @@
   align-self: start;
   margin-top: 6px;
 }
+.pl-breakdown,
 .pl-money {
   grid-template-columns: 1fr 1fr;
   align-items: stretch;
@@ -525,11 +527,126 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  padding: 7px 0;
+  padding: 10px 9px;
   font-size: 14px;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 .pl-split b {
   margin-left: auto;
+  text-align: right;
+}
+.pl-split span,
+.pl-split b,
+.pl-transaction small {
+  overflow-wrap: anywhere;
+}
+.pl-breakdown .pl-card {
+  container-type: inline-size;
+}
+.pl-breakdown .pl-mix {
+  margin: 21px 0 9px;
+}
+.pl-breakdown .pl-mix i {
+  min-width: 2px;
+}
+.pl-income-axis {
+  margin-top: 14px;
+}
+.pl-income-axis > b,
+.pl-origin > b {
+  display: block;
+  font-size: 14px;
+  color: #455570;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.pl-income-axis > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.pl-income-axis button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-size: 14px;
+  padding: 11px 12px;
+  background: #f7f9fc;
+  border-radius: 14px;
+}
+.pl-income-axis button span {
+  color: #51647e;
+}
+.pl-income-axis button b {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.pl-income-axis i {
+  display: block;
+  height: 5px;
+  background: #e8eef6;
+  border-radius: 6px;
+  grid-column: 1/-1;
+}
+.pl-breakdown button[aria-pressed='true'] {
+  background: #edf5ff;
+  color: var(--blue);
+  box-shadow: inset 0 0 0 1.5px #8fbefb;
+}
+.pl-breakdown .pl-caption {
+  margin: 13px 0 0;
+}
+.pl-active-tags {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.pl-active-tags button {
+  background: #eaf3ff;
+  color: var(--blue);
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.pl-active-tags b {
+  margin-left: auto;
+  font-size: 14px;
+}
+@container (max-width: 400px) {
+  .pl-income-axis button {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 8px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .pl-income-axis button b {
+    text-align: left;
+  }
+  .pl-split {
+    padding-inline: 6px;
+    gap: 6px;
+  }
+}
+@container (max-width: 330px) {
+  .pl-income-axis > div:has(button:nth-child(3)) {
+    grid-auto-flow: row;
+  }
+  .pl-income-axis > div:has(button:nth-child(3)) button {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .pl-income-axis > div:has(button:nth-child(3)) b {
+    text-align: right;
+  }
 }
 .pl-dialog {
   margin: auto;
@@ -577,6 +694,18 @@ body:has(.pl-dialog[open]) {
 }
 .pl-inbox textarea {
   resize: vertical;
+}
+.pl-inbox summary {
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 650;
+}
+.pl-inbox .pl-caption {
+  overflow-wrap: anywhere;
+}
+.pl-inbox details .pl-caption {
+  padding-top: 8px;
 }
 .pl-inbox h1 {
   font-size: 22px;
@@ -708,10 +837,12 @@ body:has(.pl-dialog[open]) {
   .planner,
   .pl-side,
   .pl-columns,
+  .pl-breakdown,
   .pl-money {
     gap: 13px;
   }
   .pl-columns,
+  .pl-breakdown,
   .pl-money,
   .planner .pl-ledger {
     grid-template-columns: minmax(0, 1fr);

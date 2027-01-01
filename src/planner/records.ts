@@ -1,3 +1,5 @@
+import { classifier, incomeFields, incomeTotals, type IncomeFields } from './classification';
+
 export const types = { event: '일정', expense: '지출', income: '수입', asset: '자산', debt: '부채' } as const;
 export type Kind = keyof typeof types;
 export const groups: Record<Kind, string[]> = {
@@ -9,7 +11,7 @@ export const groups: Record<Kind, string[]> = {
 };
 export const sources = ['직접 입력', 'Google 캘린더', 'Notion', '채팅', '캘린더 파일', '거래 파일'] as const;
 export const repeats = { once: '반복 안 함', daily: '매일', weekly: '매주 같은 요일', mwf: '매주 월·수·금' };
-export type Item = {
+export type Item = Partial<IncomeFields> & {
   id: string;
   kind: Kind;
   date: string;
@@ -50,7 +52,7 @@ export function blank(kind: Kind, date: string): Item {
     until: '',
     title: '',
     note: '',
-    category: groups[kind][0],
+    category: kind === 'income' || kind === 'expense' ? '기타' : groups[kind][0],
     amount: 0,
     source: '직접 입력',
   };
@@ -94,6 +96,7 @@ export function summary(items: Item[], month: string) {
     balances,
     out,
     income,
+    incomeBreakdown: incomeTotals(flows),
     asset,
     debt,
     net: asset - debt,
@@ -142,7 +145,9 @@ export function chatChanges(incoming: Item[], saved: Item[]) {
   const seen = new Set(saved.map(fingerprint));
   const changed: Item[] = [];
   const balances = new Set<string>();
-  for (const item of incoming) {
+  const suggestion = classifier(saved);
+  for (const raw of incoming) {
+    const item = suggestion.apply(raw);
     const key = fingerprint(item);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -198,7 +203,9 @@ export async function dbReadWrite(
           for (const i of add) store.put(i);
           const items = store.getAll();
           items.onsuccess = () => {
-            result = items.result;
+            result = (items.result as Item[]).map((i) =>
+              i.kind === 'income' ? { ...i, ...incomeFields(i) } : i,
+            );
           };
         } catch (err) {
           tx.abort();

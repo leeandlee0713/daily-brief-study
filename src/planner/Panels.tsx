@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { flowLabel, incomeFields } from './classification';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -66,8 +67,8 @@ export function Schedule({
 }) {
   const [hidden, hide] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(layerKey) || JSON.stringify(hiddenByDefault)).filter((k: string) =>
-        legend.includes(k),
+      return JSON.parse(localStorage.getItem(layerKey) || JSON.stringify(hiddenByDefault)).filter(
+        (k: string) => legend.includes(k),
       );
     } catch {
       return hiddenByDefault;
@@ -219,7 +220,11 @@ export function Schedule({
               </small>
               <strong>{i.title}</strong>
               <small>
-                {i.tag ? i.category : i.source === '직접 입력' ? i.category : i.source + ' · ' + i.category}
+                {i.tag
+                  ? i.category
+                  : i.source === '직접 입력'
+                    ? flowLabel(i)
+                    : i.source + ' · ' + flowLabel(i)}
               </small>
             </span>
             <ChevronRight size={17} />
@@ -248,15 +253,32 @@ export function Finance({ month, add, edit, items }: Props & { items: Item[] }) 
   const [query, search] = useState('');
   const [limit, more] = useState(40);
   const currency = (amount: number) => (show ? krw(amount) : '•••• 원');
-  const { out, income, net, asset, debt, delta, categories, flows, balances } = summary(items, month);
+  const [tags, choose] = useState({ category: '', frequency: '', incomeType: '' });
+  type Dimension = keyof typeof tags;
+  const clearTags = { category: '', frequency: '', incomeType: '' };
+  function refine(axis: Dimension, name: string) {
+    const kind = axis === 'category' ? '지출' : '수입';
+    const next = { ...(filter === kind ? tags : clearTags), [axis]: tags[axis] === name ? '' : name };
+    choose(next);
+    pick(Object.values(next).some(Boolean) ? kind : '전체');
+    more(40);
+    search('');
+  }
+  const { out, income, incomeBreakdown, net, asset, debt, delta, categories, flows, balances } = summary(
+    items,
+    month,
+  );
   const max = Math.max(out, income, 1);
   const visible = flows
     .filter(
       (i) =>
         (filter === '전체' || types[i.kind] === filter) &&
-        (i.title + ' ' + i.category + ' ' + i.note).toLowerCase().includes(query.trim().toLowerCase()),
+        (!tags.category || i.category === tags.category) &&
+        (!tags.frequency || incomeFields(i).frequency === tags.frequency) &&
+        (!tags.incomeType || incomeFields(i).incomeType === tags.incomeType) &&
+        (i.title + ' ' + flowLabel(i) + ' ' + i.note).toLowerCase().includes(query.trim().toLowerCase()),
     )
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
   function entry(i: Item) {
     const Icon = icons[i.kind];
     return (
@@ -268,7 +290,7 @@ export function Finance({ month, add, edit, items }: Props & { items: Item[] }) 
           <strong>{i.title}</strong>
           <small>
             {isBalance(i.kind) ? types[i.kind] + ' · ' : short(i.date) + ' · '}
-            {i.category}
+            {flowLabel(i)}
           </small>
         </span>
         <b data-kind={i.kind}>
@@ -340,6 +362,74 @@ export function Finance({ month, add, edit, items }: Props & { items: Item[] }) 
           </div>
         </section>
       </div>
+      <div className="pl-breakdown">
+        <section className="pl-card" aria-label="지출 분류">
+          <div className="pl-row">
+            <h2>지출 분류</h2>
+            <small>{categories.length}개 유형</small>
+          </div>
+          {categories.length ? (
+            <>
+              <div className="pl-mix" aria-hidden="true">
+                {categories.map(([name, v], ix) => (
+                  <i
+                    key={name}
+                    style={{ width: (100 * v) / out + '%', background: colors[ix % colors.length] }}
+                  />
+                ))}
+              </div>
+              {categories.map(([name, v], ix) => (
+                <button
+                  key={name}
+                  className="pl-split"
+                  aria-pressed={tags.category === name}
+                  onClick={() => refine('category', name)}
+                >
+                  <i style={{ background: colors[ix % colors.length] }} />
+                  <span>{name}</span>
+                  <small>{Math.round((100 * v) / out)}%</small>
+                  <b>{currency(v)}</b>
+                </button>
+              ))}
+            </>
+          ) : (
+            <p className="pl-caption">지출을 등록하면 분류별 금액과 비중이 표시돼요.</p>
+          )}
+        </section>
+        <section className="pl-card" aria-label="수입 분류">
+          <h2>수입 분류</h2>
+          {(['frequency', 'incomeType'] as const).map((axis, ix) => {
+            const label = ix === 0 ? '지급 주기' : '수입 출처';
+            const parts = Object.entries(incomeBreakdown[axis]).filter(
+              ([name, value]) => name !== '미지정' || value > 0,
+            );
+            return (
+              <div key={axis} className="pl-income-axis" role="group" aria-label={label}>
+                <b>{label}</b>
+                <div>
+                  {parts.map(([name, v], n) => (
+                    <button key={name} aria-pressed={tags[axis] === name} onClick={() => refine(axis, name)}>
+                      <span>{name}</span>
+                      <b>{currency(v)}</b>
+                      <i aria-hidden="true">
+                        <i
+                          style={{
+                            width: (income ? (v * 100) / income : 0) + '%',
+                            background: n === 2 ? '#91a4bb' : colors[ix + n * 2],
+                          }}
+                        />
+                      </i>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+          <p className="pl-caption">
+            두 기준을 함께 선택하면 모두 해당하는 거래만 보여요. 수입은 한 번만 합산해요.
+          </p>
+        </section>
+      </div>
       <div className="pl-columns pl-ledger">
         <section className="pl-card">
           <div className="pl-row">
@@ -353,6 +443,7 @@ export function Finance({ month, add, edit, items }: Props & { items: Item[] }) 
                   key={k}
                   aria-pressed={filter === k}
                   onClick={() => {
+                    choose(clearTags);
                     pick(k);
                     more(40);
                   }}
@@ -372,6 +463,20 @@ export function Finance({ month, add, edit, items }: Props & { items: Item[] }) 
               }}
             />
           </div>
+          {Object.values(tags).some(Boolean) && (
+            <div className="pl-active-tags">
+              {(Object.keys(tags) as Dimension[]).map(
+                (axis) =>
+                  tags[axis] && (
+                    <button key={axis} onClick={() => refine(axis, tags[axis])}>
+                      {tags[axis] === '미지정' ? (axis === 'frequency' ? '주기 ' : '출처 ') : ''}
+                      {tags[axis]} ×
+                    </button>
+                  ),
+              )}
+              <b>{currency(visible.reduce((n, i) => n + i.amount, 0))}</b>
+            </div>
+          )}
           {visible.slice(0, limit).map(entry)}
           {visible.length > limit && (
             <button className="pl-soft" onClick={() => more(limit + 40)}>
@@ -382,9 +487,21 @@ export function Finance({ month, add, edit, items }: Props & { items: Item[] }) 
             <div className="pl-empty">
               <CircleDollarSign size={34} />
               <b>{flows.length ? '조건에 맞는 거래가 없어요.' : '이달의 거래가 없어요.'}</b>
-              <button onClick={() => add('expense')}>
-                지출 기록하기 <ArrowRight size={15} />
-              </button>
+              {flows.length || filter !== '전체' ? (
+                <button
+                  onClick={() => {
+                    choose(clearTags);
+                    pick('전체');
+                    search('');
+                  }}
+                >
+                  전체 내역 보기
+                </button>
+              ) : (
+                <button onClick={() => add('expense')}>
+                  지출 기록하기 <ArrowRight size={15} />
+                </button>
+              )}
             </div>
           )}
         </section>
@@ -408,31 +525,6 @@ export function Finance({ month, add, edit, items }: Props & { items: Item[] }) 
                 부채
               </button>
             </div>
-          </section>
-          <section className="pl-card">
-            <h2>어디에 썼나요?</h2>
-            {categories.length ? (
-              <>
-                <div className="pl-mix">
-                  {categories.map(([name, v], ix) => (
-                    <i
-                      key={name}
-                      style={{ width: (100 * v) / out + '%', background: colors[ix % colors.length] }}
-                    />
-                  ))}
-                </div>
-                {categories.map(([name, v], ix) => (
-                  <div key={name} className="pl-split">
-                    <i style={{ background: colors[ix % colors.length] }} />
-                    <span>{name}</span>
-                    <small>{Math.round((100 * v) / out)}%</small>
-                    <b>{currency(v)}</b>
-                  </div>
-                ))}
-              </>
-            ) : (
-              <p className="pl-caption">지출을 등록하면 분류별 비중이 표시돼요.</p>
-            )}
           </section>
         </div>
       </div>

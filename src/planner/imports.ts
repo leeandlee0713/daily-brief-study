@@ -12,6 +12,7 @@ import {
   type Item,
 } from './records';
 import { parse } from 'csv-parse/browser/esm/sync';
+import { classifier, frequencies, incomeTypes } from './classification';
 
 export function won(raw: string) {
   const text = raw.replace(/[ ,₩원]/g, '');
@@ -34,7 +35,7 @@ function kindOf(s: string): Kind {
       ? 'debt'
       : /자산|잔액|적금|예금|보유/.test(s)
         ? 'asset'
-        : /수입|급여|월급|용돈|입금|받았/.test(s)
+        : /수입|급여|월급|용돈|입금|받았|원고료|성과급|상여금|아르바이트비/.test(s)
           ? 'income'
           : 'expense')
   );
@@ -44,13 +45,7 @@ function groupFor(kind: Kind, s: string) {
   if (kind === 'asset' && /적금|예금/.test(s)) return '예금·적금';
   if (kind === 'asset' && /증권|주식|펀드|ETF/.test(s)) return '주식·펀드';
   if (kind === 'asset' && /통장|입출금/.test(s)) return '입출금';
-  if (kind === 'expense') {
-    if (/커피|카페|라떼|아메리카노|스타벅스/.test(s)) return '카페';
-    if (/버스|지하철|기차|택시|교통|주유|KTX/.test(s)) return '교통';
-    if (/식비|식사|음식|식당|아침|점심|저녁|밥|배달|김밥/.test(s)) return '식비';
-    if (/의원|병원|약국|헬스/.test(s)) return '건강';
-    if (/월세|관리비|통신|인터넷/.test(s)) return '주거·통신';
-  }
+  if (kind === 'expense') return '기타';
   return groups[kind].find((x) => s.includes(x)) || '기타';
 }
 function dateInLine(line: string, base: string) {
@@ -150,6 +145,10 @@ function restore(x: Partial<Item>): Item | null {
     time: clean(x.time),
     until: clean(x.until),
     category: clean(x.category) || b.category,
+    ...(x.kind === 'income' && {
+      frequency: frequencies.find((k) => k === x.frequency),
+      incomeType: incomeTypes.find((k) => k === x.incomeType),
+    }),
     note: clean(x.note),
     amount: x.kind === 'event' ? 0 : Number(x.amount),
     source: x.source && sources.includes(x.source) ? x.source : b.source,
@@ -161,7 +160,13 @@ export function parseChat(raw: string): Item[] {
   const rows = JSON.parse(raw)?.items;
   if (!Array.isArray(rows) || !rows.length || rows.length > 100) throw Error('format');
   return rows.map((row) => {
-    if (typeof row?.title !== 'string' || (row.kind !== 'event' && typeof row.amount !== 'number'))
+    if (
+      typeof row?.title !== 'string' ||
+      (row.kind !== 'event' && typeof row.amount !== 'number') ||
+      (row.kind === 'income' &&
+        ((row.frequency !== undefined && !frequencies.includes(row.frequency)) ||
+          (row.incomeType !== undefined && !incomeTypes.includes(row.incomeType))))
+    )
       throw Error('format');
     const item = restore({
       ...row,
@@ -250,6 +255,10 @@ function csv(raw: string) {
       amount: k === 'event' ? 0 : amount,
       note: get('메모', 'note'),
       category: get('분류', '카테고리', 'category') || groupFor(k, title),
+      ...(k === 'income' && {
+        frequency: frequencies.find((v) => v === get('고정/변동', '지급주기', '주기', 'frequency')),
+        incomeType: incomeTypes.find((v) => v === get('용돈/자체수입', '수입출처', '출처', 'incomeType')),
+      }),
       time: get('시간', 'time').slice(0, 5),
       source: '거래 파일' as const,
     };
@@ -301,7 +310,8 @@ export async function ingest(raw: string, base: string, finance: boolean, existi
       } else arr.push(restore(x));
     }
   } else lines(raw, base);
-  const valid = arr.filter((i): i is Item => Boolean(i && !issue(i)));
+  const suggestion = classifier(existing);
+  const valid = arr.filter((i): i is Item => Boolean(i && !issue(i))).map(suggestion.apply);
   const items = additions(valid, existing);
   return {
     items,

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw, Settings as SettingsIcon } from 'lucide-react';
-import { CategoryTabs, briefingTabs, studyTabs, careerTabs, schoolTabs, type SchoolTab, subjectNames, type CareerTab } from './components/CategoryTabs';
+import { CategoryTabs, plannerTabs, type PlannerTab, briefingTabs, studyTabs, careerTabs, schoolTabs, type SchoolTab, subjectNames, type CareerTab } from './components/CategoryTabs';
 import type { BriefingBundle, SubjectId } from './types/app';
 import { fetchBriefingBundle } from './lib/dataLoader';
 import { StoreProvider, useAppStore } from './lib/storeContext';
@@ -8,11 +8,13 @@ import { BriefingView, type BriefingSubTab } from './components/BriefingView';
 import { StudyView } from './components/StudyView';
 import { SettingsModal } from './components/SettingsModal';
 
+const Planner = lazy(() => import('./planner/Planner'));
 const SchoolView = lazy(() => import('./components/SchoolView'));
 const CareerView = lazy(() => import('./components/CareerView'));
 
 interface ParsedRoute {
-  tab: 'briefing' | 'study' | 'career' | 'school';
+  tab: 'planner' | 'briefing' | 'study' | 'career' | 'school';
+  plannerTab?: PlannerTab;
   schoolTab?: SchoolTab;
   careerTab?: CareerTab;
   briefingSub: BriefingSubTab;
@@ -29,6 +31,10 @@ function parseHash(rawHash: string): ParsedRoute {
   const params = new URLSearchParams(queryPart || '');
   const segs = pathPart.split('/').filter(Boolean);
 
+  if (segs[0] === 'planner') {
+    const plannerTab = segs[1] === 'finance' ? 'finance' : 'schedule';
+    return { tab: 'planner', plannerTab, briefingSub: 'overview', studyMode: 'hub', subject: null, cardId: null };
+  }
   if (segs[0] === 'school') {
     const schoolTab = schoolTabs.find(t => t.id === segs[1])?.id ?? 'calendar';
     return { tab: 'school', schoolTab, briefingSub: 'overview', studyMode: 'hub', subject: null, cardId: null };
@@ -90,6 +96,7 @@ function AppShell() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  const isPlanner = route.tab === 'planner';
   const isBriefing = route.tab === 'briefing';
   const isSchool = route.tab === 'school';
   const schoolTab = route.schoolTab ?? 'calendar';
@@ -100,8 +107,8 @@ function AppShell() {
     const canvas = getComputedStyle(document.documentElement).backgroundColor;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
   }, [route.tab]);
-  const tabs = isBriefing ? briefingTabs : isCareer ? careerTabs : isSchool ? schoolTabs : studyTabs;
-  const active = isBriefing ? route.briefingSub : isCareer ? careerTab : isSchool ? schoolTab : route.subject ?? (route.studyMode === 'mine' ? 'mine' : 'hub');
+  const tabs = isPlanner ? plannerTabs : isBriefing ? briefingTabs : isCareer ? careerTabs : isSchool ? schoolTabs : studyTabs;
+  const active = isPlanner ? route.plannerTab ?? 'schedule' : isBriefing ? route.briefingSub : isCareer ? careerTab : isSchool ? schoolTab : route.subject ?? (route.studyMode === 'mine' ? 'mine' : 'hub');
   const inReview = route.studyMode === 'review';
   const activeIndex = tabs.findIndex(t => t.id === active);
 
@@ -135,9 +142,9 @@ function AppShell() {
     if (next) navigate(next.href);
   }
 
-  // Career and school have no dependency on either the briefing feed or study JSON.
+  // Planner, career and school have no dependency on either the briefing feed or study JSON.
   useEffect(() => {
-    if (isSchool || isCareer || bundle || briefingError) return;
+    if (isPlanner || isSchool || isCareer || bundle || briefingError) return;
     let cancelled = false;
     fetchBriefingBundle()
       .then((b) => {
@@ -155,7 +162,7 @@ function AppShell() {
     return () => {
       cancelled = true;
     };
-  }, [isSchool, isCareer, bundle, briefingError]);
+  }, [isPlanner, isSchool, isCareer, bundle, briefingError]);
 
   const handleOpenStudyCard = useCallback(
     (subject: SubjectId, cardId: string) => {
@@ -179,6 +186,7 @@ function AppShell() {
             <span>Daily<span className="brand-long"> Brief × Study</span></span>
           </button>
           <nav className="mode-picker" aria-label="주 메뉴">
+            <button type="button" aria-current={isPlanner ? 'page' : undefined} onClick={() => navigate('#/planner')}>일정&amp;금융</button>
             <button type="button" aria-current={isBriefing ? 'page' : undefined} onClick={() => navigate('#/briefing')}>브리핑</button>
             <button type="button" aria-current={route.tab === 'study' ? 'page' : undefined} onClick={() => navigate('#/study')}>스터디</button>
             <button type="button" aria-current={isCareer ? 'page' : undefined} onClick={() => navigate('#/career')}>진로&amp;생활</button>
@@ -192,7 +200,7 @@ function AppShell() {
             <button type="button" aria-label="설정 및 백업" onClick={() => setSettingsOpen(true)}><SettingsIcon size={21} /></button>
           </div>
         </div>
-        {!inReview && <CategoryTabs tabs={tabs} active={active} label={isBriefing ? '브리핑 카테고리' : isSchool ? '학교 카테고리' : isCareer ? '진로&생활 카테고리' : '스터디 과목'}
+        {!inReview && <CategoryTabs tabs={tabs} active={active} label={isPlanner ? '일정과 금융' : isBriefing ? '브리핑 카테고리' : isSchool ? '학교 카테고리' : isCareer ? '진로&생활 카테고리' : '스터디 과목'}
           onNavigate={href => {
             if (href === location.hash) window.scrollTo({ top: 0 });
             navigate(href);
@@ -203,7 +211,11 @@ function AppShell() {
         onTouchCancel={() => { start.current = null; }}>
         <div ref={mainRef} role={inReview ? undefined : 'tabpanel'} id="main-content"
           aria-labelledby={inReview ? undefined : 'tab-' + active} tabIndex={-1}>
-        {isSchool ? (
+        {isPlanner ? (
+          <Suspense fallback={<p role="status">개인 기록을 열고 있어요.</p>}>
+            <Planner tab={route.plannerTab ?? 'schedule'} />
+          </Suspense>
+        ) : isSchool ? (
           <Suspense fallback={<p role="status">학교 정보를 불러오고 있어요.</p>}>
             <SchoolView tab={schoolTab} />
           </Suspense>
@@ -234,7 +246,7 @@ function AppShell() {
       </main>
       <footer className="shell site-footer">
         <span>Daily Brief × Study</span>
-        <span>{isBriefing ? '시세는 실제 거래 시각보다 늦게 표시될 수 있어요.' : isSchool ? '직접 추가한 일정·공지·과제와 파일은 이 브라우저에만 저장되며 설정 백업에서 제외돼요.' : isCareer ? '진로 저장함은 이 브라우저에 보관되며 설정에서 백업할 수 있어요.' : '학습 기록은 이 브라우저에 저장돼요. 설정에서 백업할 수 있어요.'}</span>
+        <span>{isPlanner ? '개인 기록은 이 브라우저에만 저장돼요. 기기를 옮기기 전에 일정·금융에서 따로 백업해 주세요.' : isBriefing ? '시세는 실제 거래 시각보다 늦게 표시될 수 있어요.' : isSchool ? '직접 추가한 일정·공지·과제와 파일은 이 브라우저에만 저장되며 설정 백업에서 제외돼요.' : isCareer ? '진로 저장함은 이 브라우저에 보관되며 설정에서 백업할 수 있어요.' : '학습 기록은 이 브라우저에 저장돼요. 설정에서 백업할 수 있어요.'}</span>
       </footer>
 
       {/* Toast Notification */}

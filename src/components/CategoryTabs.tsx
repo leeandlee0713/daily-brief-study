@@ -7,6 +7,12 @@ export const subjectNames: Record<SubjectId, string> = {
   science: '과학', music: '음악', art: '미술', film: '영화', architecture: '건축',
 };
 
+export const plannerTabs = [
+  { id: 'schedule', name: '일정', href: '#/planner' },
+  { id: 'finance', name: '금융', href: '#/planner/finance' },
+] as const;
+export type PlannerTab = typeof plannerTabs[number]['id'];
+
 export const briefingTabs = [
   { id: 'overview', name: '오늘 브리핑', href: '#/briefing' },
   { id: 'market', name: '경제동향', href: '#/briefing/market' },

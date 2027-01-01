@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import { preview } from 'vite';
+import { chromium } from 'playwright';
+const live = process.env.PLANNER_URL;
+const server = live ? null : await preview({ preview: { host: '127.0.0.1', port: 4191 } });
+const base = live || server.resolvedUrls.local[0];
+const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const errors = [];
+try {
+  const p = await browser.newPage({ timezoneId: 'Asia/Seoul', locale: 'ko-KR' });
+  p.setDefaultTimeout(6000);
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('request', (r) => {
+    if (r.method() !== 'GET' || new URL(r.url()).origin !== new URL(base).origin || decodeURIComponent(r.url()).includes('검증일정'))
+      errors.push('unexpected request');
+  });
+  const btn = (name) => p.getByRole('button', { name, exact: true });
+  const input = (name) => p.getByLabel(name, { exact: true });
+  const tab = (name) => p.getByRole('tab', { name, exact: true }).click();
+  const shot = async (name) => {
+    if (process.env.SHOTS) await p.screenshot({ path: '../planner/' + name + '.png' });
+  };
+  await p.goto(base + '#/career', { waitUntil: 'domcontentloaded' });
+  await btn('일정&금융').click();
+  await p.locator('.pl-grid').waitFor();
+  await p.evaluate(() => document.fonts.ready);
+  const inspect = async function (width, label) {
+    await p.setViewportSize({ width, height: 860 });
+    await p.waitForTimeout(95);
+    const bad = await p.evaluate(() => {
+      const problems = [];
+      const nav = [...document.querySelectorAll('.mode-picker button')];
+      const tools = document.querySelector('.header-tools');
+      if (nav.length !== 5 || nav.at(-1).getBoundingClientRect().right > tools.getBoundingClientRect().left)
+        problems.push('header');
+      for (const e of [
+        ...nav,
+        ...document.querySelectorAll(
+          '.pl-card,.pl-row,.pl-month,.pl-heading,.pl-fields,.pl-dialog,.pl-grid,.pl-label,.pl-entry,.pl-layers,.pl-switch',
+        ),
+      ]) {
+        if (e.scrollWidth > e.clientWidth + 1)
+          problems.push([e.className || e.textContent, e.clientWidth, e.scrollWidth]);
+      }
+      if (document.documentElement.scrollWidth > innerWidth) problems.push('page');
+      return problems;
+    });
+    if (bad.length) errors.push([width, label, bad]);
+    if ([320, 390, 1280].includes(width)) await shot(label + width);
+  };
+  for (const width of [
+    320, 360, 375, 390, 406, 420, 480, 500, 501, 540, 620, 621, 740, 741, 780, 781, 881, 960, 961, 1280,
+  ])
+    await inspect(width, 'calendar');
+  await btn('일정 추가').click();
+  await input('일정 이름').fill('검증일정');
+  await input('시작 시간').fill('16:20');
+  await p.getByRole('combobox', { name: '반복' }).selectOption('weekly');
+  await inspect(320, 'dialog');
+  await btn('저장').click();
+  await p.locator('.pl-entry').filter({ hasText: '검증일정' }).click();
+  await input('일정 이름').fill('검증일정 수정');
+  await btn('저장').click();
+  await p.reload({ waitUntil: 'domcontentloaded' });
+  await p.locator('.pl-entry').filter({ hasText: '검증일정 수정' }).waitFor();
+  await p.locator('.pl-entry').filter({ hasText: '검증일정 수정' }).click();
+  await btn('기록 삭제').click();
+  await btn('삭제 확인').click();
+  await p.locator('dialog').waitFor({ state: 'detached' });
+  assert.equal(await p.getByText('검증일정 수정').count(), 0);
+  const transfer = () => p.locator('.pl-import').click();
+  await transfer();
+  await p.locator('dialog textarea').fill('내일 오후 3시 검증일정');
+  await btn('내용 확인').click();
+  await btn('1건 저장').click();
+  await p.locator('.pl-entry').filter({ hasText: '검증일정' }).waitFor();
+  await tab('금융');
+  await p.locator('.pl-money').waitFor();
+  await inspect(390, 'zero');
+  const sample =
+    '오늘 점심 9,000원\n수입 월급 250만원\n자산 예금 500만원\n부채 대출 30만원\n오늘 커피 4,500원';
+  await transfer();
+  await p.locator('dialog textarea').fill(sample);
+  await btn('내용 확인').click();
+  await inspect(320, 'import');
+  await btn('5건 저장').click();
+  await p.getByText('4,700,000원', { exact: true }).waitFor();
+  await p.getByText('+2,486,500원', { exact: true }).waitFor();
+  for (const w of [320, 360, 390, 420, 500, 740, 741, 800, 1280]) await inspect(w, 'finance');
+  await btn('금액 숨기기').click();
+  assert.equal(await p.getByText('4,700,000원').count(), 0);
+  await btn('금액 보기').click();
+  await transfer();
+  await p.locator('dialog textarea').fill(sample);
+  await btn('내용 확인').click();
+  await p.getByText(/중복 5건/).waitFor();
+  await btn('닫기').click();
+  await btn('지출').last().click();
+  assert.equal(await p.locator('.pl-ledger>section .pl-entry').count(), 2);
+  await p.locator('.pl-pair button').filter({ hasText: '지출' }).first().click();
+  await input('거래 이름').fill('택시');
+  await input('금액 (원)').fill('12000');
+  await btn('저장').click();
+  await p.getByText('+2,474,500원', { exact: true }).waitFor();
+  await btn('이전 달').click();
+  await p.getByText('4,700,000원', { exact: true }).waitFor();
+  assert.equal(await p.getByText('+2,474,500원').count(), 0);
+  await tab('일정');
+  await transfer();
+  await p
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'agenda.ics',
+      mimeType: 'text/calendar',
+      buffer: Buffer.from(
+        'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:sample\r\nDTSTART:20270301T040000Z\r\nDTEND:20270301T050000Z\r\nSUMMARY:가져오기 확인\r\nEND:VEVENT\r\nEND:VCALENDAR',
+      ),
+    });
+  await btn('1건 저장').click();
+  await p.locator('.pl-entry').filter({ hasText: '가져오기 확인' }).waitFor();
+  await p.getByText('13:00 – 14:00').first().waitFor();
+  await btn('브리핑').click();
+  await p.locator('#tab-overview[aria-selected=true]').waitFor();
+  console.log(
+    'Checked main tabs, responsive header, local persistence, CRUD, paste, duplicate imports, balances, ICS and tab switching.',
+  );
+  assert.deepEqual(errors, []);
+} finally {
+  if (errors.length) console.log(JSON.stringify(errors.slice(0, 12)));
+  await browser.close();
+  await server?.close();
+}

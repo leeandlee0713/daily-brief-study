@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import 'pretendard/dist/web/variable/pretendardvariable.css';
 import './styles/app.css';
 import './styles/desk.css';
 import './styles/english.css';

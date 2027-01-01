@@ -82,7 +82,7 @@ async function main() {
         assert.equal(metrics.header, canvas);
         assert.equal(metrics.themeColor, canvas);
         assert.equal(metrics.tabs, isSchool || isBriefing || isCareer ? 6 : 12);
-        assert.deepEqual(await page.locator('.mode-picker button').allTextContents(), ['브리핑','스터디','진로&생활','학교']);
+        assert.deepEqual(await page.locator('.mode-picker button').allTextContents(), ['일정&금융','브리핑','스터디','진로&생활','학교']);
         assert.equal(await page.locator('.mode-picker [aria-current]').innerText(),isSchool ? '학교' : isCareer ? '진로&생활' : isBriefing ? '브리핑' : '스터디');
         assert.equal(metrics.current, 1);
         assert.ok(await current.evaluate(tab => {

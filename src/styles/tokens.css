@@ -18,6 +18,13 @@
   --border-strong:#d6d6d6;
   --accent-hover:#333;
 }
+:root[data-mode="planner"] {
+  --bg-canvas:#f3f5f8;
+  --bg-sunk:#e6ebf1;
+  --ink-primary:#1b2538;
+  --ink-muted:#5d6b7e;
+  --border-hairline:#e2e7ee;
+}
 :root[data-mode="school"] {
   --bg-canvas:#f3f8ff;
   --bg-sunk:#e3effc;

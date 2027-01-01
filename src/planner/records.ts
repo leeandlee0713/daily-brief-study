@@ -1,0 +1,162 @@
+export const types = { event: '일정', expense: '지출', income: '수입', asset: '자산', debt: '부채' } as const;
+export type Kind = keyof typeof types;
+export const groups: Record<Kind, string[]> = {
+  event: ['개인', '약속', '업무', '학교', '운동', '여행', '기타'],
+  expense: ['식비', '카페', '교통', '쇼핑', '주거·통신', '건강', '교육', '문화·여가', '기타'],
+  income: ['급여', '용돈', '사업', '이자·배당', '기타'],
+  asset: ['입출금', '예금·적금', '주식·펀드', '현금', '부동산', '기타'],
+  debt: ['대출', '카드 미결제', '기타'],
+};
+export const sources = ['직접 입력', 'Google 캘린더', 'Notion', '채팅', '캘린더 파일', '거래 파일'] as const;
+export const repeats = { once: '반복 안 함', daily: '매일', weekly: '매주 같은 요일', mwf: '매주 월·수·금' };
+export type Item = {
+  id: string;
+  kind: Kind;
+  date: string;
+  end: string;
+  time: string;
+  until: string;
+  title: string;
+  note: string;
+  category: string;
+  amount: number;
+  source: (typeof sources)[number];
+  repeat?: keyof typeof repeats;
+};
+export type DisplayItem = Item & { go?: string; tag?: string };
+export const krw = (v: number) => v.toLocaleString('ko-KR') + '원';
+export const dayName = (s: string) => '일월화수목금토'[new Date(s + 'T00:00:00Z').getUTCDay()];
+export const monthName = (s: string) => s.slice(0, 4) + '년 ' + Number(s.slice(5, 7)) + '월';
+export const short = (s: string) => Number(s.slice(5, 7)) + '월 ' + Number(s.slice(8)) + '일';
+export const dayKey = (d: Date) => d.toISOString().slice(0, 10);
+export const shift = (date: string, n: number) =>
+  dayKey(new Date(Date.parse(date + 'T00:00:00Z') + n * 86400000));
+export const move = (month: string, n: number) => {
+  const [y, m] = month.split('-').map(Number);
+  return dayKey(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7);
+};
+export const validDate = (s: string) =>
+  typeof s === 'string' &&
+  /^(?:19|20|21)\d\d-\d\d-\d\d$/.test(s) &&
+  Number.isFinite(Date.parse(s)) &&
+  dayKey(new Date(s)) === s;
+export function blank(kind: Kind, date: string): Item {
+  return {
+    id: crypto.randomUUID(),
+    kind,
+    date,
+    end: date,
+    time: '',
+    until: '',
+    title: '',
+    note: '',
+    category: groups[kind][0],
+    amount: 0,
+    source: '직접 입력',
+  };
+}
+export const isBalance = (kind: Kind) => kind === 'asset' || kind === 'debt';
+export function issue(i: Item) {
+  if (!Object.hasOwn(types, i.kind) || !i.title?.trim()) return '이름을 입력해 주세요.';
+  if (i.title.length > 250 || i.note.length > 1200 || i.category.length > 60)
+    return '이름은 250자, 메모는 1,200자까지 입력할 수 있어요.';
+  if (!validDate(i.date)) return '날짜를 확인해 주세요.';
+  if (i.kind === 'event') {
+    if (i.repeat && i.repeat !== 'once' && i.date !== i.end) return '반복 일정은 하루 단위로 등록해 주세요.';
+    if (!validDate(i.end) || i.end < i.date) return '종료일을 시작일 이후로 정해 주세요.';
+    if ([i.time, i.until].some((t) => t && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))
+      return '시간을 확인해 주세요.';
+    if (i.until && (!i.time || (i.date === i.end && i.time >= i.until)))
+      return '종료 시간을 시작 시간 이후로 정해 주세요.';
+  } else if (
+    !Number.isSafeInteger(i.amount) ||
+    i.amount < (isBalance(i.kind) ? 0 : 1) ||
+    i.amount > 999999999999999
+  )
+    return '금액을 원 단위로 확인해 주세요.';
+  return '';
+}
+export function total(items: Item[], kind: Kind) {
+  return items.reduce((sum, i) => sum + (i.kind === kind ? i.amount : 0), 0);
+}
+export function summary(items: Item[], month: string) {
+  const flows = items.filter((i) => i.date.startsWith(month) && !isBalance(i.kind) && i.kind !== 'event');
+  const balances = items.filter((i) => isBalance(i.kind));
+  const out = total(flows, 'expense'),
+    income = total(flows, 'income');
+  const asset = total(balances, 'asset'),
+    debt = total(balances, 'debt');
+  const byGroup = new Map<string, number>();
+  for (const i of flows)
+    if (i.kind === 'expense') byGroup.set(i.category, (byGroup.get(i.category) || 0) + i.amount);
+  return {
+    flows,
+    balances,
+    out,
+    income,
+    asset,
+    debt,
+    net: asset - debt,
+    delta: income - out,
+    categories: [...byGroup].sort((a, b) => b[1] - a[1]),
+  };
+}
+export const fingerprint = (i: Item) =>
+  JSON.stringify([
+    i.kind,
+    i.date,
+    i.time,
+    i.end,
+    i.until,
+    i.title.trim().replace(/\s+/g, ' '),
+    i.amount,
+    i.repeat || 'once',
+  ]);
+export function inMonth(i: DisplayItem, first: string, last: string) {
+  if (i.date > last) return [];
+  if (!i.repeat || i.repeat === 'once' || i.kind !== 'event') return i.end >= first ? [i] : [];
+  const list: DisplayItem[] = [];
+  for (let date = i.date < first ? first : i.date; date <= last; date = shift(date, 1)) {
+    const day = dayName(date);
+    if (i.repeat === 'weekly' && day !== dayName(i.date)) continue;
+    if (i.repeat === 'mwf' && !'월수금'.includes(day)) continue;
+    list.push({ ...i, date, end: date });
+  }
+  return list;
+}
+export function additions(incoming: Item[], saved: Item[]) {
+  const ids = new Set(saved.map((i) => i.id));
+  const seen = new Map<string, number>();
+  for (const i of saved) seen.set(fingerprint(i), (seen.get(fingerprint(i)) || 0) + 1);
+  return incoming.filter((i) => {
+    const key = fingerprint(i),
+      n = seen.get(key) || 0;
+    if (n) seen.set(key, n - 1);
+    if (n || ids.has(i.id) || issue(i)) return false;
+    ids.add(i.id);
+    return true;
+  });
+}
+
+// Keep planner records out of the study backup, public build and network requests.
+export async function dbReadWrite(add: Item[] = [], remove: string[] = []): Promise<Item[]> {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const r = indexedDB.open('daily-brief-study:planner', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('records', { keyPath: 'id' });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+  try {
+    return await new Promise<Item[]>((resolve, reject) => {
+      const tx = db.transaction('records', add.length || remove.length ? 'readwrite' : 'readonly');
+      const store = tx.objectStore('records');
+      for (const id of remove) store.delete(id);
+      for (const i of add) store.put(i);
+      const items = store.getAll();
+      tx.oncomplete = () => resolve(items.result);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}

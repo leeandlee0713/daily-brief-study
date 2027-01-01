@@ -1,0 +1,828 @@
+.planner {
+  --blue: #1766db;
+  --sub: #68768a;
+  --soft: #f2f5f9;
+  --line: #edf0f4;
+  font-size: 15px;
+  letter-spacing: -0.022em;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 1130px;
+  margin: auto;
+}
+.planner :is(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.planner button {
+  font-weight: 650;
+}
+.planner button:disabled {
+  opacity: 0.48;
+}
+.planner :focus-visible {
+  outline: 2px solid #3182f6;
+  outline-offset: 2px;
+}
+.planner :is(h1, h2) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 760;
+}
+.planner h2 {
+  font-size: 20px;
+}
+.planner small,
+.pl-caption,
+.pl-file {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 500;
+  line-height: 1.55;
+}
+.pl-caption {
+  margin: 10px 0;
+  text-wrap: pretty;
+}
+.pl-caption svg {
+  display: inline;
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+.pl-row,
+.pl-month,
+.pl-label,
+.planner
+  :is(
+    .pl-import,
+    .pl-month-link,
+    .pl-add,
+    .pl-layer,
+    .pl-soft,
+    .pl-primary,
+    .pl-empty button,
+    .pl-pair button
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pl-row {
+  justify-content: space-between;
+  min-width: 0;
+}
+.pl-heading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  align-items: center;
+}
+.pl-label {
+  font-weight: 700;
+  color: var(--sub);
+  font-size: 14px;
+  gap: 6px;
+}
+.pl-month {
+  grid-column: 1;
+  gap: 3px;
+  margin-left: -6px;
+}
+.pl-month h1 {
+  font-size: clamp(22px, 3vw, 29px);
+  position: relative;
+  gap: 5px;
+  white-space: nowrap;
+}
+.pl-month h1 svg {
+  color: #6e7b8f;
+}
+.pl-month input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+  min-width: 0;
+}
+.pl-month h1:focus-within {
+  outline: 2px solid var(--blue);
+  border-radius: 8px;
+}
+.pl-month button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 41px;
+  border-radius: 11px;
+  color: #536077;
+}
+.pl-month .pl-today,
+.pl-import,
+.pl-soft,
+.pl-add {
+  background: white;
+  border-radius: 12px;
+}
+.pl-month .pl-today {
+  font-size: 14px;
+  width: auto;
+  padding: 0 15px;
+  margin-left: 9px;
+  height: 38px;
+}
+.planner .pl-import {
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: end;
+  padding: 12px 17px;
+  gap: 5px;
+  color: #3e516b;
+  font-size: 14px;
+}
+.pl-import span {
+  margin-left: -5px;
+}
+.pl-columns,
+.pl-money {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(342px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.pl-card,
+.pl-dialog {
+  background: white;
+  border-radius: 24px;
+  padding: 25px;
+  min-width: 0;
+  box-shadow: 0 2px 6px #20325104;
+}
+.pl-layers {
+  justify-content: start;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.planner .pl-layer {
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 24px;
+  font-size: 14px;
+  color: #3d4b62;
+  background: var(--soft);
+}
+.planner i[data-type],
+.pl-split i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3182f6;
+  flex: none;
+}
+.planner i[data-type='학교'] {
+  background: #13b59b;
+}
+.planner i[data-type='복습'] {
+  background: #9665e6;
+}
+.planner i[data-type='금융'] {
+  background: #f3a42f;
+}
+.pl-layer[aria-pressed='false'] {
+  opacity: 0.52;
+  text-decoration: line-through;
+}
+.pl-layer[aria-pressed='false'] i {
+  filter: grayscale(1);
+}
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px 2px;
+}
+.pl-grid > * {
+  text-align: center;
+}
+.pl-grid > b {
+  font-size: 13px;
+  color: #68768b;
+  padding: 7px 0 10px;
+  font-weight: 600;
+}
+.pl-grid > :nth-child(7n + 1) {
+  color: #d74659;
+}
+.pl-grid > :nth-child(7n) {
+  color: #246cd7;
+}
+.pl-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 2px;
+  height: 82px;
+  border-radius: 15px;
+}
+.pl-grid button b {
+  display: grid;
+  place-items: center;
+  height: 31px;
+  width: 31px;
+  border-radius: 50%;
+  font-weight: 650;
+  font-size: 16px;
+}
+.pl-grid button[aria-pressed='true'] {
+  background: #eaf3ff;
+  box-shadow: 0 0 0 1px #c4defe inset;
+}
+.pl-grid [aria-current='date'] b {
+  background: #287af2;
+  color: #fff;
+}
+.pl-grid small {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 17px;
+  color: #5d6a7c;
+}
+.pl-dots {
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.planner .pl-dots i {
+  width: 5px;
+  height: 5px;
+}
+.planner .pl-month-link {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 17px 0 0;
+  color: var(--blue);
+  font-size: 14px;
+}
+.planner .pl-add {
+  gap: 3px;
+  padding: 10px 13px;
+  background: #ebf4ff;
+  color: var(--blue);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.planner :is(input:not([type='month'], [type='checkbox'], [type='file']), select, textarea) {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 11px 13px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  color: #1b2538;
+  font-size: 15px;
+  font-weight: 500;
+}
+.planner input::placeholder,
+.planner textarea::placeholder {
+  color: #78869a;
+}
+.pl-day > input {
+  margin: 17px 0 6px;
+}
+.pl-empty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 50px 0;
+  color: #637187;
+}
+.pl-empty > svg {
+  color: #9db6d7;
+}
+.planner .pl-empty button {
+  color: var(--blue);
+  font-size: 14px;
+  min-height: 40px;
+}
+.planner .pl-entry {
+  padding: 17px 0;
+  width: 100%;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  text-align: left;
+}
+.pl-entry + .pl-entry {
+  border-top: 1px solid var(--line);
+}
+.pl-entry > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+.pl-entry strong {
+  font-weight: 680;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.pl-entry > svg {
+  color: #98a3b1;
+}
+.pl-entry i {
+  align-self: start;
+  margin-top: 6px;
+}
+.pl-money {
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+.planner .pl-net {
+  background:
+    radial-gradient(
+      circle at calc(100% - 67px) 27px,
+      transparent 100px,
+      #ffffff0b 101px 144px,
+      transparent 145px
+    ),
+    linear-gradient(115deg, #1767df, #3285fb);
+  color: white;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.pl-net h2 {
+  font-size: 16px;
+  color: #e9f3ff;
+}
+.pl-net button {
+  padding: 7px;
+}
+.pl-net > strong {
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  margin: 7px 0 23px;
+}
+.pl-overview {
+  margin-top: auto;
+  border-top: 1px solid #ffffff38;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 16px;
+}
+.pl-overview small {
+  display: block;
+  color: #e3f2ff;
+  margin-bottom: 3px;
+}
+.pl-overview b {
+  font-size: 17px;
+}
+.pl-flows .pl-row > strong {
+  font-size: 21px;
+}
+.pl-track {
+  margin-top: 17px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.pl-track > div {
+  height: 9px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.pl-track i {
+  background: #17b79c;
+  display: block;
+  border-radius: 6px;
+  height: 100%;
+}
+.pl-track + .pl-track i {
+  background: #408bfb;
+}
+.pl-track b {
+  min-width: 76px;
+  text-align: right;
+}
+.pl-pair {
+  margin-top: 19px;
+}
+.planner .pl-pair button,
+.planner .pl-soft,
+.planner .pl-primary {
+  justify-content: center;
+  font-size: 15px;
+  flex: 1;
+  gap: 4px;
+  min-height: 45px;
+  border-radius: 13px;
+  background: var(--soft);
+  color: #34465e;
+}
+.planner .pl-flows .pl-pair button {
+  color: #027f71;
+  background: #e8f9f4;
+}
+.planner .pl-flows .pl-pair button:last-child,
+.planner .pl-primary {
+  color: white;
+  background: #2675ed;
+}
+.planner .pl-ledger {
+  grid-template-columns: minmax(0, 1.35fr) minmax(335px, 1fr);
+}
+.pl-side {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pl-switch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 12px;
+}
+.pl-switch button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 7px 13px;
+  font-size: 14px;
+  border-radius: 10px;
+  color: #637086;
+}
+.pl-switch [aria-pressed='true'] {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 2px 5px #2439600c;
+}
+.pl-toolbar {
+  margin: 14px 0 7px;
+}
+.pl-toolbar input {
+  max-width: 210px !important;
+}
+.pl-transaction > b {
+  font-size: 16px;
+  text-align: right;
+  max-width: 48%;
+}
+.pl-symbol {
+  width: 35px;
+  height: 35px;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #64768e;
+  flex: none;
+}
+.pl-entry [data-kind='income'] {
+  color: #098572;
+}
+.pl-symbol[data-kind='income'] {
+  background: #e7f8f4;
+}
+.pl-symbol[data-kind='asset'] {
+  background: #eaf3ff;
+  color: var(--blue);
+}
+.pl-symbol[data-kind='debt'] {
+  color: #de526b;
+  background: #ffeff2;
+}
+.pl-mix {
+  display: flex;
+  overflow: hidden;
+  border-radius: 7px;
+  height: 13px;
+  margin: 20px 0;
+  gap: 2px;
+}
+.pl-split {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 14px;
+}
+.pl-split b {
+  margin-left: auto;
+}
+.pl-dialog {
+  margin: auto;
+  width: min(490px, calc(100vw - 24px));
+  max-width: none;
+  max-height: 90dvh;
+  overflow: auto;
+  color: var(--ink-primary);
+  overscroll-behavior: contain;
+}
+.pl-dialog::backdrop {
+  background: #14223570;
+  backdrop-filter: blur(3px);
+}
+body:has(.pl-dialog[open]) {
+  overflow: hidden;
+}
+.pl-dtop {
+  margin-bottom: 15px;
+}
+.pl-dtop button {
+  padding: 7px;
+  color: #5a6879;
+}
+.pl-forms,
+.pl-dialog form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.pl-dialog label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #455570;
+  min-width: 0;
+}
+.pl-dialog textarea {
+  resize: vertical;
+}
+.pl-dialog .pl-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pl-dialog input::-webkit-date-and-time-value {
+  text-align: left;
+}
+.pl-dialog .pl-caption {
+  margin: 0 0 3px;
+}
+.pl-dialog .pl-soft,
+.pl-dialog .pl-primary {
+  width: 100%;
+}
+.pl-trash {
+  padding: 13px;
+  color: #df455d;
+  background: #fff1f2;
+  border-radius: 13px;
+}
+.pl-confirm {
+  text-align: center;
+  margin-top: 4px;
+}
+.planner .pl-danger {
+  background: #df435b !important;
+  color: white !important;
+}
+.pl-file {
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+  display: grid;
+  gap: 8px;
+}
+.pl-file summary,
+.pl-again {
+  color: var(--blue);
+  font-weight: 650;
+}
+.pl-dialog label.pl-tick {
+  display: flex;
+  align-items: center;
+  padding: 9px 3px;
+  gap: 11px;
+  cursor: pointer;
+}
+.pl-tick input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+  flex: none;
+}
+.pl-tick b {
+  display: block;
+  color: #273a55;
+}
+.pl-preview {
+  max-height: 45dvh;
+  overflow: auto;
+  border-block: 1px solid var(--line);
+}
+.pl-error {
+  font-size: 14px;
+  color: #af314b;
+  background: #ffeff1;
+  border-radius: 12px;
+  padding: 12px;
+}
+.pl-again {
+  padding: 8px 11px;
+  font-size: 14px;
+}
+@media (hover: hover) {
+  .pl-entry:hover,
+  .pl-grid button:hover,
+  .pl-month button:hover,
+  .pl-import:hover,
+  .pl-layer:hover {
+    background: #e8f2ff;
+  }
+  .pl-primary:hover {
+    background: #1463df;
+  }
+}
+@media (max-width: 900px) {
+  .pl-columns,
+  .planner .pl-ledger {
+    grid-template-columns: minmax(0, 1fr) minmax(295px, 0.84fr);
+  }
+  .pl-card {
+    padding: 18px;
+  }
+  .pl-grid button {
+    height: 68px;
+  }
+  .pl-layer {
+    padding: 7px 10px !important;
+  }
+  .pl-toolbar {
+    flex-wrap: wrap;
+  }
+  .pl-toolbar input {
+    flex: 1;
+    min-width: 120px !important;
+  }
+}
+@media (max-width: 740px) {
+  .planner,
+  .pl-side,
+  .pl-columns,
+  .pl-money {
+    gap: 13px;
+  }
+  .pl-columns,
+  .pl-money,
+  .planner .pl-ledger {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl-card,
+  .pl-dialog {
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .pl-cal {
+    padding: 14px 12px 16px;
+  }
+  .pl-grid button {
+    height: 53px;
+    padding: 4px 0;
+    border-radius: 12px;
+  }
+  .pl-grid small {
+    display: none;
+  }
+  .pl-grid > b {
+    padding: 3px 0;
+  }
+  .pl-layers {
+    gap: 6px;
+    margin: 0 0 14px 1px;
+  }
+  .planner .pl-layer {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .planner .pl-month-link {
+    padding-top: 13px;
+    margin-top: 7px;
+  }
+  .pl-label {
+    font-size: 13px;
+  }
+  .pl-heading {
+    gap: 4px;
+  }
+  .pl-month {
+    margin-left: -5px;
+    gap: 1px;
+  }
+  .pl-month button {
+    width: 29px;
+  }
+  .pl-month .pl-today {
+    padding: 0 11px;
+    height: 35px;
+    margin-left: 5px;
+    font-size: 13px;
+  }
+  .planner .pl-import {
+    padding: 9px 11px;
+    font-size: 13px;
+    align-self: center;
+    grid-row: 2;
+  }
+  .pl-import span {
+    display: none;
+  }
+  .planner h2 {
+    font-size: 18px;
+  }
+  .pl-entry strong,
+  .pl-transaction > b {
+    font-size: 15px;
+  }
+  .pl-entry {
+    gap: 8px !important;
+  }
+  .pl-toolbar .pl-switch {
+    flex: 1;
+  }
+  .pl-switch button {
+    padding: 7px 10px;
+  }
+  .pl-flows .pl-row > strong {
+    font-size: 18px;
+  }
+  .pl-empty {
+    padding: 32px 0;
+  }
+  .pl-dialog {
+    padding: 16px;
+  }
+  .pl-dialog :is(input:not([type='checkbox']), select, textarea) {
+    font-size: 16px !important;
+    padding-inline: 8px !important;
+  }
+  .pl-net > strong {
+    margin-bottom: 16px;
+  }
+  .pl-overview b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 405px) {
+  .pl-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pl-month {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .planner .pl-import {
+    grid-row: 1;
+    padding: 8px 11px;
+  }
+  .pl-month h1 {
+    font-size: 23px;
+  }
+  .pl-month .pl-today {
+    margin-left: auto;
+  }
+  .pl-layers {
+    justify-content: space-between;
+    gap: 1px;
+  }
+  .planner .pl-layer {
+    padding: 8px !important;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .pl-toolbar input {
+    max-width: none !important;
+  }
+  .pl-dialog .pl-fields {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 365px) {
+  .pl-dialog .pl-fields input[type='date'] {
+    font-size: 14px !important;
+    padding-inline: 6px !important;
+  }
+}

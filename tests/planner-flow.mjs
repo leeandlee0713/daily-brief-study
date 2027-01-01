@@ -66,6 +66,7 @@ try {
   await p.locator('.pl-entry').filter({ hasText: '검증일정' }).click();
   await input('일정 이름').fill('검증일정 수정');
   await btn('저장').click();
+  await p.locator('.pl-entry').filter({ hasText: '검증일정 수정' }).waitFor();
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.locator('.pl-entry').filter({ hasText: '검증일정 수정' }).waitFor();
   await p.locator('.pl-entry').filter({ hasText: '검증일정 수정' }).click();
@@ -197,6 +198,35 @@ try {
   await btn('닫기').click();
   await btn('전체').click();
   for (const width of [320, 390, 741, 960, 1280]) await inspect(width, 'classification');
+  await btn('고정지출 추가').click();
+  await input('고정지출 이름').fill('테스트 정기 후원금');
+  await input('금액 (원)').fill('8700');
+  await input('첫 결제일').fill(date.slice(0, 8) + '01');
+  await input('다른 결제일 (선택)').fill('12');
+  await inspect(320, 'fixed-form');
+  await btn('저장').click();
+  await p.locator('.pl-fixed-toggle').waitFor();
+  await p.reload({ waitUntil: 'domcontentloaded' });
+  await p.locator('.pl-fixed-toggle').click();
+  await p.locator('.pl-fixed-line').filter({ hasText: '1일 또는 12일 · 기부' }).waitFor();
+  await p.getByText('+2,481,500원', { exact: true }).waitFor();
+  for (const width of [320, 390, 741, 1280]) {
+    await p.locator('.pl-fixed').scrollIntoViewIfNeeded();
+    await inspect(width, 'fixed-expenses');
+  }
+  await btn('지출 기록').click();
+  await btn('저장').click();
+  await btn('기록됨').waitFor();
+  await p.getByText('+2,472,800원', { exact: true }).waitFor();
+  await btn('다음 달').click();
+  await p.locator('.pl-fixed-line').filter({ hasText: '테스트 정기 후원금' }).waitFor();
+  assert.equal(await p.locator('.pl-bill-done').count(), 0);
+  await p.locator('.pl-fixed-edit').click();
+  await btn('기록 삭제').click();
+  await btn('삭제 확인').click();
+  await p.locator('dialog').waitFor({ state: 'detached' });
+  await btn('이전 달').click();
+  await p.getByText('+2,472,800원', { exact: true }).waitFor();
   await btn('브리핑').click();
   await p.locator('#tab-overview[aria-selected=true]').waitFor();
   console.log(

@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useMemo, type ReactNode } from 'react';
 import { classifier, flowLabel, frequencies, incomeTypes } from './classification';
 import { X, Download, FileUp, Trash2, Check, LockKeyhole } from 'lucide-react';
-import { groups, issue, isBalance, types, krw, repeats, type Item, type Kind } from './records';
+import { groups, issue, isBalance, types, krw, repeats, fixedKey, type Item, type Kind } from './records';
 import { won, ingest } from './imports';
 import { picker, linkFile, checkLink, type LinkedFile } from './link';
 
@@ -45,9 +45,10 @@ export function Editor({
   const [automatic, auto] = useState(!editing);
   const [custom, create] = useState(false);
   const [customName, rename] = useState('');
-  const classified =
-    item.kind === 'income' || (item.kind === 'expense' && automatic) ? suggestions.apply(item) : item;
-  const extraCategories = item.kind === 'expense' ? suggestions.categories : [];
+  const fixed = item.kind === 'fixed';
+  const spending = fixed || item.kind === 'expense';
+  const classified = item.kind === 'income' || (spending && automatic) ? suggestions.apply(item) : item;
+  const extraCategories = spending ? suggestions.categories : [];
   const options = [...new Set([...groups[item.kind], ...extraCategories, classified.category])];
   const [amount, money] = useState(row.amount || (isBalance(row.kind) && editing) ? String(row.amount) : '');
   const [error, warn] = useState('');
@@ -67,7 +68,15 @@ export function Editor({
       note: item.note.trim(),
       amount: event ? 0 : won(amount),
     };
-    if (item.kind === 'expense' && custom) {
+    if (
+      !del &&
+      fixed &&
+      history.some((h) => h.kind === 'fixed' && h.id !== i.id && fixedKey(h) === fixedKey(i))
+    ) {
+      warn('같은 이름과 주기의 고정지출이 있어요. 기존 항목을 수정해 주세요.');
+      return;
+    }
+    if (spending && custom) {
       const name = customName.trim().replace(/\s+/g, ' ');
       if (!name && !del) {
         warn('새 분류 이름을 입력해 주세요.');
@@ -91,7 +100,19 @@ export function Editor({
   }
   return (
     <Dialog
-      title={event ? (editing ? '일정 수정' : '일정 추가') : editing ? '금융 기록 수정' : '금융 기록 추가'}
+      title={
+        fixed
+          ? editing
+            ? '고정지출 수정'
+            : '고정지출 추가'
+          : event
+            ? editing
+              ? '일정 수정'
+              : '일정 추가'
+            : editing
+              ? '금융 기록 수정'
+              : '금융 기록 추가'
+      }
       close={close}
     >
       <form
@@ -101,7 +122,7 @@ export function Editor({
         }}
         autoComplete="off"
       >
-        {!event && (
+        {!event && !fixed && (
           <div className="pl-switch">
             {(['expense', 'income', 'asset', 'debt'] as Kind[]).map((k) => (
               <button
@@ -127,12 +148,20 @@ export function Editor({
           </div>
         )}
         <label>
-          {event ? '일정 이름' : balance ? '자산·부채 이름' : '거래 이름'}
+          {fixed ? '고정지출 이름' : event ? '일정 이름' : balance ? '자산·부채 이름' : '거래 이름'}
           <input
             required
             value={item.title}
             maxLength={250}
-            placeholder={event ? '어떤 일정인가요?' : balance ? '예) 생활비 통장' : '예) 점심 식사'}
+            placeholder={
+              fixed
+                ? '예) 정기 후원금'
+                : event
+                  ? '어떤 일정인가요?'
+                  : balance
+                    ? '예) 생활비 통장'
+                    : '예) 점심 식사'
+            }
             onChange={(e) => patch({ title: e.target.value })}
           />
         </label>
@@ -155,7 +184,7 @@ export function Editor({
         )}
         <div className="pl-fields">
           <label>
-            {event ? '시작일' : balance ? '잔액 기준일' : '거래일'}
+            {fixed ? '첫 결제일' : event ? '시작일' : balance ? '잔액 기준일' : '거래일'}
             <input
               type="date"
               min="1900-01-01"
@@ -205,9 +234,21 @@ export function Editor({
               </label>
             </>
           )}
+          {fixed && (
+            <label>
+              결제 주기
+              <select
+                value={item.cadence}
+                onChange={(e) => patch({ cadence: e.target.value as Item['cadence'] })}
+              >
+                <option value="monthly">매월</option>
+                <option value="yearly">매년</option>
+              </select>
+            </label>
+          )}
           {item.kind !== 'income' && (
             <label>
-              {item.kind === 'expense' && automatic ? '분류 · 자동 추천' : '분류'}
+              {spending && automatic ? '분류 · 자동 추천' : '분류'}
               <select
                 aria-label="분류"
                 value={custom ? '' : classified.category}
@@ -221,8 +262,23 @@ export function Editor({
                 {options.map((k) => (
                   <option key={k}>{k}</option>
                 ))}
-                {item.kind === 'expense' && <option value="">＋ 새 분류 만들기</option>}
+                {spending && <option value="">＋ 새 분류 만들기</option>}
               </select>
+            </label>
+          )}
+          {fixed && (
+            <label>
+              다른 결제일 (선택)
+              <input
+                type="number"
+                min="1"
+                max="31"
+                step="1"
+                inputMode="numeric"
+                placeholder="1~31일"
+                value={item.alternateDay ?? ''}
+                onChange={(e) => patch({ alternateDay: e.target.value ? Number(e.target.value) : undefined })}
+              />
             </label>
           )}
           {item.kind === 'income' && (
@@ -276,7 +332,13 @@ export function Editor({
             <small>지급 주기와 출처를 함께 선택해도 수입은 한 번만 더해요.</small>
           </div>
         )}
-        {item.kind === 'expense' && custom && (
+        {fixed && (
+          <small>
+            결제일이 두 날짜 중 하루라면 다른 날짜도 적어 주세요. 한 주기에 한 번만 계산해요. 실제 결제는 지출
+            내역에 따로 기록해요.
+          </small>
+        )}
+        {spending && custom && (
           <label>
             새 분류 이름
             <input
@@ -314,6 +376,9 @@ export function Editor({
         {removing ? (
           <div className="pl-confirm">
             <b>이 기록을 삭제할까요?</b>
+            {fixed && (
+              <p className="pl-caption">고정지출 목록에서 제외해요. 이미 기록한 결제 내역은 그대로 남아요.</p>
+            )}
             <div className="pl-row pl-pair">
               <button type="button" onClick={() => remove(false)}>
                 취소

@@ -87,7 +87,9 @@ function Dashboard({ tab }: { tab: PlannerTab }) {
     };
   }, [today]);
   const items = useMemo(() => {
-    const list: DisplayItem[] = records.filter((i) => i.kind !== 'asset' && i.kind !== 'debt');
+    const list: DisplayItem[] = records.filter(
+      (i) => i.kind === 'expense' || i.kind === 'income' || i.kind === 'event',
+    );
     const add = (
       id: string,
       date: string,
@@ -159,7 +161,7 @@ function Dashboard({ tab }: { tab: PlannerTab }) {
     } catch {
       return false;
     }
-    if (added.length === 1 && added[0].kind !== 'asset' && added[0].kind !== 'debt') select(added[0].date);
+    if (added.length === 1 && !['asset', 'debt', 'fixed'].includes(added[0].kind)) select(added[0].date);
     if (added.length === 1) reveal((n) => n + 1);
     open(undefined);
     if (mode !== 'reset')
@@ -269,7 +271,7 @@ function Dashboard({ tab }: { tab: PlannerTab }) {
       ) : (
         ready &&
         (finance ? (
-          <Finance {...props} items={records} />
+          <Finance {...props} items={records} today={today} />
         ) : (
           <Schedule
             {...props}

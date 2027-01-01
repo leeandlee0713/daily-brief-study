@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import FixedExpenses from './FixedExpenses';
 import { flowLabel, incomeFields } from './classification';
 import {
   ArrowDownLeft,
@@ -241,13 +242,14 @@ export function Schedule({
 }
 
 const icons = {
+  fixed: CalendarDays,
   expense: ArrowUpRight,
   income: ArrowDownLeft,
   asset: Landmark,
   debt: WalletCards,
   event: CalendarDays,
 };
-export function Finance({ month, add, edit, items }: Props & { items: Item[] }) {
+export function Finance({ month, add, edit, items, today }: Props & { items: Item[]; today: string }) {
   const [show, setShow] = useState(true);
   const [filter, pick] = useState('전체');
   const [query, search] = useState('');
@@ -430,6 +432,14 @@ export function Finance({ month, add, edit, items }: Props & { items: Item[] }) 
           </p>
         </section>
       </div>
+      <FixedExpenses
+        month={month}
+        items={items}
+        today={today}
+        currency={currency}
+        add={() => add('fixed')}
+        edit={edit}
+      />
       <div className="pl-columns pl-ledger">
         <section className="pl-card">
           <div className="pl-row">

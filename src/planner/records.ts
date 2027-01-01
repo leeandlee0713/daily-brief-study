@@ -1,10 +1,31 @@
 import { classifier, incomeFields, incomeTotals, type IncomeFields } from './classification';
 
-export const types = { event: '일정', expense: '지출', income: '수입', asset: '자산', debt: '부채' } as const;
+export const types = {
+  event: '일정',
+  expense: '지출',
+  income: '수입',
+  asset: '자산',
+  debt: '부채',
+  fixed: '고정지출',
+} as const;
 export type Kind = keyof typeof types;
+const expenseGroups = [
+  '식비',
+  '카페',
+  '교통',
+  '쇼핑',
+  '주거·통신',
+  '건강',
+  '교육',
+  '문화·여가',
+  '구독·멤버십',
+  '기부',
+  '기타',
+];
 export const groups: Record<Kind, string[]> = {
   event: ['개인', '약속', '업무', '학교', '운동', '여행', '기타'],
-  expense: ['식비', '카페', '교통', '쇼핑', '주거·통신', '건강', '교육', '문화·여가', '기타'],
+  expense: expenseGroups,
+  fixed: expenseGroups,
   income: ['급여', '용돈', '사업', '이자·배당', '기타'],
   asset: ['입출금', '예금·적금', '주식·펀드', '현금', '부동산', '기타'],
   debt: ['대출', '카드 미결제', '기타'],
@@ -24,6 +45,8 @@ export type Item = Partial<IncomeFields> & {
   amount: number;
   source: (typeof sources)[number];
   repeat?: keyof typeof repeats;
+  cadence?: 'monthly' | 'yearly';
+  alternateDay?: number;
 };
 export type DisplayItem = Item & { go?: string; tag?: string };
 export const krw = (v: number) => v.toLocaleString('ko-KR') + '원';
@@ -52,7 +75,8 @@ export function blank(kind: Kind, date: string): Item {
     until: '',
     title: '',
     note: '',
-    category: kind === 'income' || kind === 'expense' ? '기타' : groups[kind][0],
+    category: kind === 'income' || kind === 'expense' || kind === 'fixed' ? '기타' : groups[kind][0],
+    ...(kind === 'fixed' && { cadence: 'monthly' as const }),
     amount: 0,
     source: '직접 입력',
   };
@@ -63,6 +87,17 @@ export function issue(i: Item) {
   if (i.title.length > 250 || i.note.length > 1200 || i.category.length > 60)
     return '이름은 250자, 메모는 1,200자까지 입력할 수 있어요.';
   if (!validDate(i.date)) return '날짜를 확인해 주세요.';
+  if (i.kind === 'fixed') {
+    if (i.cadence !== 'monthly' && i.cadence !== 'yearly') return '결제 주기를 확인해 주세요.';
+    if (
+      i.alternateDay !== undefined &&
+      (!Number.isInteger(i.alternateDay) ||
+        i.alternateDay < 1 ||
+        i.alternateDay > 31 ||
+        i.alternateDay === Number(i.date.slice(-2)))
+    )
+      return '다른 결제일은 기본 결제일과 다른 1~31일로 입력해 주세요.';
+  }
   if (i.kind === 'event') {
     if (i.repeat && i.repeat !== 'once' && i.date !== i.end) return '반복 일정은 하루 단위로 등록해 주세요.';
     if (!validDate(i.end) || i.end < i.date) return '종료일을 시작일 이후로 정해 주세요.';
@@ -82,7 +117,9 @@ export function total(items: Item[], kind: Kind) {
   return items.reduce((sum, i) => sum + (i.kind === kind ? i.amount : 0), 0);
 }
 export function summary(items: Item[], month: string) {
-  const flows = items.filter((i) => i.date.startsWith(month) && !isBalance(i.kind) && i.kind !== 'event');
+  const flows = items.filter(
+    (i) => i.date.startsWith(month) && (i.kind === 'expense' || i.kind === 'income'),
+  );
   const balances = items.filter((i) => isBalance(i.kind));
   const out = total(flows, 'expense'),
     income = total(flows, 'income');
@@ -104,17 +141,58 @@ export function summary(items: Item[], month: string) {
     categories: [...byGroup].sort((a, b) => b[1] - a[1]),
   };
 }
+const titleKey = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+export const fixedKey = (i: Item) => JSON.stringify(['fixed', titleKey(i.title), i.cadence]);
+
+export function fixedOverview(items: Item[], month: string) {
+  const plans = items.filter((i) => i.kind === 'fixed');
+  const charges = items.filter((i) => i.kind === 'expense' && i.date.startsWith(month));
+  const monthly = plans.filter((i) => i.cadence === 'monthly' && i.date.slice(0, 7) <= month);
+  const annual = plans.filter((i) => i.cadence === 'yearly' && i.date.slice(0, 4) <= month.slice(0, 4));
+  const end = Number(shift(move(month, 1) + '-01', -1).slice(-2));
+  const at = (day: number) => month + '-' + String(Math.min(end, day)).padStart(2, '0');
+  const rows = [...monthly, ...annual.filter((i) => i.date.slice(5, 7) === month.slice(5))]
+    .map((plan) => {
+      const first = at(Number(plan.date.slice(-2)));
+      const dates = [...new Set([first, ...(plan.alternateDay ? [at(plan.alternateDay)] : [])])].sort();
+      const paid = charges.find(
+        (i) => titleKey(i.title) === titleKey(plan.title) && i.amount === plan.amount,
+      );
+      if (paid) charges.splice(charges.indexOf(paid), 1);
+      return { plan, dates, paid };
+    })
+    .sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || a.plan.title.localeCompare(b.plan.title, 'ko'));
+  const other = plans
+    .filter((i) => !rows.some((row) => row.plan.id === i.id))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  return {
+    rows,
+    other,
+    monthly: total(monthly, 'fixed'),
+    annual: total(annual, 'fixed'),
+    due: total(
+      rows.map((r) => r.plan),
+      'fixed',
+    ),
+    paid: total(
+      rows.filter((r) => !!r.paid).map((r) => r.plan),
+      'fixed',
+    ),
+  };
+}
 export const fingerprint = (i: Item) =>
-  JSON.stringify([
-    i.kind,
-    i.date,
-    i.time,
-    i.end,
-    i.until,
-    i.title.trim().replace(/\s+/g, ' '),
-    i.amount,
-    i.repeat || 'once',
-  ]);
+  i.kind === 'fixed'
+    ? fixedKey(i)
+    : JSON.stringify([
+        i.kind,
+        i.date,
+        i.time,
+        i.end,
+        i.until,
+        i.title.trim().replace(/\s+/g, ' '),
+        i.amount,
+        i.repeat || 'once',
+      ]);
 export function inMonth(i: DisplayItem, first: string, last: string) {
   if (i.date > last) return [];
   if (!i.repeat || i.repeat === 'once' || i.kind !== 'event') return i.end >= first ? [i] : [];
@@ -134,8 +212,9 @@ export function additions(incoming: Item[], saved: Item[]) {
   return incoming.filter((i) => {
     const key = fingerprint(i),
       n = seen.get(key) || 0;
-    if (n) seen.set(key, n - 1);
+    if (n && i.kind !== 'fixed') seen.set(key, n - 1);
     if (n || ids.has(i.id) || issue(i)) return false;
+    if (i.kind === 'fixed') seen.set(key, 1);
     ids.add(i.id);
     return true;
   });
@@ -146,9 +225,21 @@ export function chatChanges(incoming: Item[], saved: Item[]) {
   const changed: Item[] = [];
   const balances = new Set<string>();
   const suggestion = classifier(saved);
+  const plans = new Map(saved.filter((i) => i.kind === 'fixed').map((i) => [fixedKey(i), i]));
   for (const raw of incoming) {
     const item = suggestion.apply(raw);
     const key = fingerprint(item);
+    if (item.kind === 'fixed') {
+      const prior = plans.get(key);
+      const sameDay =
+        prior &&
+        (item.cadence === 'yearly'
+          ? prior.date.slice(5) === item.date.slice(5)
+          : prior.date.slice(-2) === item.date.slice(-2));
+      if (prior && (prior.amount !== item.amount || !sameDay || prior.alternateDay !== item.alternateDay))
+        throw Error('fixed');
+      plans.set(key, item);
+    }
     if (seen.has(key)) continue;
     seen.add(key);
     if (!isBalance(item.kind)) {

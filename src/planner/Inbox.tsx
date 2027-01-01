@@ -29,9 +29,13 @@ export default function Inbox() {
       const changed = await dbReadWrite(input, [], 'chat');
       const events = changed.filter((i) => i.kind === 'event').length;
       setApplied(
-        [...new Set(changed.filter((i) => i.kind === 'expense' || i.kind === 'income').map(flowLabel))].join(
-          ' / ',
-        ),
+        [
+          ...new Set(
+            changed
+              .filter((i) => i.kind === 'expense' || i.kind === 'income' || i.kind === 'fixed')
+              .map(flowLabel),
+          ),
+        ].join(' / '),
       );
       if (labels) void loadLabels();
       write('');
@@ -51,9 +55,11 @@ export default function Inbox() {
       }
     } catch (e) {
       warn(
-        e instanceof Error && e.message === 'balance'
-          ? '같은 이름의 잔액이 여러 개이거나 더 최근 기록이 있어요. 금융에서 확인해 주세요. 이번 입력은 저장하지 않았어요.'
-          : '저장하지 못했어요. 입력 형식과 날짜, 금액, 브라우저 저장 권한을 확인해 주세요.',
+        e instanceof Error && e.message === 'fixed'
+          ? '이미 등록한 고정지출의 금액이나 결제일이 달라요. 이번 입력은 저장하지 않았어요. 금융에서 기존 항목을 수정해 주세요.'
+          : e instanceof Error && e.message === 'balance'
+            ? '같은 이름의 잔액이 여러 개이거나 더 최근 기록이 있어요. 금융에서 확인해 주세요. 이번 입력은 저장하지 않았어요.'
+            : '저장하지 못했어요. 입력 형식과 날짜, 금액, 브라우저 저장 권한을 확인해 주세요.',
       );
     } finally {
       set(false);

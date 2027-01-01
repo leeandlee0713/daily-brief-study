@@ -9,6 +9,8 @@ export type IncomeFields = {
 
 const key = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 const rules: [string, RegExp][] = [
+  ['구독·멤버십', /구독료|멤버십|멤버쉽/],
+  ['기부', /기부|정기후원|후원금/],
   [
     '문화·여가',
     /네이버시리즈|시리즈쿠키|웹툰|웹소설|영화|팝콘티켓|넷플릭스|티빙|왓챠|콘서트|공연|게임|영화관|cgv|메가박스|스포티파이|유튜브프리미엄|관람권/,
@@ -26,7 +28,6 @@ const rules: [string, RegExp][] = [
   ['쇼핑', /쇼핑|의류|운동화|신발|티셔츠|화장품|생활용품/],
   // Distinct purposes become selectable categories only after the first matching expense.
   ['경조사', /축의금|부의금|조의금|경조사/],
-  ['기부', /기부금|정기후원|후원금/],
   ['보험', /보험료/],
   ['세금', /자동차세|재산세|소득세|주민세/],
 ];
@@ -65,9 +66,9 @@ export function classifier(history: Item[]) {
   const previous = new Map<string, Item>();
   const categories = new Set<string>();
   for (const i of history) {
-    if (i.kind !== 'expense' && i.kind !== 'income') continue;
-    if (i.kind === 'expense' && i.category && i.category !== '기타') categories.add(i.category);
-    const id = i.kind + key(i.title);
+    if (i.kind !== 'expense' && i.kind !== 'income' && i.kind !== 'fixed') continue;
+    if (i.kind !== 'income' && i.category && i.category !== '기타') categories.add(i.category);
+    const id = (i.kind === 'fixed' ? 'expense' : i.kind) + key(i.title);
     const last = previous.get(id);
     if (!last || last.date + last.time <= i.date + i.time)
       previous.set(id, i.kind === 'income' ? { ...i, ...incomeFields(i) } : i);
@@ -82,7 +83,7 @@ export function classifier(history: Item[]) {
   }
   function apply(i: Item): Item {
     if (i.kind === 'income') return { ...i, ...incomeFields(i, previous.get('income' + key(i.title))) };
-    if (i.kind === 'expense' && (!i.category || i.category === '기타'))
+    if ((i.kind === 'expense' || i.kind === 'fixed') && (!i.category || i.category === '기타'))
       return { ...i, category: expense(i.title) };
     return i;
   }

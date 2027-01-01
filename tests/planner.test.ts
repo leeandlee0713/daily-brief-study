@@ -1,9 +1,67 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { blank, chatChanges, inMonth, issue, move, shift, summary, validDate } from '../src/planner/records';
+import {
+  blank,
+  chatChanges,
+  fixedOverview,
+  inMonth,
+  issue,
+  move,
+  shift,
+  summary,
+  validDate,
+} from '../src/planner/records';
 import { ingest, parseChat, won } from '../src/planner/imports';
 
 const date = '2027-01-02';
+test('Fixed plans have a single due amount even with an alternate day, and keep actuals independent', async () => {
+  const plan = {
+    kind: 'fixed',
+    date: '2027-01-09',
+    alternateDay: 11,
+    cadence: 'monthly',
+    title: '정기 후원금',
+    amount: 8700,
+  };
+  const yearly = { kind: 'fixed', date: '2027-11-18', cadence: 'yearly', title: '연회비', amount: 18000 };
+  const input = parseChat(JSON.stringify({ items: [plan, yearly, plan] }));
+  const saved = chatChanges(input, []);
+  assert.equal(saved.length, 2);
+  assert.equal(chatChanges(input, saved).length, 0);
+  assert.equal(saved[0].category, '기부');
+  assert.equal(summary(saved, '2027-01').out, 0);
+  assert.equal(summary(saved, '2027-01').net, 0);
+  const first = fixedOverview(saved, '2027-01');
+  assert.equal(first.monthly, 8700);
+  assert.equal(first.annual, 18000);
+  assert.equal(first.due, 8700);
+  assert.equal(first.paid, 0);
+  assert.equal(first.rows.length, 1);
+  assert.deepEqual(first.rows[0].dates, ['2027-01-09', '2027-01-11']);
+  assert.equal(fixedOverview(saved, '2026-12').due, 0);
+  assert.equal(fixedOverview(saved, '2028-11').due, 26700);
+  const paid = chatChanges(
+    parseChat(
+      JSON.stringify({
+        items: [{ kind: 'expense', title: plan.title, amount: plan.amount, date: '2027-01-11' }],
+      }),
+    ),
+    saved,
+  );
+  assert.equal(paid[0].category, '기부');
+  const all = saved.concat(paid);
+  assert.equal(fixedOverview(all, '2027-01').paid, 8700);
+  assert.equal(fixedOverview(all, '2027-02').paid, 0);
+  assert.equal(summary(all, '2027-01').out, 8700);
+  assert.throws(() => chatChanges([{ ...saved[0], amount: 9800 }], saved));
+  assert.throws(() => parseChat(JSON.stringify({ items: [{ ...plan, alternateDay: 32 }] })));
+  assert.throws(() => parseChat(JSON.stringify({ items: [{ ...plan, cadence: 'once' }] })));
+  const restored = await ingest(JSON.stringify({ backupVersion: 1, items: all }), date, true, []);
+  assert.equal(fixedOverview(restored.items, '2027-01').paid, 8700);
+  assert.equal(restored.items[0].alternateDay, 11);
+  const monthEnd = { ...saved[0], date: '2027-01-31', alternateDay: 30 };
+  assert.deepEqual(fixedOverview([monthEnd], '2028-02').rows[0].dates, ['2028-02-29']);
+});
 test('Two independent income axes survive imports, reclassification, and backup without changing totals', async () => {
   const raw = JSON.stringify({
     items: [

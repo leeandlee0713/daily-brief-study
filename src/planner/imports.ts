@@ -145,6 +145,7 @@ function restore(x: Partial<Item>): Item | null {
     time: clean(x.time),
     until: clean(x.until),
     category: clean(x.category) || b.category,
+    ...(x.kind === 'fixed' && { cadence: x.cadence, alternateDay: x.alternateDay }),
     ...(x.kind === 'income' && {
       frequency: frequencies.find((k) => k === x.frequency),
       incomeType: incomeTypes.find((k) => k === x.incomeType),
